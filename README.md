@@ -1,153 +1,390 @@
-# Cesar Market — aplicação do laboratório
+# Cesar Market
 
-Este app pode subir com o Compose desta pasta ou com o Compose geral em `../docker-compose.yml`, que também inicia a infraestrutura Labs. A plataforma CTFd permanece em uma implantação separada. Consulte `../README.md` para executar o conjunto. O nome de projeto Docker é o mesmo nos dois modos para preservar os volumes existentes do CTF.
+Aplicação web de mercado simulado, com catálogo, cadastro de usuários, carteira virtual, compras e painel administrativo.
 
-Aplicação funcional com **PHP 8.4, MariaDB 11.4 e Nginx**. O frontend continua em **HTML, CSS e JavaScript puro**, com a paleta cinza e laranja. Não exige Laravel, Composer, Node ou compilação de frontend para funcionar.
+O projeto utiliza **PHP 8.4, MariaDB 11.4 e Nginx**. O frontend é desenvolvido em **HTML, CSS e JavaScript puro**.
 
-## Subir na EC2 ou no computador
+O `docker-compose.yml` deste repositório inicia os três serviços necessários:
 
-Tenha Docker Engine e o plugin Docker Compose instalados. Execute na pasta `apps(servers)/ctf`, onde está o `docker-compose.yml`.
+| Serviço | Função |
+| --- | --- |
+| `nginx` | Serve o frontend e encaminha as requisições da API. |
+| `app` | Executa o backend PHP-FPM. |
+| `database` | Armazena os dados no MariaDB. |
 
-No Linux/EC2, gere o arquivo privado de configuração:
+Não é necessário instalar PHP, MariaDB, Composer ou Node para executar a aplicação com Docker. Os pagamentos e valores da carteira são simulados.
+
+## Requisitos
+
+- Git.
+- Docker Engine ou Docker Desktop.
+- Plugin Docker Compose.
+- OpenSSL, caso utilize a geração automática de credenciais.
+
+Execute os comandos na raiz do repositório, onde está o `docker-compose.yml`.
+
+## Instalação
+
+Clone o repositório, substituindo a URL:
+
+```bash
+git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git cesar-market
+cd cesar-market
+```
+
+Antes de iniciar os containers, configure o `.env` por uma das opções abaixo.
+
+### Opção 1: gerar as credenciais automaticamente
+
+No Linux:
 
 ```bash
 sh infra/init-env.sh
 ```
 
-O script cria `.env` com senhas aleatórias e não substitui um arquivo existente. Se preferir, copie `.env.example` para `.env` e preencha `DB_PASSWORD`, `DB_ROOT_PASSWORD` e `ADMIN_PASSWORD`. Use senhas aleatórias diferentes; a senha inicial do administrador deve ter de 12 a 72 caracteres. Na máquina de desenvolvimento o `.env` já foi gerado.
+O script cria o `.env` a partir do modelo e gera senhas aleatórias para o banco e para o administrador.
 
-Confira `ADMIN_LOGIN`, `ADMIN_NAME` e `APP_PORT` no `.env`. Depois:
+Se o `.env` já existir, ele será preservado.
+
+Confira as configurações:
 
 ```bash
-docker compose up -d --build
+nano .env
+```
+
+### Opção 2: configurar o `.env` manualmente
+
+Em uma instalação nova:
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+No Windows/PowerShell:
+
+```powershell
+Copy-Item -LiteralPath '.env.example' -Destination '.env'
+notepad .env
+```
+
+Se o `.env` já existir, edite o arquivo existente sem copiar o modelo novamente.
+
+Preencha obrigatoriamente:
+
+- `DB_PASSWORD`: senha do usuário do banco utilizado pelo PHP.
+- `DB_ROOT_PASSWORD`: senha administrativa do MariaDB.
+- `ADMIN_PASSWORD`: senha inicial do administrador, com **12 a 72 caracteres**.
+
+Use senhas aleatórias diferentes. Com OpenSSL instalado, gere uma senha com:
+
+```bash
+openssl rand -hex 24
+```
+
+Execute novamente para gerar cada senha.
+
+O `.env` contém as credenciais da instalação e deve permanecer fora do Git. O arquivo versionado é o `.env.example`, sem senhas reais.
+
+## Configurações do `.env`
+
+| Variável | Finalidade |
+| --- | --- |
+| `APP_PORT` | Porta HTTP publicada. O modelo utiliza `8081`. |
+| `DB_DATABASE` | Nome do banco, inicialmente `cesar_market`. |
+| `DB_USERNAME` | Usuário do banco utilizado pela aplicação, inicialmente `cesar_market`. |
+| `DB_PASSWORD` | Senha desse usuário do banco. |
+| `DB_ROOT_PASSWORD` | Senha do usuário root do MariaDB. |
+| `ADMIN_NAME` | Nome da conta administrativa criada na primeira inicialização. |
+| `ADMIN_LOGIN` | Login inicial do administrador. O padrão é `administrador`. |
+| `ADMIN_PASSWORD` | Senha inicial do administrador. |
+| `SESSION_SECURE` | Use `false` para HTTP e `true` quando o próprio Cesar Market estiver acessível por HTTPS. |
+| `WELCOME_CREDIT_CENTS` | Saldo virtual concedido uma única vez no cadastro, em centavos. O modelo utiliza `1000`, equivalente a **R$ 10,00**. |
+| `DELIVERY_FEE_CENTS` | Taxa de entrega em centavos. O modelo utiliza `790`, equivalente a **R$ 7,90**. |
+| `CTFD_BASE_URL` | Endereço externo utilizado pelo atalho de tutoriais do rodapé. |
+
+Para conceder R$ 100,00 às novas contas, por exemplo:
+
+```dotenv
+WELCOME_CREDIT_CENTS=10000
+```
+
+Essa alteração não modifica o saldo das contas já cadastradas.
+
+### Endereço do banco
+
+O Compose configura `DB_HOST=database` e a porta interna `3306`.
+
+O PHP utiliza o nome do serviço para acessar o MariaDB pela rede interna do Docker. Não é necessário substituir esse endereço pelo IP do computador.
+
+## Iniciar a aplicação
+
+Com o `.env` preenchido:
+
+```bash
+docker compose config --quiet
+docker compose up -d --build --wait
 docker compose ps
 ```
 
-A inicialização aguarda o MariaDB, cria tabelas, seis categorias, dez produtos e **uma conta administrativa**. O processo preserva contas e dados em reinicializações posteriores.
+Se houver erro, confira os logs:
 
-- Acesso local: `http://localhost:8081`.
-- Acesso na EC2: `http://IP_PUBLICO_DA_EC2:8081`.
-- Login: `/login`.
-- Painel do administrador: `/admin`.
-- Gestão de catálogo para moderador: `/gerenciar`.
+```bash
+docker compose logs --tail=100 app nginx database
+```
 
-No Security Group da EC2, permita TCP na porta configurada em `APP_PORT` a partir dos IPs dos participantes. A porta padrão é **8081**, para facilitar a convivência com o CTFd. Se usar `APP_PORT=80`, essa porta precisa estar livre no host. Banco e PHP-FPM não publicam portas no host.
+A inicialização aguarda o MariaDB, prepara as tabelas, carrega o catálogo inicial e cria uma conta administrativa.
 
-Com HTTPS no proxy, configure `SESSION_SECURE=true` e recrie o serviço `app`. Para testes por HTTP, mantenha `false`.
+Nas próximas inicializações, os dados e as credenciais existentes são preservados.
 
-## Administrador
+Com `APP_PORT=8081`, acesse:
 
-Use o login de `ADMIN_LOGIN` e a senha de `ADMIN_PASSWORD` do **`.env` privado**. O login padrão para instalações novas é `administrador`. Não há senha fixa no código. O `.env` é ignorado pelo Git e pelo contexto de build Docker.
+```text
+http://localhost:8081
+```
 
-Cadastros e acessos usam um login com pelo menos três caracteres, como `jogador01`, sem exigir e-mail. A atualização migra automaticamente a antiga coluna `email` para `login`, preservando contas, senhas e perfis. Nas contas anteriores, o identificador continua sendo o valor usado antes, agora informado no campo Login. Configurações antigas com `ADMIN_EMAIL` também continuam compatíveis. O e-mail do checkout é apenas um dado de contato do pedido.
+Principais rotas:
 
-Depois do primeiro provisionamento, mudar `ADMIN_PASSWORD` no `.env` **não altera a senha gravada no banco**. Para trocar a senha de uma conta autenticada, use “Minha conta”. O bootstrap não promove contas existentes nem redefine credenciais a cada reinício.
+| Endereço | Página |
+| --- | --- |
+| `/` | Página inicial e catálogo. |
+| `/cadastro` | Cadastro de usuário. |
+| `/login` | Login. |
+| `/conta` | Conta, carteira e pedidos. |
+| `/gerenciar` | Gestão de produtos para moderadores e administradores. |
+| `/admin` | Painel administrativo. |
 
-## Perfis
+Abra a aplicação pelo servidor HTTP. Abrir os arquivos HTML diretamente no navegador não disponibiliza a API, o banco ou as sessões.
+
+## Acesso por IP ou domínio
+
+Para acessar de outro dispositivo, utilize o IP da máquina que executa o Docker:
+
+```text
+http://IP_DA_MAQUINA:8081
+```
+
+A porta configurada em `APP_PORT` deve estar acessível no firewall e na rede.
+
+Para utilizar a porta HTTP padrão:
+
+```dotenv
+APP_PORT=80
+SESSION_SECURE=false
+```
+
+A porta 80 precisa estar livre. Após aplicar a alteração, o endereço passa a ser:
+
+```text
+http://IP_DA_MAQUINA
+```
+
+Se utilizar um domínio, configure o DNS para apontar para a máquina que hospeda a aplicação:
+
+```text
+http://mercado.seudominio.com
+```
+
+Se mantiver uma porta diferente de 80, inclua essa porta no endereço.
+
+O frontend utiliza caminhos relativos para chamar a API. Portanto, **não é necessário cadastrar o IP ou domínio do próprio Cesar Market no `.env`**.
+
+O Compose deste projeto atende por HTTP e não emite certificados. Caso configure HTTPS por um proxy externo, ajuste `SESSION_SECURE=true` e reaplique o ambiente do serviço `app`.
+
+Banco e PHP-FPM não publicam portas no host.
+
+## Administrador e perfis
+
+Entre com o valor de `ADMIN_LOGIN` e a senha definida em `ADMIN_PASSWORD`.
+
+A conta administrativa é criada no primeiro provisionamento. Alterar `ADMIN_LOGIN`, `ADMIN_NAME` ou `ADMIN_PASSWORD` no `.env` depois disso não modifica automaticamente a conta existente.
+
+Para trocar a senha de uma conta autenticada, utilize **Minha conta**.
+
+Os cadastros utilizam um login com pelo menos três caracteres, como `jogador01`, sem exigir e-mail. O e-mail informado no checkout serve como contato do pedido.
 
 | Perfil | Permissões |
 | --- | --- |
-| `user` | Comprar, usar saldo virtual, consultar a própria conta e os próprios pedidos. |
-| `moderator` | Tudo de usuário, além de cadastrar produtos em `/gerenciar`. |
-| `admin` | Tudo de moderador, além do painel com métricas e gestão de moderadores. |
+| `user` | Comprar, utilizar saldo virtual e consultar a própria conta e os próprios pedidos. |
+| `moderator` | Permissões de usuário e cadastro de produtos em `/gerenciar`. |
+| `admin` | Permissões de moderador, painel com métricas e gestão de moderadores. |
 
-Novos cadastros recebem `user`. No painel administrativo, procure uma conta por nome ou login e marque o checkbox “Moderador” para conceder a permissão. Desmarque para voltar a `user`. A conta `admin` fica bloqueada nesse controle.
+Novos cadastros recebem o perfil `user`.
 
-O Nginx protege o HTML das páginas de administração e de gestão de catálogo. O PHP verifica a sessão e o perfil em cada operação, inclusive após uma revogação. Alterações de perfil ficam registradas em `role_changes`.
+No painel administrativo, procure uma conta por nome ou login e marque **Moderador** para conceder essa permissão. Desmarque para retornar a `user`. A conta administrativa fica bloqueada nesse controle.
 
-O painel mostra quantidade de contas, produtos ativos, pedidos, total dos pedidos e os cinco pedidos recentes. O total inclui os pagamentos simulados do laboratório; não representa faturamento financeiro real.
+O Nginx controla o acesso às páginas de administração e gestão. O PHP verifica a sessão e o perfil nas operações. Alterações de perfil são registradas em `role_changes`.
 
-## Catálogo, compras e carteira
+## Funcionalidades
 
-O rodapé de todas as páginas contém **“Preso? → Laboratórios”**, que abre os tutoriais do CTFd em outra aba. Configure `CTFD_BASE_URL` no `ctf/.env` com o endereço público da plataforma, incluindo `http://` ou `https://` e sem `/tutorials`. O app acrescenta esse caminho automaticamente. O padrão para testes locais é `http://localhost`, correspondente à porta HTTP do Compose da plataforma. Ao publicar em EC2 distintas, informe o IP ou domínio público da EC2 do CTFd. `localhost` no link aponta para a máquina do jogador.
+- Catálogo com categorias, busca, filtros e ordenação.
+- Cadastro de produtos com descrição, preço, estoque, imagem e outras informações.
+- Upload de imagens JPG, PNG ou WebP de até 4 MB.
+- Sacola persistida por conta.
+- Cupom inicial `BEMVINDO10`, com 10% de desconto sobre os produtos.
+- Checkout com contato, endereço e cálculo de valores no servidor.
+- Carteira virtual com saldo concedido no cadastro.
+- Baixa de estoque e débito da carteira em transação no banco.
+- Histórico individual de pedidos.
+- Painel administrativo com contas, produtos ativos, pedidos e totais.
 
-Na primeira subida, configure o `.env` antes de executar `docker compose up -d --build`. Se mudar o endereço com a aplicação já rodando, execute na pasta deste Compose ou do Compose geral:
+Pix e cartão simulam a conclusão da compra. Não há cobrança real, integração bancária ou coleta de números de cartão.
+
+O total exibido no painel representa pedidos simulados, não faturamento financeiro real.
+
+## Atalho externo de tutoriais
+
+O rodapé contém o atalho **“Preso? → Laboratórios”**, que abre uma página de tutoriais em outra aba.
+
+Caso utilize uma plataforma CTFd, configure:
+
+```dotenv
+CTFD_BASE_URL=https://plataforma.seudominio.com
+```
+
+Informe o endereço completo, com `http://` ou `https://`, sem acrescentar `/tutorials`. A aplicação adiciona esse caminho automaticamente.
+
+Essa variável aponta para a plataforma externa, **não para o endereço do Cesar Market**.
+
+O padrão `http://localhost` serve apenas para testes com o CTFd na própria máquina do navegador. Para outros usuários, utilize um endereço acessível a eles.
+
+Esse atalho não integra contas, autenticação, flags ou pontuação. O mercado funciona independentemente da plataforma externa. Se não utilizar esse recurso, ajuste ou remova o atalho no frontend.
+
+## Aplicar alterações no `.env`
+
+Editar o `.env` não altera o ambiente de um container que já está rodando.
+
+Para aplicar variáveis utilizadas pelo PHP e atualizar o Nginx:
 
 ```bash
 docker compose up -d --no-deps --force-recreate --wait app
+docker compose up -d --no-deps --force-recreate --wait nginx
+```
+
+A recriação do Nginx também aplica uma eventual mudança em `APP_PORT` e renova a resolução do endereço interno do PHP.
+
+Não é necessário reconstruir a imagem quando apenas uma variável de ambiente mudou. Somente `docker compose restart` não atualiza essas variáveis. Consulte a [documentação do Docker Compose](https://docs.docker.com/reference/cli/docker/compose/restart/).
+
+As credenciais do MariaDB são definidas na primeira inicialização do volume. Alterar apenas `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `DB_USERNAME` ou `DB_DATABASE` no `.env` não altera os usuários, senhas ou bancos já existentes.
+
+## Atualizar frontend e backend
+
+Faça as alterações, teste e envie os commits. Na instalação que receberá a atualização:
+
+```bash
+git status --short
+git pull --ff-only
+docker compose up -d --build --wait app
 docker compose restart nginx
 ```
 
-Recriar `app` atualiza o ambiente do PHP; reiniciar `nginx` renova a resolução do endereço interno do PHP, que pode mudar na recriação. Somente `restart app` não aplica alterações no `.env`, e não é necessário usar `--build` quando apenas o valor de uma variável mudou. Atualize a página depois para recarregar o link.
+Resolva alterações locais, conflitos ou erros antes de continuar.
 
-- Cadastro de produtos com categoria, descrição, preço, preço anterior opcional, estoque, selo, conservação e imagem. Aceita imagem do acervo ou JPG/PNG/WebP de até 4 MB.
-- Busca, filtros, ordenação, sacola persistida por conta e alteração ou remoção de itens.
-- Cupom inicial **`BEMVINDO10`**: 10% de desconto sobre os produtos.
-- Checkout com contato e endereço, cálculo de valores no servidor e baixa de estoque.
-- **Carteira:** debita saldo virtual em transação no banco, sem depósitos. O saldo inicial vem de `WELCOME_CREDIT_CENTS` (padrão `10000`, equivalente a R$ 100,00), concedido uma única vez no cadastro.
-- **Pix e cartão:** simulam a conclusão do pedido. Não há integração com bancos ou operadoras, cobrança real nem coleta de números de cartão.
-- A taxa de entrega vem de `DELIVERY_FEE_CENTS` (padrão `790`, equivalente a R$ 7,90). As opções padrão e agendada usam essa mesma taxa.
-- Quantidades devem ser inteiras e positivas. Valores enviados pelo navegador não definem preços ou saldo. Reenviar o mesmo checkout não debita a carteira duas vezes.
-- Confirmação e histórico individual em “Minha conta”. A aplicação usa contas próprias; integração de login/flags com o CTFd fica para uma etapa posterior.
+- **HTML, CSS, JavaScript e imagens:** são montados diretamente da pasta `frontend`. Normalmente basta atualizar os arquivos e recarregar o navegador.
+- **Backend PHP:** fica dentro da imagem do serviço `app`; alterações exigem reconstrução.
+- **Configuração do Nginx:** valide e recarregue após editar:
 
-## Organização
+  ```bash
+  docker compose exec nginx nginx -t
+  docker compose exec nginx nginx -s reload
+  ```
 
-```text
-ctf/
-  docker-compose.yml
-  .env.example
-  frontend/
-    html/                   páginas HTML
-    js/                     JavaScript e integração com a API
-    css/                    estilos compartilhados
-    imagens/                fotos e favicon
-  backend/                  autenticação, catálogo, pedidos e permissões
-    public/index.php        entrada da API
-    bin/setup.php           inicialização do banco e da conta admin
-  infra/
-    database/schema.sql     estrutura MariaDB
-    database/catalogo.json  catálogo inicial
-    nginx/default.conf      servidor HTTP e proteção das páginas
-    php/                    imagem PHP-FPM e configurações
-    init-env.sh             gera credenciais no Linux
-  tests/                    testes reais de API e navegador
-```
-
-O banco mantém seus arquivos em um volume Docker, separado do código em `infra/database`. Outros volumes guardam uploads e sessões. O JSON serve ao primeiro provisionamento e aos textos/configurações da loja; produtos, usuários, carteira, sacola e pedidos são lidos do MariaDB.
+Faça backup antes de atualizações que alterem dados ou a estrutura do banco. A troca dos containers pode causar uma breve interrupção.
 
 ## Operação e persistência
 
+Consultar os serviços e os logs:
+
 ```bash
+docker compose ps
 docker compose logs --tail=80 app nginx database
+```
+
+Parar e iniciar os containers existentes:
+
+```bash
 docker compose stop
 docker compose start
 ```
 
-Para atualizar o PHP:
-
-```bash
-docker compose up -d --build
-docker compose restart nginx
-```
-
-HTML, CSS e JavaScript são montados diretamente das pastas `frontend/html/`, `frontend/css/` e `frontend/js/`. O Nginx mantém as rotas sem extensão e serve imagens de `frontend/imagens/`. Mudanças no PHP exigem reconstruir a imagem. Reiniciar o Nginx após recriar o PHP renova a resolução do serviço interno.
-
-Para remover containers e redes preservando dados:
+Remover containers e redes, preservando os volumes:
 
 ```bash
 docker compose down
 ```
 
-**`docker compose down -v` apaga os volumes do banco, uploads e sessões.** Use somente para reiniciar completamente o laboratório. Na próxima subida, banco e administrador serão criados a partir do `.env`.
+Os dados ficam nos volumes:
 
-Backup do banco e das fotos no Linux:
+| Volume | Conteúdo |
+| --- | --- |
+| `database_data` | Banco MariaDB. |
+| `uploads_data` | Imagens enviadas pela aplicação. |
+| `sessions_data` | Sessões PHP. |
+
+**`docker compose down -v` apaga esses volumes.** Use apenas quando quiser zerar a instalação. Na próxima subida, o banco e o administrador serão criados novamente com as configurações do `.env`.
+
+Preservar ou clonar somente o código não preserva os dados dos volumes.
+
+## Backup
+
+No Linux, exporte o banco:
 
 ```bash
-docker compose exec -T database sh -c 'exec mariadb-dump -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --single-transaction "$MARIADB_DATABASE"' > backup.sql
-docker compose exec -T app tar -czf - -C /var/www/uploads . > uploads.tar.gz
+docker compose exec -T database sh -c \
+  'exec mariadb-dump --single-transaction --user="$MARIADB_USER" --password="$MARIADB_PASSWORD" "$MARIADB_DATABASE"' \
+  > backup.sql
 ```
 
-Guarde backups e `.env` fora do repositório público. Preservar apenas os arquivos de código não preserva o conteúdo dos volumes.
+Exporte as imagens enviadas:
 
-## Verificações
+```bash
+docker compose exec -T app tar -czf - -C /var/www/uploads . \
+  > uploads.tar.gz
+```
 
-`tests/integration.py` usa Python padrão e Docker. Cria o projeto separado `cesar-market-ctf-test`, porta `18081`, verifica API, banco, perfis, carteira, isolamento de contas e persistência, e remove seus próprios containers e volumes ao terminar:
+Guarde os backups e uma cópia do `.env` em local privado, fora do repositório.
+
+## Organização do projeto
+
+```text
+.
+├── docker-compose.yml
+├── .env.example
+├── frontend/
+│   ├── html/                    Páginas
+│   ├── js/                      JavaScript e comunicação com a API
+│   ├── css/                     Estilos
+│   └── imagens/                 Fotos e favicon
+├── backend/
+│   ├── public/index.php         Entrada da API
+│   └── bin/setup.php            Inicialização do banco e administrador
+├── infra/
+│   ├── database/
+│   │   ├── schema.sql           Estrutura do banco
+│   │   └── catalogo.json        Catálogo e configurações iniciais
+│   ├── nginx/default.conf       Rotas HTTP e proteção das páginas
+│   ├── php/                     Imagem PHP-FPM e configurações
+│   └── init-env.sh              Geração de credenciais no Linux
+└── tests/                       Testes de API e navegador
+```
+
+O catálogo JSON fornece os dados iniciais. Produtos, usuários, carteira, sacola e pedidos são mantidos no MariaDB.
+
+As URLs públicas não expõem a extensão `.html`. O Nginx serve os arquivos correspondentes e redireciona os endereços antigos, preservando seus parâmetros.
+
+## Testes
+
+Os testes são opcionais para executar a aplicação. Utilize um ambiente de desenvolvimento com `.env` preenchido e `SESSION_SECURE=false` para os testes HTTP.
+
+Os testes de integração exigem Python e Docker:
 
 ```bash
 python tests/integration.py
 ```
 
-Para testar a interface com Playwright e Chromium disponíveis no ambiente de teste:
+O script cria o projeto separado `cesar-market-ctf-test`, utiliza a porta `18081` e verifica API, banco, perfis, carteira, isolamento de contas e persistência. Ao terminar, remove os próprios containers e volumes.
+
+Para testar a interface, tenha Node, Playwright e Chromium disponíveis:
 
 ```bash
 python tests/integration.py --keep
@@ -155,8 +392,6 @@ node tests/browser.cjs
 docker compose -p cesar-market-ctf-test down -v
 ```
 
-Os artefatos ficam em `tests/.artifacts/`, ignorado pelo Git. Não é necessário instalar Python ou Playwright na EC2 para executar a aplicação.
+Os resultados ficam em `tests/.artifacts/`, ignorado pelo Git.
 
-## URLs da aplicação
-
-As telas usam endereços como `/conta`, `/login`, `/cadastro`, `/produtos` e `/admin`. O início é `/`. Os arquivos HTML continuam no frontend; o Nginx serve o arquivo correspondente e redireciona os endereços antigos com `.html`, preservando os parâmetros da URL. As permissões de `/admin` e `/gerenciar` continuam verificadas pelo servidor.
+Python, Node e Playwright são necessários apenas para os respectivos testes, não para executar a aplicação com Docker.
