@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a1a1a"><title>Minha conta | Cesar Market</title>
+    <link rel="icon" href="/imagens/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/style.css">
+    <script src="/js/api.js" defer></script><script src="/js/script.js" defer></script><script src="/js/conta.js" defer></script>
+  </head>
+  <body data-pagina="conta">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <div id="icones">
+    </div>
+    <div id="cabecalho">
+    </div>
+    <noscript>
+    <p class="container">
+    Ative o JavaScript para usar sua conta e o mercado.
+    </p>
+    </noscript>
+    <main id="conteudo" class="main-content" tabindex="-1">
+      <div class="container page-top dashboard">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">
+            Seu espaço no mercado
+            </p>
+            <h1>
+            Minha conta<span class="accent">.</span>
+            </h1>
+            <p data-account-name>
+            </p>
+          </div>
+          <button class="button button-secondary" type="button" data-logout>Sair da conta →</button>
+        </div>
+        <div class="account-grid">
+          <section class="management-panel">
+            <p class="eyebrow">
+            Carteira Cesar
+            </p>
+            <strong class="balance-display" data-account-balance></strong>
+            <p class="muted">
+            Saldo virtual disponível para pagar seus pedidos.
+            </p>
+            <div data-account-role>
+            </div>
+            <a class="text-link" href="/produtos">Continuar comprando →</a>
+          </section>
+          <section class="management-panel">
+            <h2>
+            Altere sua senha
+            </h2>
+            <form id="senha-form" class="stack-form">
+              <p class="form-error" role="alert" tabindex="-1" hidden>
+              </p>
+              <label class="field">
+                <span>Senha atual</span><input name="current_password" type="password" autocomplete="current-password" required>
+              </label>
+              <label class="field">
+                <span>Nova senha</span><input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+              </label>
+              <label class="field">
+                <span>Confirmar nova senha</span><input name="password_confirmation" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+              </label>
+              <button class="button" type="submit">Salvar nova senha</button>
+            </form>
+          </section>
+        </div>
+        <section class="management-panel section">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">
+              Suas boas escolhas
+              </p>
+              <h2>
+              Meus pedidos
+              </h2>
+            </div>
+          </div>
+          <div data-my-orders>
+            <p class="muted">
+            Carregando pedidos…
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <div id="rodape">
+    </div>
+  </body>
+</html>

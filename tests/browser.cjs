@@ -1,0 +1,144 @@
+/* Requer Playwright + Chromium. Execute após integration.py --keep. */
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const artifacts = path.join(__dirname, '.artifacts');
+const fixtures = JSON.parse(fs.readFileSync(path.join(artifacts, 'fixtures.json'), 'utf8'));
+const env = Object.fromEntries(fs.readFileSync(path.join(root, '.env'), 'utf8').split(/\r?\n/).filter(l => l && !l.startsWith('#') && l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+const base = fixtures.base;
+let checks = 0;
+const check = (value, message) => { assert.ok(value, message); checks++; };
+const failures = [];
+const watch = page => {
+  page.on('pageerror', error => failures.push(error.message));
+  page.on('response', response => { if (response.status() >= 500) failures.push(`${response.status()} ${response.url()}`); });
+  page.on('response', response => { if (response.status() >= 400 && /\/(?:css|js|imagens|uploads)\//.test(new URL(response.url()).pathname)) failures.push(`Asset ${response.status()} ${response.url()}`); });
+};
+async function login(page, username, password) {
+  await page.goto(base + '/login');
+  await page.locator('#login-form [name=login]').fill(username);
+  await page.locator('#login-form [name=password]').fill(password);
+  await page.locator('#login-form [type=submit]').click();
+  await page.waitForURL('**/conta');
+  await page.locator('[data-account-name]').waitFor();
+}
+async function noOverflow(page, label) {
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${label}: sem rolagem horizontal`);
+}
+(async () => {
+  const browser = await chromium.launch({headless:true});
+  try {
+    const context = await browser.newContext({viewport:{width:1440,height:1000}});
+    const page = await context.newPage(); watch(page);
+    await page.goto(base + '/index.html');
+    check(page.url() === base + '/', 'URL antiga da página inicial mantém host e porta');
+    await page.locator('[data-add=abacate]').first().waitFor();
+    check(await page.locator('link[rel=stylesheet]').getAttribute('href') === '/css/style.css', 'HTML referencia a pasta css');
+    check(await page.locator('script[src]').evaluateAll(scripts => scripts.every(s => s.getAttribute('src').startsWith('/js/'))), 'HTML referencia a pasta js');
+    check(await page.evaluate(() => getComputedStyle(document.body).backgroundColor === 'rgb(26, 26, 26)'), 'Estilos carregados após reorganização');
+    check(await page.locator('a[href], form[action]').evaluateAll(elements => elements.every(el => !/\.html(?:[?#]|$)/.test(el.getAttribute('href') || el.getAttribute('action')))), 'Navegação e formulários usam URLs sem extensão');
+    await noOverflow(page, 'Catálogo desktop');
+    await page.screenshot({path:path.join(artifacts,'mercado-desktop.png'),fullPage:true});
+    await page.locator('[data-add=abacate]').first().click();
+    await page.waitForURL('**/login?next=**');
+    check(true, 'Adicionar como visitante abre login');
+    await page.screenshot({path:path.join(artifacts,'login-desktop.png'),fullPage:true});
+    await page.goto(base + '/cadastro');
+    const username = `navegador-${Date.now()}`;
+    const password = 'Navegador-teste-123456';
+    for (const [key,value] of Object.entries({name:'Pessoa do navegador',login:username,password,password_confirmation:password})) await page.locator(`#cadastro-form [name=${key}]`).fill(value);
+    await page.locator('#cadastro-form [type=submit]').click();
+    await page.waitForURL('**/conta');
+    await page.locator('[data-account-balance]').waitFor();
+    check(!new URL(page.url()).pathname.endsWith('.html'), 'Cadastro termina na rota /conta');
+    check((await page.locator('[data-account-balance]').innerText()).includes('100,00'), 'Cadastro inicia carteira com saldo virtual');
+    await page.goto(base + '/login.html?next=produtos.html%3Fcategoria%3Dpadaria');
+    await page.waitForURL('**/produtos?categoria=padaria');
+    check(new URL(page.url()).origin === base, 'Link antigo de login preserva a rota de retorno e a origem');
+    await page.goto(base + '/produtos');
+    await page.locator('#busca').fill('banana'); await page.locator('#busca').press('Enter');
+    await page.waitForURL('**/produtos?q=banana');
+    await page.locator('[data-add=banana]').waitFor();
+    check(await page.locator('.catalog-products .product-card').count() === 1, 'Busca filtra o catálogo');
+    await page.locator('[data-add=banana]').click();
+    await page.waitForFunction(() => document.querySelector('.basket-count')?.textContent === '1');
+    await page.goto(base + '/carrinho');
+    await page.locator('[data-cart-step="1"]').click();
+    await page.waitForFunction(() => document.querySelector('.cart-row .quantity input')?.value === '2');
+    await page.locator('#cupom').fill('BEMVINDO10'); await page.locator('[data-coupon]').click();
+    await page.waitForFunction(() => document.querySelector('.order-summary')?.textContent.includes('20,48'));
+    check(true, 'Sacola atualiza quantidade, cupom e totais');
+    await page.locator('.order-summary a[href="/checkout"]').click();
+    await page.waitForURL('**/checkout');
+    await page.locator('[name=telefone]').fill('11999999999');
+    await page.locator('#checkout-form [name=email]').fill('contato@example.test');
+    for (const [name,value] of Object.entries({cep:'01001-000',cidade:'São Paulo',rua:'Rua das Boas Escolhas',numero:'10',bairro:'Centro'})) await page.locator(`#checkout-form [name=${name}]`).fill(value);
+    await page.locator('[name=estado]').selectOption({label:'São Paulo'});
+    await page.locator('[name=pagamento][value=carteira]').check();
+    await page.locator('button[form=checkout-form]').click();
+    await page.waitForURL('**/pedido?id=**');
+    await page.getByText('Boas escolhas confirmadas.',{exact:true}).waitFor();
+    check((await page.locator('[data-order-detail]').innerText()).includes('20,48'), 'Checkout mostra confirmação do pedido');
+    await page.screenshot({path:path.join(artifacts,'pedido-desktop.png'),fullPage:true});
+    await page.goto(base + '/conta');
+    await page.waitForFunction(() => document.querySelector('[data-account-balance]')?.textContent.includes('79,52'));
+    check(true, 'Saldo persistido após compra pela interface');
+
+    const adminContext = await browser.newContext({viewport:{width:1440,height:1050}});
+    const admin = await adminContext.newPage(); watch(admin);
+    await login(admin, env.ADMIN_LOGIN || env.ADMIN_EMAIL || 'admin', env.ADMIN_PASSWORD);
+    await admin.goto(base + '/admin');
+    await admin.locator('.metric-card').first().waitFor();
+    check(await admin.locator('.metric-card').count() === 4, 'Painel administrativo carrega métricas');
+    await admin.locator('[data-user-search]').fill(username);
+    await admin.locator('[data-moderator]').check();
+    await admin.getByText('Permissão de moderador concedida.', {exact:true}).waitFor();
+    check(true, 'Checkbox concede moderador pela interface');
+    await admin.locator('[data-user-search]').fill('');
+    await noOverflow(admin, 'Painel desktop');
+    await admin.screenshot({path:path.join(artifacts,'admin-desktop.png'),fullPage:true});
+    await page.goto(base + '/gerenciar');
+    await page.locator('#produto-form').waitFor();
+    for (const [name,value] of Object.entries({name:'Mel do campo · teste visual',unit:'Pote · 300 g',price:'18,90',stock:'8',description:'Mel selecionado para testar o cadastro completo de produtos.',storage:'Conservar em local fresco.'})) await page.locator(`#produto-form [name=${name}]`).fill(value);
+    check(await page.locator('[name=price]').evaluate(input => input.checkValidity()), 'Preço decimal válido aceito pelo HTML');
+    await page.locator('[name=price]').fill('-18,90');
+    check(!(await page.locator('[name=price]').evaluate(input => input.checkValidity())), 'Preço negativo rejeitado pelo formulário');
+    await page.locator('[name=price]').fill('18,90');
+    await page.locator('[name=category_id]').selectOption({index:1});
+    await page.locator('[name=image]').setInputFiles(path.join(root,'frontend/imagens/apple.jpg'));
+    await page.locator('#produto-form [type=submit]').click();
+    await page.locator('.form-success:not([hidden])').waitFor();
+    await page.locator('.form-success a').click();
+    await page.waitForURL('**/produto?id=**');
+    await page.getByRole('heading',{name:'Mel do campo · teste visual',exact:true}).waitFor();
+    check(await page.locator('.product-main-photo img').evaluate(i => i.complete && i.naturalWidth > 0 && i.getAttribute('src').startsWith('/uploads/')), 'Imagem enviada aparece no produto publicado');
+    const denied = await page.goto(base + '/admin');
+    check(denied.status() === 403, 'Moderador não recebe o HTML do administrador');
+    await admin.goto(base + '/admin');
+    await admin.locator('[data-user-search]').fill(username);
+    await admin.locator('[data-moderator]').uncheck();
+    await admin.getByText('Conta alterada para usuário comum.',{exact:true}).waitFor();
+    const revoked = await page.goto(base + '/gerenciar');
+    check(revoked.status() === 403, 'Revogação bloqueia o moderador sem novo login');
+
+    const mobileContext = await browser.newContext({viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:1});
+    const mobile = await mobileContext.newPage(); watch(mobile);
+    await mobile.goto(base + '/login'); await mobile.locator('#login-form').waitFor();
+    await noOverflow(mobile, 'Login mobile');
+    await mobile.screenshot({path:path.join(artifacts,'login-mobile.png'),fullPage:true});
+    await login(mobile,env.ADMIN_LOGIN || env.ADMIN_EMAIL || 'admin',env.ADMIN_PASSWORD);
+    await mobile.goto(base + '/admin'); await mobile.locator('.metric-card').first().waitFor();
+    await noOverflow(mobile, 'Painel mobile');
+    await mobile.screenshot({path:path.join(artifacts,'admin-mobile.png'),fullPage:true});
+    for (const file of ['/categorias','/hortifruti','/produto?id=abacate','/carrinho']) {
+      await mobile.goto(base + file); await mobile.locator('.site-header').waitFor();
+      await noOverflow(mobile,file);
+      check(await mobile.locator('img').evaluateAll(images => images.every(i => !i.complete || i.naturalWidth > 0)), `${file}: imagens válidas`);
+    }
+    check(failures.length === 0, 'Sem erros JavaScript ou HTTP 5xx: ' + failures.join(', '));
+    fs.writeFileSync(path.join(artifacts,'browser-result.json'), JSON.stringify({checks,result:'passed'},null,2));
+    console.log(`PASS: ${checks} verificações de navegador desktop/mobile.`);
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error.message); process.exitCode = 1; });
