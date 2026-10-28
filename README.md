@@ -228,10 +228,11 @@ O Nginx controla o acesso às páginas de administração e gestão. O PHP verif
 - Upload de imagens JPG, PNG ou WebP de até 4 MB.
 - Sacola persistida por conta.
 - Cupom inicial `BEMVINDO10`, com 10% de desconto sobre os produtos.
-- Checkout com contato e endereço fictícios pré-preenchidos, sem necessidade de preencher dados reais, e cálculo de valores no servidor.
+- Checkout com contato e endereço fictícios pré-preenchidos, sem necessidade de preencher dados reais. O servidor calcula o total com os preços unitários enviados pelo cliente, inclusive negativos, como vulnerabilidade intencional de lógica de negócio.
 - Carteira virtual com R$ 50,00 de saldo inicial por padrão, concedido uma única vez no cadastro.
 - Baixa de estoque e débito da carteira em transação no banco.
 - Histórico individual de pedidos.
+- A flag `tio_patinhas` exige a compra do produto secreto por pelo menos R$ 65.534,99 por unidade, com débito total suficiente para cobrir esse valor. Pedidos com preço reduzido continuam permitidos, mas não liberam essa flag.
 - Painel administrativo com contas, produtos ativos, pedidos e totais.
 
 As compras utilizam exclusivamente o saldo virtual da Carteira Cesar. Pix e cartão permanecem visíveis, acinzentados e desabilitados, com uma faixa diagonal de manutenção. A API também rejeita esses meios de pagamento. Não há cobrança real, integração bancária ou coleta de números de cartão.
@@ -376,6 +377,10 @@ Guarde os backups e uma cópia do `.env` em local privado, fora do repositório.
 ```
 
 O catálogo JSON fornece os dados iniciais. Produtos, usuários, carteira, sacola e pedidos são mantidos no MariaDB.
+
+Ao abrir **Todos os produtos**, o frontend consulta `/api/products?page=1&limit=10`. Produtos individuais são consultados por `/api/products/<id>`. A inicialização também aplica migrações a bancos existentes; dados anteriores são preservados, incluindo produtos, sacolas e pedidos.
+
+O padrão das flags é `ESQUENTA["<nome_da_flag>":"<sha256 do nome_da_flag>"]`, com o SHA-256 calculado sobre o nome exato, sem espaços extras ou quebra de linha. A inicialização converte a flag antiga do produto 11 para esse formato.
 
 As URLs públicas não expõem a extensão `.html`. O Nginx serve os arquivos correspondentes e redireciona os endereços antigos, preservando seus parâmetros.
 

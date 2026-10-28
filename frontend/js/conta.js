@@ -50,6 +50,12 @@
       const id = params.get('id') || ''; if (!/^[a-f0-9]{32}$/.test(id)) throw new Error('Pedido não encontrado.');
       const p = await api.request(`/orders/${id}`);
       alvo.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">Pedido #${texto(p.reference)}</p><h2>Boas escolhas confirmadas<span class="accent">.</span></h2></div><span class="role-badge">${texto(status(p.payment_status))}</span></div><p class="muted">${texto(data(p.created_at))} · ${texto(pagamento(p.payment_method))}</p><div class="table-scroll"><table class="management-table"><thead><tr><th>Produto</th><th>Quantidade</th><th>Subtotal</th></tr></thead><tbody>${p.items.map(i => `<tr><td>${texto(i.name)}<small class="muted">${texto(i.unit)}</small></td><td>${i.quantity}</td><td>${dinheiro(i.subtotal)}</td></tr>`).join('')}</tbody></table></div><div class="order-confirmation-grid"><div><h3>Entrega</h3><p>${texto(p.customer.name)}<br>${texto(p.address.street)}, ${texto(p.address.number)} ${texto(p.address.complement)}<br>${texto(p.address.district)} · ${texto(p.address.city)} / ${texto(p.address.state)}<br>CEP ${texto(p.address.zip)}</p>${p.notes ? `<p class="muted">Observação: ${texto(p.notes)}</p>` : ''}</div><div><div class="summary-line"><span>Subtotal</span><strong>${dinheiro(p.subtotal)}</strong></div><div class="summary-line"><span>Desconto</span><strong>− ${dinheiro(p.discount)}</strong></div><div class="summary-line"><span>Entrega</span><strong>${dinheiro(p.shipping)}</strong></div><div class="summary-line summary-total"><span>Total</span><strong>${dinheiro(p.total)}</strong></div></div></div><a class="button" href="/produtos">Voltar ao mercado →</a>`;
+      if (p.reward_flag) {
+        const flag = document.createElement('p');
+        flag.className = 'order-flag';
+        flag.textContent = p.reward_flag;
+        alvo.append(flag);
+      }
     } catch(error) { alvo.textContent = error.message; }
   }
 })();

@@ -9,6 +9,8 @@ window.MercadoPronto = (async () => {
   const dados = await api.bootstrap();
   const pagina = document.body.dataset.pagina;
   const parametros = new URLSearchParams(location.search);
+  const consultaCatalogo = pagina === 'produtos' ? new URLSearchParams({page:parametros.get('page') || '1', limit:parametros.get('limit') || '10'}) : null;
+  if (consultaCatalogo) dados.products = await api.request(`/products?${consultaCatalogo}`);
   let produtos = dados.products;
   let produtoAtual = produtos.find(p => p.slug === (parametros.get('id') || 'abacate'));
   const texto = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -170,7 +172,8 @@ window.MercadoPronto = (async () => {
   }
   function cardProduto(p) {
     const selo = p.tag ? `<span class="product-tag${p.tag.startsWith('-') ? '' : ' subtle'}">${texto(p.tag)}</span>` : '';
-    return `<article class="product-card" data-product-slug="${texto(p.slug)}"><a class="product-image-link" href="${urlProduto(p)}" aria-label="Ver ${texto(p.name)}"><img src="${imagem(p.image)}" width="680" height="510" alt="${texto(p.name)}" loading="lazy">${selo}</a><div class="product-body"><span class="product-category">${texto(p.category)}</span><h3><a href="${urlProduto(p)}">${texto(p.name)}</a></h3><span class="product-unit">${texto(p.unit)}</span><div class="product-price-row"><div><div class="product-old-price">${p.old ? dinheiro(p.old) : '&nbsp;'}</div><div class="product-price"><small>R$</small>${decimal(p.price)}</div></div><button class="product-add" data-add="${texto(p.slug)}" type="button" ${p.stock < 1 ? 'disabled' : ''} aria-label="Adicionar ${texto(p.name)} à sacola">${icone('plus')}</button></div>${p.stock < 1 ? '<small class="muted">Sem estoque</small>' : ''}</div></article>`;
+    const nome = p.name.startsWith('ESQUENTA[') ? `<h3 class="product-name-copyable">${texto(p.name)}</h3>` : `<h3><a href="${urlProduto(p)}">${texto(p.name)}</a></h3>`;
+    return `<article class="product-card" data-product-slug="${texto(p.slug)}"><a class="product-image-link" href="${urlProduto(p)}" aria-label="Ver ${texto(p.name)}"><img src="${imagem(p.image)}" width="680" height="510" alt="${texto(p.name)}" loading="lazy">${selo}</a><div class="product-body"><span class="product-category">${texto(p.category)}</span>${nome}<span class="product-unit">${texto(p.unit)}</span><div class="product-price-row"><div><div class="product-old-price">${p.old ? dinheiro(p.old) : '&nbsp;'}</div><div class="product-price"><small>R$</small>${decimal(p.price)}</div></div><button class="product-add" data-add="${texto(p.slug)}" type="button" ${p.stock < 1 ? 'disabled' : ''} aria-label="Adicionar ${texto(p.name)} à sacola">${icone('plus')}</button></div>${p.stock < 1 ? '<small class="muted">Sem estoque</small>' : ''}</div></article>`;
   }
   function listaFiltrada(tipo) {
     let lista = [...produtos];
@@ -203,6 +206,7 @@ window.MercadoPronto = (async () => {
         preencherTexto('.page-counter', `${lista.length} produtos nesta seleção`);
         preencherTexto('.catalog-intro > p > strong', `${lista.length} produtos`);
         preencherTexto('.catalog-bottom > p', `Você viu todos os ${lista.length} produtos desta seleção.`);
+        document.querySelectorAll('.page-number').forEach(el => { const numero = Number(parametros.get('page') || 1); el.textContent = numero; el.setAttribute('aria-label', `Página ${numero}`); });
       }
     });
   }
@@ -255,7 +259,9 @@ window.MercadoPronto = (async () => {
     form.insertAdjacentHTML('afterbegin', '<p class="form-error" role="alert" tabindex="-1" hidden></p>');
   }
   async function atualizar() {
-    Object.assign(dados, await api.bootstrap(true)); produtos = dados.products;
+    Object.assign(dados, await api.bootstrap(true));
+    if (consultaCatalogo) dados.products = await api.request(`/products?${consultaCatalogo}`);
+    produtos = dados.products;
     produtoAtual = produtoPorSlug(parametros.get('id') || 'abacate');
     atualizarCabecalho(); renderizarSacola(); renderizarResumo(); renderizarProdutos();
   }
@@ -301,6 +307,7 @@ window.MercadoPronto = (async () => {
     try {
       const pedido = await api.request('/orders', {method:'POST', body:{
         request_key:dados.checkout_token, payment_method:f.get('pagamento'), delivery_method:f.get('entrega'),
+        items:dados.cart.lines.map(item => ({product_id:item.product_id, price:item.price})),
         customer:{name:f.get('nome'), email:f.get('email'), phone:f.get('telefone'), document:f.get('cpf') || ''},
         address:{zip:f.get('cep'), city:f.get('cidade'), street:f.get('rua'), number:f.get('numero'), complement:f.get('complemento') || '', district:f.get('bairro'), state:f.get('estado')}, notes:f.get('observacoes') || ''
       }});

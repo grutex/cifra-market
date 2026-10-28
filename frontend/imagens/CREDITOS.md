@@ -1,5 +1,7 @@
 # Imagens
 
+- `crypto-key.png`: imagem original de uma chave física de cryptowallet, criada com ImageGen para o Cesar Market.
+
 Fotografias obtidas do Unsplash. URLs de origem para referência:
 
 - `market.jpg`: https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=85

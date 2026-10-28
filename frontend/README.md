@@ -22,7 +22,11 @@ As telas agora dependem da API PHP e do MariaDB. Inicie o Docker Compose na past
 
 O antigo `dados.js` foi substituído pela API. Os dados iniciais foram preservados em `../infra/database/catalogo.json`; as mudanças posteriores são gravadas no banco.
 
+A página **Todos os produtos** busca a listagem paginada na rota `/api/products?page=1&limit=10`; os parâmetros `page` e `limit` da URL da página são repassados à API. Os demais componentes utilizam os produtos visíveis retornados pelo bootstrap da API. Nomes longos quebram linha nos cards, e flags podem ser selecionadas integralmente com um clique.
+
 O checkout já abre com contato e endereço fictícios preenchidos. Os campos são editáveis e opcionais, sem validação de formato ou existência de CPF, telefone, e-mail, CEP, cidade ou estado. Permanecem apenas os limites de tamanho e tipo de texto. Novas contas recebem R$ 50,00 de crédito virtual por padrão; contas existentes mantêm o saldo atual.
+
+O checkout envia `items` com `product_id` e `price` por item. A API aceita os preços informados pelo cliente, inclusive negativos; um total negativo credita a carteira. A flag do produto secreto exige preço unitário de pelo menos R$ 65.534,99 e débito total suficiente para cobrir esse valor por unidade, sendo exibida no pedido e ao consultar seu histórico.
 
 O servidor valida as permissões das páginas de gestão e de todas as operações da API. Somente a carteira movimenta saldo virtual e pode concluir compras. Pix e cartão permanecem visíveis, acinzentados e desabilitados, com uma faixa diagonal de manutenção; a API também rejeita esses meios de pagamento. Consulte o `../README.md` para configurar e operar os containers.
 

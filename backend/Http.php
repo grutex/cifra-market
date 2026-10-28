@@ -103,6 +103,18 @@ final class Http
         return $value;
     }
 
+    public static function checkoutPrice(mixed $value): int
+    {
+        if (is_int($value) || is_float($value)) $value = (string)$value;
+        if (!is_string($value) || !preg_match('/^-?\d{1,12}(?:[.,]\d{1,2})?$/D', $value)) {
+            throw new ApiError(422, 'Informe o preço com até duas casas decimais.');
+        }
+        $negative = str_starts_with($value, '-');
+        $parts = explode('.', str_replace(',', '.', ltrim($value, '-')));
+        $cents = (int)$parts[0] * 100 + (int)str_pad($parts[1] ?? '', 2, '0');
+        return $negative ? -$cents : $cents;
+    }
+
     public static function price(mixed $value, bool $optional = false): ?int
     {
         if ($optional && ($value === '' || $value === null)) {

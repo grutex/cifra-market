@@ -16,6 +16,9 @@ if (Database::query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE
     echo "Identificador de acesso migrado para login; contas preservadas.\n";
 }
 Database::query("INSERT IGNORE INTO app_settings (setting_key,setting_value) VALUES ('initialization','pending')");
+$pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/002_catalog_visibility.sql'));
+$pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/003_checkout_prices.sql'));
+$pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/004_reward_minimum_price.sql'));
 $pdo->beginTransaction();
 try {
     $state = Database::query("SELECT setting_value FROM app_settings WHERE setting_key='initialization' FOR UPDATE")->fetchColumn();
@@ -51,6 +54,35 @@ try {
         echo "Banco inicializado e administrador criado: {$login}\n";
     } else {
         echo "Banco pronto; dados e credenciais existentes preservados.\n";
+    }
+    $stockExtraName = 'estoque_extra';
+    $stockExtraFlag = 'ESQUENTA["' . $stockExtraName . '":"' . hash('sha256', $stockExtraName) . '"]';
+    if (!Database::query("SELECT setting_value FROM app_settings WHERE setting_key='stock_extra_v1'")->fetchColumn()) {
+        $existingProduct = Database::query('SELECT * FROM products WHERE id=11 FOR UPDATE')->fetch();
+        if ($existingProduct) {
+            $temporaryId = bin2hex(random_bytes(12));
+            Database::query('UPDATE products SET slug=?,sku=? WHERE id=11', ['migration-' . $temporaryId, 'MIG-' . $temporaryId]);
+            unset($existingProduct['id']);
+            $columns = implode(',', array_keys($existingProduct));
+            $placeholders = implode(',', array_fill(0, count($existingProduct), '?'));
+            Database::query("INSERT INTO products ({$columns}) VALUES ({$placeholders})", array_values($existingProduct));
+            $replacementId = (int)$pdo->lastInsertId();
+            Database::query('UPDATE cart_items SET product_id=? WHERE product_id=11', [$replacementId]);
+            Database::query('UPDATE order_items SET product_id=? WHERE product_id=11', [$replacementId]);
+            Database::query('DELETE FROM products WHERE id=11');
+        }
+        $categoryId = Database::query("SELECT id FROM categories WHERE slug='doces'")->fetchColumn();
+        Database::query('INSERT INTO products (id,category_id,slug,name,unit,price_cents,stock,image,sku,description,storage,active,catalog_visible,featured) VALUES (11,?,?,?,?,?,100,?,?,?,?,1,0,0)', [
+            $categoryId, 'estoque-extra', $stockExtraFlag, '1 unidade', 6553499,
+            'crypto-key.png', 'CM-EXTRA-011', 'Seleção especial Cesar.', 'Conservar em local fresco.',
+        ]);
+        Database::query("INSERT INTO app_settings (setting_key,setting_value) VALUES ('stock_extra_v1','complete')");
+    }
+    Database::query('UPDATE products SET name=? WHERE id=11 AND slug=? AND name=?', [$stockExtraFlag, 'estoque-extra', 'ESQUETA{"estoque_extra":""}']);
+    if (!Database::query("SELECT setting_value FROM app_settings WHERE setting_key='stock_extra_visual_v1'")->fetchColumn()) {
+        $categoryId = Database::query("SELECT id FROM categories WHERE slug='doces'")->fetchColumn();
+        Database::query('UPDATE products SET category_id=?,image=? WHERE id=11 AND slug=?', [$categoryId, 'crypto-key.png', 'estoque-extra']);
+        Database::query("INSERT INTO app_settings (setting_key,setting_value) VALUES ('stock_extra_visual_v1','complete')");
     }
     $pdo->commit();
 } catch (Throwable $error) {

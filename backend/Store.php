@@ -15,7 +15,26 @@ final class Store
 
     public static function products(): array
     {
-        return array_map([self::class, 'product'], Database::query('SELECT p.*,c.name AS category_name,c.slug AS category_slug FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 ORDER BY p.featured DESC,p.id')->fetchAll());
+        return array_map([self::class, 'product'], Database::query('SELECT p.*,c.name AS category_name,c.slug AS category_slug FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 AND p.catalog_visible=1 ORDER BY p.featured DESC,p.id')->fetchAll());
+    }
+
+    public static function listedProducts(array $query): array
+    {
+        Http::allowed($query, ['page', 'limit']);
+        if (!$query) return self::products();
+        $page = filter_var($query['page'] ?? '1', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 1000000]]);
+        $limit = filter_var($query['limit'] ?? '10', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
+        if ($page === false || $limit === false) {
+            throw new ApiError(422, 'Informe uma página válida e um limite entre 1 e 100.');
+        }
+        return array_map([self::class, 'product'], Database::query('SELECT p.*,c.name AS category_name,c.slug AS category_slug FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 ORDER BY p.id LIMIT ? OFFSET ?', [$limit, ($page - 1) * $limit])->fetchAll());
+    }
+
+    public static function productById(int $id): array
+    {
+        $row = Database::query('SELECT p.*,c.name AS category_name,c.slug AS category_slug FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND p.active=1', [$id])->fetch();
+        if (!$row) throw new ApiError(404, 'Produto não encontrado.');
+        return self::product($row);
     }
 
     public static function product(array $row): array
@@ -32,7 +51,7 @@ final class Store
         ];
     }
 
-    public static function cart(?int $userId): array
+    public static function cart(?int $userId, array $prices = []): array
     {
         $lines = [];
         $subtotal = 0;
@@ -41,6 +60,7 @@ final class Store
             $rows = Database::query('SELECT ci.quantity,p.id,p.slug,p.name,p.image,p.unit,p.price_cents,p.stock FROM cart_items ci JOIN products p ON p.id=ci.product_id WHERE ci.user_id=? AND p.active=1 ORDER BY p.id', [$userId])->fetchAll();
             foreach ($rows as $row) {
                 $quantity = (int)$row['quantity'];
+                $row['price_cents'] = $prices[(int)$row['id']] ?? (int)$row['price_cents'];
                 $lineSubtotal = $quantity * (int)$row['price_cents'];
                 $lines[] = [
                     'product_id' => (int)$row['id'], 'product_slug' => $row['slug'], 'quantity' => $quantity,
@@ -53,7 +73,7 @@ final class Store
             }
         }
         $coupon = $userId ? Database::query('SELECT co.code,co.percent_off FROM carts ca JOIN coupons co ON co.id=ca.coupon_id WHERE ca.user_id=? AND co.active=1', [$userId])->fetch() : false;
-        $discount = $coupon ? intdiv($subtotal * min(100, (int)$coupon['percent_off']) + 50, 100) : 0;
+        $discount = $coupon ? intdiv(abs($subtotal) * min(100, (int)$coupon['percent_off']) + 50, 100) * ($subtotal < 0 ? -1 : 1) : 0;
         $delivery = $lines ? max(0, (int)(getenv('DELIVERY_FEE_CENTS') !== false ? getenv('DELIVERY_FEE_CENTS') : 790)) : 0;
         return [
             'lines' => $lines, 'count' => $count,
@@ -160,7 +180,7 @@ final class Store
     public static function checkout(array $input): array
     {
         $user = Auth::requireUser();
-        Http::allowed($input, ['request_key', 'payment_method', 'delivery_method', 'customer', 'address', 'notes']);
+        Http::allowed($input, ['request_key', 'payment_method', 'delivery_method', 'customer', 'address', 'notes', 'items']);
         $requestKey = Http::string($input, 'request_key', 24, 64, 'identificador do pedido');
         if (!preg_match('/^[a-f0-9]+$/D', $requestKey)) throw new ApiError(422, 'Identificador do pedido inválido.');
         $existing = Database::query('SELECT public_id FROM orders WHERE user_id=? AND request_key=?', [$user['id'], $requestKey])->fetchColumn();
@@ -171,6 +191,16 @@ final class Store
         // A manutenção de Pix e cartão também é aplicada na API, sem permitir contornar a interface.
         if ($method !== 'carteira') throw new ApiError(422, 'Pix e cartão estão em manutenção. Utilize a Carteira Cesar.');
         if (!in_array($delivery, ['padrao', 'agendada'], true)) throw new ApiError(422, 'Escolha uma entrega válida.');
+        $itemsInput = $input['items'] ?? [];
+        if (!is_array($itemsInput) || !array_is_list($itemsInput)) throw new ApiError(422, 'Envie os itens como uma lista.');
+        $prices = [];
+        foreach ($itemsInput as $item) {
+            if (!is_array($item)) throw new ApiError(422, 'Informe um item válido.');
+            Http::allowed($item, ['product_id', 'price']);
+            $productId = filter_var($item['product_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if (!$productId || array_key_exists($productId, $prices)) throw new ApiError(422, 'Informe IDs de produtos válidos, sem repetições.');
+            $prices[$productId] = Http::checkoutPrice($item['price'] ?? null);
+        }
         $customerInput = $input['customer'] ?? [];
         $addressInput = $input['address'] ?? [];
         if (!is_array($customerInput) || !is_array($addressInput)) throw new ApiError(422, 'Envie os dados de contato e endereço como objetos.');
@@ -197,25 +227,33 @@ final class Store
                 $pdo->commit();
                 return self::order((string)$existing, (int)$user['id']);
             }
-            $cart = self::cart((int)$user['id']);
+            $cart = self::cart((int)$user['id'], $prices);
             if (!$cart['lines']) throw new ApiError(422, 'Sua sacola está vazia.');
+            if (array_diff(array_keys($prices), array_column($cart['lines'], 'product_id'))) throw new ApiError(422, 'Um produto informado não está na sua sacola.');
             foreach ($cart['lines'] as $line) {
                 $product = Database::query('SELECT price_cents,stock FROM products WHERE id=? AND active=1 FOR UPDATE', [$line['product_id']])->fetch();
                 if (!$product || (int)$product['stock'] < $line['quantity']) throw new ApiError(409, 'Um item ficou sem estoque. Revise sua sacola.');
             }
-            if ($cart['total_cents'] <= 0) throw new ApiError(422, 'O total do pedido deve ser positivo.');
             if ((int)$lockedUser['wallet_cents'] < $cart['total_cents']) throw new ApiError(422, 'O saldo da carteira é insuficiente para este pedido.');
             $publicId = bin2hex(random_bytes(16));
-            Database::query('INSERT INTO orders (user_id,public_id,request_key,subtotal_cents,discount_cents,shipping_cents,total_cents,payment_method,payment_status,delivery_method,customer,address,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', [
+            $rewardFlag = null;
+            foreach ($cart['lines'] as $line) {
+                if ($line['product_id'] === 11 && $line['product_slug'] === 'estoque-extra'
+                    && intdiv($line['subtotal_cents'], $line['quantity']) >= 6553499
+                    && $cart['total_cents'] >= 6553499 * $line['quantity']) {
+                    $rewardFlag = 'ESQUENTA["tio_patinhas":"' . hash('sha256', 'tio_patinhas') . '"]';
+                }
+            }
+            Database::query('INSERT INTO orders (user_id,public_id,request_key,subtotal_cents,discount_cents,shipping_cents,total_cents,payment_method,payment_status,delivery_method,customer,address,notes,reward_flag) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
                 $user['id'], $publicId, $requestKey, $cart['subtotal_cents'], $cart['discount_cents'], $cart['delivery_cents'], $cart['total_cents'], $method,
-                'paid', $delivery, json_encode($customer, JSON_THROW_ON_ERROR), json_encode($address, JSON_THROW_ON_ERROR), $notes,
+                'paid', $delivery, json_encode($customer, JSON_THROW_ON_ERROR), json_encode($address, JSON_THROW_ON_ERROR), $notes, $rewardFlag,
             ]);
             $orderId = (int)$pdo->lastInsertId();
             foreach ($cart['lines'] as $line) {
                 Database::query('INSERT INTO order_items (order_id,product_id,product_name,unit,unit_price_cents,quantity,subtotal_cents) VALUES (?,?,?,?,?,?,?)', [$orderId, $line['product_id'], $line['name'], $line['unit'], intdiv($line['subtotal_cents'], $line['quantity']), $line['quantity'], $line['subtotal_cents']]);
                 Database::query('UPDATE products SET stock=stock-? WHERE id=?', [$line['quantity'], $line['product_id']]);
             }
-            Database::query('UPDATE users SET wallet_cents=wallet_cents-? WHERE id=?', [$cart['total_cents'], $user['id']]);
+            Database::query('UPDATE users SET wallet_cents=CAST(wallet_cents AS SIGNED)-? WHERE id=?', [$cart['total_cents'], $user['id']]);
             Database::query('INSERT INTO wallet_entries (user_id,order_id,amount_cents,description) VALUES (?,?,?,?)', [$user['id'], $orderId, -$cart['total_cents'], 'Pagamento do pedido ' . substr($publicId, 0, 8)]);
             Database::query('DELETE FROM cart_items WHERE user_id=?', [$user['id']]);
             Database::query('UPDATE carts SET coupon_id=NULL WHERE user_id=?', [$user['id']]);
@@ -241,6 +279,7 @@ final class Store
             'delivery_method' => $order['delivery_method'], 'created_at' => $order['created_at'],
             'customer' => json_decode($order['customer'], true, 32, JSON_THROW_ON_ERROR),
             'address' => json_decode($order['address'], true, 32, JSON_THROW_ON_ERROR), 'notes' => $order['notes'],
+            'reward_flag' => $order['reward_flag'],
             'items' => array_map(static fn(array $item): array => ['name' => $item['product_name'], 'unit' => $item['unit'], 'quantity' => (int)$item['quantity'], 'price' => Database::money((int)$item['unit_price_cents']), 'subtotal' => Database::money((int)$item['subtotal_cents'])], $items),
         ];
     }
