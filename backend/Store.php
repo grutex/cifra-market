@@ -170,23 +170,22 @@ final class Store
         $delivery = $input['delivery_method'] ?? '';
         if (!in_array($method, ['pix', 'cartao', 'carteira'], true)) throw new ApiError(422, 'Escolha uma forma de pagamento válida.');
         if (!in_array($delivery, ['padrao', 'agendada'], true)) throw new ApiError(422, 'Escolha uma entrega válida.');
-        $customerInput = $input['customer'] ?? null;
-        $addressInput = $input['address'] ?? null;
-        if (!is_array($customerInput) || !is_array($addressInput)) throw new ApiError(422, 'Preencha os dados de contato e o endereço.');
+        $customerInput = $input['customer'] ?? [];
+        $addressInput = $input['address'] ?? [];
+        if (!is_array($customerInput) || !is_array($addressInput)) throw new ApiError(422, 'Envie os dados de contato e endereço como objetos.');
         Http::allowed($customerInput, ['name', 'email', 'phone', 'document']);
         Http::allowed($addressInput, ['zip', 'city', 'street', 'number', 'complement', 'district', 'state']);
+        // Contato e localização são fictícios no CTF: apenas tipo e tamanho são verificados.
         $customer = [
-            'name' => Http::string($customerInput, 'name', 2, 100, 'nome'),
-            'email' => Http::email($customerInput),
-            'phone' => Http::string($customerInput, 'phone', 8, 30, 'celular'),
+            'name' => Http::string($customerInput, 'name', 0, 100, 'nome'),
+            'email' => Http::string($customerInput, 'email', 0, 190, 'e-mail'),
+            'phone' => Http::string($customerInput, 'phone', 0, 30, 'celular'),
             'document' => Http::string($customerInput, 'document', 0, 20, 'CPF'),
         ];
-        if (!preg_match('/^\d{10,13}$/D', preg_replace('/\D/', '', $customer['phone']))) throw new ApiError(422, 'Confira o número de celular.');
         $address = [];
-        foreach (['zip' => [8, 9], 'city' => [2, 100], 'street' => [2, 140], 'number' => [1, 20], 'complement' => [0, 100], 'district' => [2, 100], 'state' => [2, 40]] as $field => [$minimum, $maximum]) {
-            $address[$field] = Http::string($addressInput, $field, $minimum, $maximum, 'endereço');
+        foreach (['zip' => 40, 'city' => 100, 'street' => 140, 'number' => 20, 'complement' => 100, 'district' => 100, 'state' => 40] as $field => $maximum) {
+            $address[$field] = Http::string($addressInput, $field, 0, $maximum, 'endereço');
         }
-        if (!preg_match('/^\d{5}-?\d{3}$/D', $address['zip']) || !in_array($address['state'], Database::seedData()['checkout']['states'], true)) throw new ApiError(422, 'Confira o CEP e o estado.');
         $notes = Http::string($input, 'notes', 0, 1000, 'observações');
         $pdo = Database::connection();
         $pdo->beginTransaction();

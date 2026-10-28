@@ -22,7 +22,8 @@ ARTIFACTS = ROOT / 'tests/.artifacts'
 PROJECT = 'cesar-market-ctf-test'
 BASE = 'http://127.0.0.1:18081'
 COMPOSE = ['docker', 'compose', '-p', PROJECT, '--env-file', str(ROOT / '.env')]
-ENV = {**os.environ, 'APP_PORT': '18081'}
+# A stack de teste usa o crédito padrão de R$ 50,00, independentemente do .env local.
+ENV = {**os.environ, 'APP_PORT': '18081', 'WELCOME_CREDIT_CENTS': '5000'}
 CHECKS = 0
 
 def compose(*args):
@@ -188,31 +189,37 @@ def main():
         cart = first.call('/api/cart/coupon', 'POST', {'code':'BEMVINDO10'})
         check(cart['discount_cents'] == 90 and cart['total_cents'] == 1599, 'Cupom e entrega incluídos no total')
         before = first.bootstrap()
+        check(before['wallet']['balance'] == '50.00', 'Nova conta recebe R$ 50,00 de crédito inicial')
         order_body = {
             'request_key':before['checkout_token'], 'payment_method':'carteira', 'delivery_method':'padrao',
-            'customer':{'name':'Cliente Teste','email':'contato@example.test','phone':'11999999999','document':''},
-            'address':{'zip':'01001-000','city':'São Paulo','street':'Rua de Testes','number':'123','complement':'','district':'Centro','state':'São Paulo'}, 'notes':'Pedido de teste'
+            'customer':{'name':'Cliente Teste','email':'email ficticio','phone':'sem telefone','document':'cpf ficticio'},
+            'address':{'zip':'sem CEP','city':'Cidade Teste','street':'Rua de Testes','number':'123','complement':'','district':'Bairro Teste','state':'Estado Teste'}, 'notes':'Pedido de teste'
         }
         first.call('/api/orders', 'POST', {**order_body,'total':-100}, expected=422)
+        first.call('/api/orders', 'POST', {**order_body,'customer':{**order_body['customer'],'phone':123}}, expected=422)
+        first.call('/api/orders', 'POST', {**order_body,'address':{**order_body['address'],'zip':'x' * 41}}, expected=422)
         order = first.call('/api/orders', 'POST', order_body, expected=201)
         check(order['total'] == '15.99' and order['payment_status'] == 'paid', 'Checkout de carteira registra total correto')
+        check(order['customer'] == order_body['customer'] and order['address'] == order_body['address'], 'Checkout aceita contato, CPF e localização fictícios sem validar formato ou existência')
         after = first.bootstrap()
-        check(after['wallet']['balance'] == '84.01' and after['cart']['count'] == 0, 'Débito e limpeza da sacola persistidos')
+        check(after['wallet']['balance'] == '34.01' and after['cart']['count'] == 0, 'Débito e limpeza da sacola persistidos')
         check(next(p for p in after['products'] if p['slug'] == 'abacate')['stock'] == 99, 'Estoque debitado uma vez')
         duplicate = first.call('/api/orders', 'POST', order_body, expected=201)
-        check(order['id'] == duplicate['id'] and first.bootstrap()['wallet']['balance'] == '84.01', 'Reenvio do pedido não cobra duas vezes')
+        check(order['id'] == duplicate['id'] and first.bootstrap()['wallet']['balance'] == '34.01', 'Reenvio do pedido não cobra duas vezes')
         second.call('/api/orders/' + order['id'], expected=404)
         check(second.call('/api/orders') == [], 'Histórico de pedidos não vaza para outra conta')
         first.call('/api/cart', 'POST', {'product_slug':'abacate','quantity':20})
         fresh = first.bootstrap()
         first.call('/api/orders', 'POST', {**order_body,'request_key':fresh['checkout_token']}, expected=422)
-        check(first.bootstrap()['cart']['count'] == 20 and first.bootstrap()['wallet']['balance'] == '84.01', 'Saldo insuficiente não altera carteira ou sacola')
+        check(first.bootstrap()['cart']['count'] == 20 and first.bootstrap()['wallet']['balance'] == '34.01', 'Saldo insuficiente não altera carteira ou sacola')
         first.call('/api/cart/abacate', 'DELETE')
         for method in ['pix','cartao']:
             first.call('/api/cart', 'POST', {'product_slug':'banana','quantity':1})
             fresh = first.bootstrap()
-            simulated = first.call('/api/orders', 'POST', {**order_body,'request_key':fresh['checkout_token'],'payment_method':method}, expected=201)
-            check(simulated['payment_status'] == 'simulated' and first.bootstrap()['wallet']['balance'] == '84.01', 'Pix/cartão simulados não debitam carteira')
+            # Contato e endereço também podem ficar totalmente vazios no CTF.
+            simulated = first.call('/api/orders', 'POST', {**order_body,'request_key':fresh['checkout_token'],'payment_method':method,'customer':{},'address':{}}, expected=201)
+            check(all(value == '' for value in [*simulated['customer'].values(), *simulated['address'].values()]), 'Checkout aceita os campos de contato e endereço vazios')
+            check(simulated['payment_status'] == 'simulated' and first.bootstrap()['wallet']['balance'] == '34.01', 'Pix/cartão simulados não debitam carteira')
         stats = admin.call('/api/admin/stats')
         check(stats['users'] == 3 and stats['orders'] == 3 and stats['products'] == 11, 'Métricas do painel refletem dados reais')
         accounts = admin.call('/api/admin/users')
@@ -239,7 +246,7 @@ def main():
             except (OSError, AssertionError):
                 if attempt == 19: raise
                 time.sleep(1)
-        check(persisted['current_user']['id'] == user['id'] and persisted['wallet']['balance'] == '84.01', 'Sessão e dados preservados após reinício do PHP')
+        check(persisted['current_user']['id'] == user['id'] and persisted['wallet']['balance'] == '34.01', 'Sessão e dados preservados após reinício do PHP')
         check(len(first.call('/api/orders')) == 3, 'Reinício não reexecuta seed nem apaga pedidos')
         (ARTIFACTS / 'fixtures.json').write_text(json.dumps({'base':BASE,'user_login':user_login,'user_password':password+'x','moderator_login':mod_login,'moderator_password':password,'user_id':user['id'],'moderator_id':moderator['id'],'order_id':order['id']}, ensure_ascii=False), encoding='utf-8')
         (ARTIFACTS / 'api-result.json').write_text(json.dumps({'checks':CHECKS,'result':'passed'}, indent=2), encoding='utf-8')

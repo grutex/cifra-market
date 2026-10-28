@@ -53,7 +53,7 @@ async function noOverflow(page, label) {
     await page.waitForURL('**/conta');
     await page.locator('[data-account-balance]').waitFor();
     check(!new URL(page.url()).pathname.endsWith('.html'), 'Cadastro termina na rota /conta');
-    check((await page.locator('[data-account-balance]').innerText()).includes('100,00'), 'Cadastro inicia carteira com saldo virtual');
+    check((await page.locator('[data-account-balance]').innerText()).includes('50,00'), 'Cadastro inicia carteira com R$ 50,00 de saldo virtual');
     await page.goto(base + '/login.html?next=produtos.html%3Fcategoria%3Dpadaria');
     await page.waitForURL('**/produtos?categoria=padaria');
     check(new URL(page.url()).origin === base, 'Link antigo de login preserva a rota de retorno e a origem');
@@ -72,18 +72,24 @@ async function noOverflow(page, label) {
     check(true, 'Sacola atualiza quantidade, cupom e totais');
     await page.locator('.order-summary a[href="/checkout"]').click();
     await page.waitForURL('**/checkout');
-    await page.locator('[name=telefone]').fill('11999999999');
-    await page.locator('#checkout-form [name=email]').fill('contato@example.test');
-    for (const [name,value] of Object.entries({cep:'01001-000',cidade:'São Paulo',rua:'Rua das Boas Escolhas',numero:'10',bairro:'Centro'})) await page.locator(`#checkout-form [name=${name}]`).fill(value);
-    await page.locator('[name=estado]').selectOption({label:'São Paulo'});
+    await page.locator('.payment-options input').first().waitFor();
+    check(await page.locator('#checkout-form input:not([type=radio])').evaluateAll(inputs => inputs.every(input => input.value && !input.required && input.checkValidity())), 'Checkout abre preenchido com dados fictícios e sem campos obrigatórios de contato ou localização');
+    check(await page.locator('[name=cpf]').inputValue() === '000.000.000-00' && await page.locator('[name=estado]').inputValue() === 'Estado Teste', 'CPF fictício e estado livre são aceitos sem validação');
+    await noOverflow(page, 'Checkout desktop');
+    await page.screenshot({path:path.join(artifacts,'checkout-desktop.png'),fullPage:true});
+    await page.setViewportSize({width:390,height:844});
+    await noOverflow(page, 'Checkout mobile');
+    await page.screenshot({path:path.join(artifacts,'checkout-mobile.png'),fullPage:true});
+    await page.setViewportSize({width:1440,height:1000});
     await page.locator('[name=pagamento][value=carteira]').check();
     await page.locator('button[form=checkout-form]').click();
     await page.waitForURL('**/pedido?id=**');
     await page.getByText('Boas escolhas confirmadas.',{exact:true}).waitFor();
     check((await page.locator('[data-order-detail]').innerText()).includes('20,48'), 'Checkout mostra confirmação do pedido');
+    check((await page.locator('[data-order-detail]').innerText()).includes('Jogador CTF'), 'Compra concluída com os dados de exemplo sem preencher o formulário');
     await page.screenshot({path:path.join(artifacts,'pedido-desktop.png'),fullPage:true});
     await page.goto(base + '/conta');
-    await page.waitForFunction(() => document.querySelector('[data-account-balance]')?.textContent.includes('79,52'));
+    await page.waitForFunction(() => document.querySelector('[data-account-balance]')?.textContent.includes('29,52'));
     check(true, 'Saldo persistido após compra pela interface');
 
     const adminContext = await browser.newContext({viewport:{width:1440,height:1050}});

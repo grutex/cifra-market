@@ -85,7 +85,8 @@ final class Auth
             throw new ApiError(422, 'As senhas não coincidem.');
         }
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $credit = max(0, min(100000000, (int)(getenv('WELCOME_CREDIT_CENTS') !== false ? getenv('WELCOME_CREDIT_CENTS') : 10000)));
+        // Crédito inicial padrão do CTF: R$ 50,00, concedido apenas no cadastro.
+        $credit = max(0, min(100000000, (int)(getenv('WELCOME_CREDIT_CENTS') !== false ? getenv('WELCOME_CREDIT_CENTS') : 5000)));
         $pdo = Database::connection();
         $pdo->beginTransaction();
         try {

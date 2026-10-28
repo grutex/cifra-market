@@ -105,7 +105,7 @@ O `.env` contém as credenciais da instalação e deve permanecer fora do Git. O
 | `ADMIN_LOGIN` | Login inicial do administrador. O padrão é `administrador`. |
 | `ADMIN_PASSWORD` | Senha inicial do administrador. |
 | `SESSION_SECURE` | Use `false` para HTTP e `true` quando o próprio Cesar Market estiver acessível por HTTPS. |
-| `WELCOME_CREDIT_CENTS` | Saldo virtual concedido uma única vez no cadastro, em centavos. O modelo utiliza `1000`, equivalente a **R$ 10,00**. |
+| `WELCOME_CREDIT_CENTS` | Saldo virtual concedido uma única vez no cadastro, em centavos. O padrão é `5000`, equivalente a **R$ 50,00**. |
 | `DELIVERY_FEE_CENTS` | Taxa de entrega em centavos. O modelo utiliza `790`, equivalente a **R$ 7,90**. |
 | `CTFD_BASE_URL` | Endereço externo utilizado pelo atalho de tutoriais do rodapé. |
 
@@ -207,7 +207,7 @@ A conta administrativa é criada no primeiro provisionamento. Alterar `ADMIN_LOG
 
 Para trocar a senha de uma conta autenticada, utilize **Minha conta**.
 
-Os cadastros utilizam um login com pelo menos três caracteres, como `jogador01`, sem exigir e-mail. O e-mail informado no checkout serve como contato do pedido.
+Os cadastros utilizam um login com pelo menos três caracteres, como `jogador01`, sem exigir e-mail. O checkout já vem preenchido com contato e endereço fictícios, editáveis e opcionais. Não há validação de formato ou existência de CPF, telefone, e-mail, CEP, cidade ou estado; apenas tipo e tamanho dos textos são verificados.
 
 | Perfil | Permissões |
 | --- | --- |
@@ -228,8 +228,8 @@ O Nginx controla o acesso às páginas de administração e gestão. O PHP verif
 - Upload de imagens JPG, PNG ou WebP de até 4 MB.
 - Sacola persistida por conta.
 - Cupom inicial `BEMVINDO10`, com 10% de desconto sobre os produtos.
-- Checkout com contato, endereço e cálculo de valores no servidor.
-- Carteira virtual com saldo concedido no cadastro.
+- Checkout com contato e endereço fictícios pré-preenchidos, sem necessidade de preencher dados reais, e cálculo de valores no servidor.
+- Carteira virtual com R$ 50,00 de saldo inicial por padrão, concedido uma única vez no cadastro.
 - Baixa de estoque e débito da carteira em transação no banco.
 - Histórico individual de pedidos.
 - Painel administrativo com contas, produtos ativos, pedidos e totais.
@@ -390,6 +390,8 @@ python tests/integration.py
 ```
 
 O script cria o projeto separado `cesar-market-ctf-test`, utiliza a porta `18081` e verifica API, banco, perfis, carteira, isolamento de contas e persistência. Ao terminar, remove os próprios containers e volumes.
+
+A stack de teste fixa o crédito inicial em R$ 50,00, independentemente do `.env` local. Os testes também verificam compras com dados fictícios e campos de contato e endereço vazios.
 
 Para testar a interface, tenha Node, Playwright e Chromium disponíveis:
 

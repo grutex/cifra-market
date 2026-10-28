@@ -22,6 +22,8 @@ As telas agora dependem da API PHP e do MariaDB. Inicie o Docker Compose na past
 
 O antigo `dados.js` foi substituído pela API. Os dados iniciais foram preservados em `../infra/database/catalogo.json`; as mudanças posteriores são gravadas no banco.
 
+O checkout já abre com contato e endereço fictícios preenchidos. Os campos são editáveis e opcionais, sem validação de formato ou existência de CPF, telefone, e-mail, CEP, cidade ou estado. Permanecem apenas os limites de tamanho e tipo de texto. Novas contas recebem R$ 50,00 de crédito virtual por padrão; contas existentes mantêm o saldo atual.
+
 O servidor valida as permissões das páginas de gestão e de todas as operações da API. Pix e cartão são simulados; a carteira movimenta saldo virtual. Consulte o `../README.md` para configurar e operar os containers.
 
 ## Rotas no navegador

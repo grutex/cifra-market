@@ -245,10 +245,9 @@ window.MercadoPronto = (async () => {
     if (pagina !== 'checkout') return;
     if (!dados.current_user) { entrar(); return; }
     const form = document.getElementById('checkout-form');
-    form.elements.nome.value = dados.current_user.name;
+    // O HTML já fornece dados fictícios editáveis para finalizar sem preencher o formulário.
     document.querySelector('.delivery-options').innerHTML = dados.checkout.delivery_options.map(o => `<label class="delivery-option"><input type="radio" name="entrega" value="${texto(o.id)}"${o.id === dados.checkout.default_delivery ? ' checked' : ''}><span><strong>${texto(o.label)}</strong><small>${texto(o.description)}</small><b>${dinheiro(dados.cart.delivery_fee)}</b></span></label>`).join('');
     document.querySelector('.payment-options').innerHTML = dados.checkout.payment_methods.map(m => `<label class="payment-option${m.id === 'carteira' ? ' payment-wallet' : ''}"><input type="radio" name="pagamento" value="${texto(m.id)}"${m.id === dados.checkout.default_payment ? ' checked' : ''}>${icone(m.icon)}<div><strong>${texto(m.label)}</strong><small>${m.id === 'carteira' ? `Saldo virtual: ${dinheiro(dados.wallet.balance)}` : 'Simulação de pagamento'}</small></div></label>`).join('');
-    document.querySelector('select[name=estado]').insertAdjacentHTML('beforeend', dados.checkout.states.map(s => `<option>${texto(s)}</option>`).join(''));
     form.insertAdjacentHTML('afterbegin', '<p class="form-error" role="alert" tabindex="-1" hidden></p>');
   }
   async function atualizar() {

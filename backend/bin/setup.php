@@ -28,7 +28,8 @@ try {
         if (Database::query('SELECT id FROM users WHERE login=?', [$login])->fetchColumn()) {
             throw new RuntimeException('O login de bootstrap já pertence a uma conta. A inicialização não promoverá contas existentes.');
         }
-        $credit = max(0, min(100000000, (int)(getenv('WELCOME_CREDIT_CENTS') !== false ? getenv('WELCOME_CREDIT_CENTS') : 10000)));
+        // O administrador também recebe os R$ 50,00 padrão apenas na criação.
+        $credit = max(0, min(100000000, (int)(getenv('WELCOME_CREDIT_CENTS') !== false ? getenv('WELCOME_CREDIT_CENTS') : 5000)));
         Database::query("INSERT INTO users (name,login,password_hash,role,wallet_cents) VALUES (?,?,?,'admin',?)", [getenv('ADMIN_NAME') ?: 'Administrador Cesar', $login, password_hash($password, PASSWORD_DEFAULT), $credit]);
         $adminId = (int)$pdo->lastInsertId();
         Database::query('INSERT INTO carts (user_id) VALUES (?)', [$adminId]);
