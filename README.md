@@ -232,7 +232,7 @@ Pix e cartão simulam a conclusão da compra. Não há cobrança real, integraç
 
 O total exibido no painel representa pedidos simulados, não faturamento financeiro real.
 
-## Atalho externo de tutoriais
+## Atalho externo de tutoriais (Não funcional, visto que esse git servirá apenas para juntarmos o trabalho das vulnerabilidades)
 
 O rodapé contém o atalho **“Preso? → Laboratórios”**, que abre uma página de tutoriais em outra aba.
 
