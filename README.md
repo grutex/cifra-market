@@ -19,7 +19,7 @@ Não é necessário instalar PHP, MariaDB, Composer ou Node para executar a apli
 - Git.
 - Docker Engine ou Docker Desktop.
 - Plugin Docker Compose.
-- OpenSSL, caso utilize a geração automática de credenciais.
+- OpenSSL, caso utilize a geração automática de credenciais no Linux. No Windows, o script PowerShell utiliza o gerador criptográfico do .NET.
 
 Execute os comandos na raiz do repositório, onde está o `docker-compose.yml`.
 
@@ -40,6 +40,12 @@ No Linux:
 
 ```bash
 sh infra/init-env.sh
+```
+
+No Windows/PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\infra\init-env.ps1
 ```
 
 O script cria o `.env` a partir do modelo e gera senhas aleatórias para o banco e para o administrador.
@@ -364,7 +370,8 @@ Guarde os backups e uma cópia do `.env` em local privado, fora do repositório.
 │   │   └── catalogo.json        Catálogo e configurações iniciais
 │   ├── nginx/default.conf       Rotas HTTP e proteção das páginas
 │   ├── php/                     Imagem PHP-FPM e configurações
-│   └── init-env.sh              Geração de credenciais no Linux
+│   ├── init-env.sh              Geração de credenciais no Linux
+│   └── init-env.ps1             Geração de credenciais no Windows
 └── tests/                       Testes de API e navegador
 ```
 
