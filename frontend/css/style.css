@@ -364,11 +364,12 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .payment-option strong { display: block; font-size: 12px; font-weight: 600; }
 .payment-option small { color: var(--subtle); font-size: 10px; }
 .payment-option > div { flex: 1; }
+.payment-option.payment-unavailable { position: relative; overflow: hidden; padding-right: 85px; border-color: #303030; background: #171717; cursor: not-allowed; }
+.payment-unavailable > input, .payment-unavailable > .icon, .payment-unavailable > div { opacity: .45; filter: grayscale(1); }
+.payment-unavailable > div { min-width: 0; }
+.payment-maintenance { position: absolute; top: 18px; right: -35px; width: 145px; padding: 4px 0; transform: rotate(35deg); border-block: 1px solid #626262; background: #414141; color: #ededed; font-size: 9px; font-weight: 600; line-height: 1.4; text-align: center; pointer-events: none; }
 .payment-badge { padding: 3px 7px; border: 1px solid #634025; border-radius: 4px; color: var(--orange); font-size: 8px; white-space: nowrap; }
 .card-fields { display: none; margin-top: 15px; }
-.payment-options:has(input[value="cartao"]:checked) + .card-fields { display: grid; }
-.wallet-payment-note { display: none; margin: 16px 0 0; padding: 12px 14px; border-left: 2px solid var(--orange); border-radius: 0 6px 6px 0; background: #241b15; color: var(--muted); font-size: 11px; line-height: 1.8; }
-.payment-options:has(input[value="carteira"]:checked) ~ .wallet-payment-note { display: block; }
 .checkout-summary-products { margin: -5px 0 23px; }
 .checkout-summary-products .basket-item { padding-block: 12px; }
 .checkout-summary-products .basket-item img { width: 45px; height: 45px; }

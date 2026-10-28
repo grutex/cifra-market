@@ -213,13 +213,16 @@ def main():
         first.call('/api/orders', 'POST', {**order_body,'request_key':fresh['checkout_token']}, expected=422)
         check(first.bootstrap()['cart']['count'] == 20 and first.bootstrap()['wallet']['balance'] == '34.01', 'Saldo insuficiente não altera carteira ou sacola')
         first.call('/api/cart/abacate', 'DELETE')
-        for method in ['pix','cartao']:
+        for method, expected_balance in [('pix', '19.12'), ('cartao', '4.23')]:
             first.call('/api/cart', 'POST', {'product_slug':'banana','quantity':1})
             fresh = first.bootstrap()
+            first.call('/api/orders', 'POST', {**order_body,'request_key':fresh['checkout_token'],'payment_method':method}, expected=422)
+            rejected = first.bootstrap()
+            check(rejected['wallet'] == fresh['wallet'] and rejected['cart'] == fresh['cart'], 'Pix/cartão em manutenção são rejeitados sem debitar saldo ou limpar a sacola')
             # Contato e endereço também podem ficar totalmente vazios no CTF.
-            simulated = first.call('/api/orders', 'POST', {**order_body,'request_key':fresh['checkout_token'],'payment_method':method,'customer':{},'address':{}}, expected=201)
-            check(all(value == '' for value in [*simulated['customer'].values(), *simulated['address'].values()]), 'Checkout aceita os campos de contato e endereço vazios')
-            check(simulated['payment_status'] == 'simulated' and first.bootstrap()['wallet']['balance'] == '34.01', 'Pix/cartão simulados não debitam carteira')
+            wallet_order = first.call('/api/orders', 'POST', {**order_body,'request_key':fresh['checkout_token'],'customer':{},'address':{}}, expected=201)
+            check(all(value == '' for value in [*wallet_order['customer'].values(), *wallet_order['address'].values()]), 'Checkout aceita os campos de contato e endereço vazios')
+            check(wallet_order['payment_status'] == 'paid' and first.bootstrap()['wallet']['balance'] == expected_balance, 'Somente a carteira conclui o pedido e debita o saldo virtual')
         stats = admin.call('/api/admin/stats')
         check(stats['users'] == 3 and stats['orders'] == 3 and stats['products'] == 11, 'Métricas do painel refletem dados reais')
         accounts = admin.call('/api/admin/users')
@@ -246,7 +249,7 @@ def main():
             except (OSError, AssertionError):
                 if attempt == 19: raise
                 time.sleep(1)
-        check(persisted['current_user']['id'] == user['id'] and persisted['wallet']['balance'] == '34.01', 'Sessão e dados preservados após reinício do PHP')
+        check(persisted['current_user']['id'] == user['id'] and persisted['wallet']['balance'] == '4.23', 'Sessão e dados preservados após reinício do PHP')
         check(len(first.call('/api/orders')) == 3, 'Reinício não reexecuta seed nem apaga pedidos')
         (ARTIFACTS / 'fixtures.json').write_text(json.dumps({'base':BASE,'user_login':user_login,'user_password':password+'x','moderator_login':mod_login,'moderator_password':password,'user_id':user['id'],'moderator_id':moderator['id'],'order_id':order['id']}, ensure_ascii=False), encoding='utf-8')
         (ARTIFACTS / 'api-result.json').write_text(json.dumps({'checks':CHECKS,'result':'passed'}, indent=2), encoding='utf-8')

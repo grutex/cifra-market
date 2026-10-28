@@ -234,7 +234,7 @@ O Nginx controla o acesso às páginas de administração e gestão. O PHP verif
 - Histórico individual de pedidos.
 - Painel administrativo com contas, produtos ativos, pedidos e totais.
 
-Pix e cartão simulam a conclusão da compra. Não há cobrança real, integração bancária ou coleta de números de cartão.
+As compras utilizam exclusivamente o saldo virtual da Carteira Cesar. Pix e cartão permanecem visíveis, acinzentados e desabilitados, com uma faixa diagonal de manutenção. A API também rejeita esses meios de pagamento. Não há cobrança real, integração bancária ou coleta de números de cartão.
 
 O total exibido no painel representa pedidos simulados, não faturamento financeiro real.
 

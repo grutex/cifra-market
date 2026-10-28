@@ -168,7 +168,8 @@ final class Store
         if (!hash_equals($_SESSION['checkout_token'], $requestKey)) throw new ApiError(409, 'Atualize o checkout antes de enviar outro pedido.');
         $method = $input['payment_method'] ?? '';
         $delivery = $input['delivery_method'] ?? '';
-        if (!in_array($method, ['pix', 'cartao', 'carteira'], true)) throw new ApiError(422, 'Escolha uma forma de pagamento válida.');
+        // A manutenção de Pix e cartão também é aplicada na API, sem permitir contornar a interface.
+        if ($method !== 'carteira') throw new ApiError(422, 'Pix e cartão estão em manutenção. Utilize a Carteira Cesar.');
         if (!in_array($delivery, ['padrao', 'agendada'], true)) throw new ApiError(422, 'Escolha uma entrega válida.');
         $customerInput = $input['customer'] ?? [];
         $addressInput = $input['address'] ?? [];
@@ -203,21 +204,19 @@ final class Store
                 if (!$product || (int)$product['stock'] < $line['quantity']) throw new ApiError(409, 'Um item ficou sem estoque. Revise sua sacola.');
             }
             if ($cart['total_cents'] <= 0) throw new ApiError(422, 'O total do pedido deve ser positivo.');
-            if ($method === 'carteira' && (int)$lockedUser['wallet_cents'] < $cart['total_cents']) throw new ApiError(422, 'O saldo da carteira é insuficiente para este pedido.');
+            if ((int)$lockedUser['wallet_cents'] < $cart['total_cents']) throw new ApiError(422, 'O saldo da carteira é insuficiente para este pedido.');
             $publicId = bin2hex(random_bytes(16));
             Database::query('INSERT INTO orders (user_id,public_id,request_key,subtotal_cents,discount_cents,shipping_cents,total_cents,payment_method,payment_status,delivery_method,customer,address,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', [
                 $user['id'], $publicId, $requestKey, $cart['subtotal_cents'], $cart['discount_cents'], $cart['delivery_cents'], $cart['total_cents'], $method,
-                $method === 'carteira' ? 'paid' : 'simulated', $delivery, json_encode($customer, JSON_THROW_ON_ERROR), json_encode($address, JSON_THROW_ON_ERROR), $notes,
+                'paid', $delivery, json_encode($customer, JSON_THROW_ON_ERROR), json_encode($address, JSON_THROW_ON_ERROR), $notes,
             ]);
             $orderId = (int)$pdo->lastInsertId();
             foreach ($cart['lines'] as $line) {
                 Database::query('INSERT INTO order_items (order_id,product_id,product_name,unit,unit_price_cents,quantity,subtotal_cents) VALUES (?,?,?,?,?,?,?)', [$orderId, $line['product_id'], $line['name'], $line['unit'], intdiv($line['subtotal_cents'], $line['quantity']), $line['quantity'], $line['subtotal_cents']]);
                 Database::query('UPDATE products SET stock=stock-? WHERE id=?', [$line['quantity'], $line['product_id']]);
             }
-            if ($method === 'carteira') {
-                Database::query('UPDATE users SET wallet_cents=wallet_cents-? WHERE id=?', [$cart['total_cents'], $user['id']]);
-                Database::query('INSERT INTO wallet_entries (user_id,order_id,amount_cents,description) VALUES (?,?,?,?)', [$user['id'], $orderId, -$cart['total_cents'], 'Pagamento do pedido ' . substr($publicId, 0, 8)]);
-            }
+            Database::query('UPDATE users SET wallet_cents=wallet_cents-? WHERE id=?', [$cart['total_cents'], $user['id']]);
+            Database::query('INSERT INTO wallet_entries (user_id,order_id,amount_cents,description) VALUES (?,?,?,?)', [$user['id'], $orderId, -$cart['total_cents'], 'Pagamento do pedido ' . substr($publicId, 0, 8)]);
             Database::query('DELETE FROM cart_items WHERE user_id=?', [$user['id']]);
             Database::query('UPDATE carts SET coupon_id=NULL WHERE user_id=?', [$user['id']]);
             $pdo->commit();

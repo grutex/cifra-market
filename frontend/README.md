@@ -24,7 +24,7 @@ O antigo `dados.js` foi substituído pela API. Os dados iniciais foram preservad
 
 O checkout já abre com contato e endereço fictícios preenchidos. Os campos são editáveis e opcionais, sem validação de formato ou existência de CPF, telefone, e-mail, CEP, cidade ou estado. Permanecem apenas os limites de tamanho e tipo de texto. Novas contas recebem R$ 50,00 de crédito virtual por padrão; contas existentes mantêm o saldo atual.
 
-O servidor valida as permissões das páginas de gestão e de todas as operações da API. Pix e cartão são simulados; a carteira movimenta saldo virtual. Consulte o `../README.md` para configurar e operar os containers.
+O servidor valida as permissões das páginas de gestão e de todas as operações da API. Somente a carteira movimenta saldo virtual e pode concluir compras. Pix e cartão permanecem visíveis, acinzentados e desabilitados, com uma faixa diagonal de manutenção; a API também rejeita esses meios de pagamento. Consulte o `../README.md` para configurar e operar os containers.
 
 ## Rotas no navegador
 

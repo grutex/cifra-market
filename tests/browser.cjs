@@ -73,6 +73,11 @@ async function noOverflow(page, label) {
     await page.locator('.order-summary a[href="/checkout"]').click();
     await page.waitForURL('**/checkout');
     await page.locator('.payment-options input').first().waitFor();
+    check(await page.locator('[name=pagamento][value=carteira]').isChecked(), 'Carteira selecionada por padrão');
+    check(await page.locator('.payment-unavailable input').evaluateAll(inputs => inputs.length === 2 && inputs.every(input => input.disabled && !input.checked)), 'Pix e cartão visíveis e desabilitados');
+    check(await page.locator('.payment-maintenance').count() === 2, 'Pix e cartão exibem faixa de manutenção');
+    await page.locator('.payment-unavailable').first().click({force:true});
+    check(await page.locator('[name=pagamento][value=carteira]').isChecked(), 'Clicar em um método em manutenção mantém a carteira selecionada');
     check(await page.locator('#checkout-form input:not([type=radio])').evaluateAll(inputs => inputs.every(input => input.value && !input.required && input.checkValidity())), 'Checkout abre preenchido com dados fictícios e sem campos obrigatórios de contato ou localização');
     check(await page.locator('[name=cpf]').inputValue() === '000.000.000-00' && await page.locator('[name=estado]').inputValue() === 'Estado Teste', 'CPF fictício e estado livre são aceitos sem validação');
     await noOverflow(page, 'Checkout desktop');
@@ -81,7 +86,6 @@ async function noOverflow(page, label) {
     await noOverflow(page, 'Checkout mobile');
     await page.screenshot({path:path.join(artifacts,'checkout-mobile.png'),fullPage:true});
     await page.setViewportSize({width:1440,height:1000});
-    await page.locator('[name=pagamento][value=carteira]').check();
     await page.locator('button[form=checkout-form]').click();
     await page.waitForURL('**/pedido?id=**');
     await page.getByText('Boas escolhas confirmadas.',{exact:true}).waitFor();

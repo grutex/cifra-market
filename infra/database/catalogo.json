@@ -244,21 +244,21 @@
     "chocolate"
   ],
   "checkout": {
-    "default_payment": "pix",
+    "default_payment": "carteira",
     "payment_methods": [
       {
         "id": "pix",
         "icon": "pix",
         "label": "Pix",
-        "description": "Simples, prático e sem complicação.",
-        "badge": "Pagamento à vista"
+        "description": "Temporariamente indisponível: em manutenção.",
+        "badge": "Em manutenção"
       },
       {
         "id": "cartao",
         "icon": "card",
         "label": "Cartão de crédito",
-        "description": "Use o seu cartão de preferência.",
-        "badge": ""
+        "description": "Temporariamente indisponível: em manutenção.",
+        "badge": "Em manutenção"
       },
       {
         "id": "carteira",
