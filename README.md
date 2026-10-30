@@ -1,3 +1,13 @@
+`Ja Incorporados a Branch Master`
+
+| Vulnerabilidade Encorporadas | Quem  |
+| --- | --- |
+| Broken Obejct Level Authorization | Roberto Almeida |
+| Business Logic Exploitation | Roberto Almeida |
+| Path Traversal | Pedro Gusmao |
+
+
+
 # Cesar Market
 
 Aplicação web de mercado simulado, com catálogo, cadastro de usuários, carteira virtual, compras e painel administrativo.
