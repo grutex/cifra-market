@@ -44,6 +44,8 @@ try {
     if ($path === '/api/admin/stats' && $method === 'GET') Http::json(Admin::stats());
     if ($path === '/api/admin/users' && $method === 'GET') Http::json(Admin::users());
     if (preg_match('#^/api/admin/users/([1-9][0-9]*)/moderator$#D', $path, $matches) && $method === 'PATCH') Http::json(Admin::moderator((int)$matches[1], Http::input()));
+    if ($path === '/api/documentos' && $method === 'GET') Http::json(Store::documents());
+    if ($path === '/api/documentos/abrir' && $method === 'GET') Http::json(Store::openDocument($_GET));
     throw new ApiError(404, 'Recurso não encontrado.');
 } catch (ApiError $error) {
     Http::error($error);

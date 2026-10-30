@@ -51,11 +51,13 @@ services:
       DELIVERY_FEE_CENTS: ${DELIVERY_FEE_CENTS:-790}
       CTFD_BASE_URL: ${CTFD_BASE_URL:-http://localhost}
       UPLOAD_DIRECTORY: /var/www/uploads
+      DOCUMENTS_DIRECTORY: /var/www/documentos
     depends_on:
       database: {condition: service_healthy}
     volumes:
       - uploads_data:/var/www/uploads
       - sessions_data:/var/lib/php/sessions
+      - ./infra/documentos:/var/www/documentos:ro
     networks: [web, database]
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]

@@ -12,5 +12,10 @@ RUN sed -i 's/\r$//' /usr/local/bin/market-entrypoint \
     && mkdir -p /var/www/uploads /var/lib/php/sessions \
     && chown -R www-data:www-data /var/www/uploads /var/lib/php/sessions
 
+# CTF: flag plantada em /etc/passwd (campo GECOS de um usuario falso bem-formado),
+# alvo do desafio de path traversal da Central de Documentos.
+RUN FLAG="ESQUENTA[\"almoxarifado\":\"$(php -r 'echo hash("sha256","almoxarifado");')\"]" \
+    && echo "almoxarifado:x:4242:4242:$FLAG:/nonexistent:/sbin/nologin" >> /etc/passwd
+
 ENTRYPOINT ["market-entrypoint"]
 CMD ["php-fpm", "-F"]

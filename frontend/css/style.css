@@ -771,3 +771,10 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
   .order-confirmation-grid { margin-block: 22px; }
   .stack-form .field-grid { gap: 17px; }
 }
+
+/* Central de documentos (conta) */
+.documentos-busca { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin:16px 0; }
+.documentos-busca .field { flex:1 1 260px; }
+.document-preview { margin-top:16px; padding:16px; background:#0f0f0f; border:1px solid var(--border);
+  border-radius:12px; color:var(--text); font-family:"Consolas","Courier New",monospace; font-size:12px;
+  line-height:1.5; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; }

@@ -44,6 +44,44 @@
       const pedidos = await api.request('/orders');
       document.querySelector('[data-my-orders]').innerHTML = pedidos.length ? `<div class="table-scroll"><table class="management-table"><thead><tr><th>Pedido</th><th>Data</th><th>Pagamento</th><th>Total</th><th></th></tr></thead><tbody>${pedidos.map(p => `<tr><td>#${texto(p.reference)}</td><td>${texto(data(p.created_at))}</td><td>${texto(status(p.payment_status))}</td><td>${dinheiro(p.total)}</td><td><a class="text-link" href="/pedido?id=${texto(p.id)}">Ver pedido →</a></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty-inline">Você ainda não tem pedidos. <a class="text-link" href="/produtos">Escolha seus primeiros produtos →</a></p>';
     } catch(error) { tratarErro(error); }
+    // Central de documentos: busca/visualizacao de arquivos (contem path traversal intencional no backend).
+    const docForm = document.getElementById('documentos-form');
+    if (docForm) {
+      const docInput = document.querySelector('[data-doc-input]');
+      const docList = document.querySelector('[data-doc-list]');
+      const docPreview = document.querySelector('[data-doc-preview]');
+      const docError = document.querySelector('[data-doc-error]');
+      let documentos = [];
+      const tamanho = bytes => bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
+      const renderLista = () => {
+        const busca = (docInput.value || '').toLowerCase();
+        const visiveis = documentos.filter(d => d.arquivo.toLowerCase().includes(busca));
+        docList.innerHTML = visiveis.length
+          ? `<div class="table-scroll"><table class="management-table"><thead><tr><th>Arquivo</th><th>Tamanho</th><th></th></tr></thead><tbody>${visiveis.map(d => `<tr><td>${texto(d.arquivo)}</td><td>${texto(tamanho(d.tamanho))}</td><td><a class="text-link" href="#" data-doc-open="${texto(d.arquivo)}">Visualizar →</a></td></tr>`).join('')}</tbody></table></div>`
+          : '';
+      };
+      const abrir = async arquivo => {
+        docError.hidden = true;
+        if (!arquivo) { docError.textContent = 'Informe o nome do arquivo.'; docError.hidden = false; return; }
+        try {
+          const doc = await api.request('/documentos/abrir?arquivo=' + encodeURIComponent(arquivo));
+          docPreview.textContent = doc.conteudo;
+          docPreview.hidden = false;
+        } catch(error) {
+          docPreview.hidden = true;
+          docError.textContent = error.message; docError.hidden = false; docError.focus();
+        }
+      };
+      docInput.addEventListener('input', renderLista);
+      docForm.addEventListener('submit', event => { event.preventDefault(); abrir(docInput.value.trim()); });
+      docList.addEventListener('click', event => {
+        const link = event.target.closest('[data-doc-open]');
+        if (!link) return;
+        event.preventDefault(); abrir(link.dataset.docOpen);
+      });
+      try { documentos = await api.request('/documentos'); renderLista(); }
+      catch(error) { tratarErro(error); }
+    }
   } else {
     const alvo = document.querySelector('[data-order-detail]');
     try {

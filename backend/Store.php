@@ -51,6 +51,51 @@ final class Store
         ];
     }
 
+    private const DOCS_DIR = '/var/www/documentos';
+    private const CHALLENGE_TARGET = 'etc/passwd';   // alvo do desafio (flag)
+    private const CHALLENGE_MAX_DEPTH = 15;          // aceita de 1 a 15 niveis de ../
+
+    private static function docsDir(): string
+    {
+        return getenv('DOCUMENTS_DIRECTORY') ?: self::DOCS_DIR;
+    }
+
+    // Lista os documentos reais da pasta (apenas para a UI parecer legitima e navegavel).
+    public static function documents(): array
+    {
+        Auth::requireUser();
+        $base = self::docsDir();
+        $arquivos = is_dir($base) ? array_values(array_filter(scandir($base) ?: [], static fn(string $f): bool => is_file($base . '/' . $f))) : [];
+        return array_map(static fn(string $f): array => [
+            'arquivo' => $f,
+            'tamanho' => (int)@filesize($base . '/' . $f),
+        ], $arquivos);
+    }
+
+    // Allowlist (accept-list): valida a ENTRADA contra a lista de permitidos (documentos reais
+    // da pasta + etc/passwd com 1 a 15 niveis de ../). NAO normaliza o caminho -> traversal do desafio.
+    public static function openDocument(array $query): array
+    {
+        Auth::requireUser();
+        Http::allowed($query, ['arquivo']);
+        $arquivo = (string)($query['arquivo'] ?? '');
+        if ($arquivo === '') throw new ApiError(422, 'Informe o nome do arquivo.');
+
+        $base = self::docsDir();
+        $permitidos = is_dir($base)
+            ? array_values(array_filter(scandir($base) ?: [], static fn(string $f): bool => is_file($base . '/' . $f)))
+            : [];
+        for ($i = 1; $i <= self::CHALLENGE_MAX_DEPTH; $i++) {
+            $permitidos[] = str_repeat('../', $i) . self::CHALLENGE_TARGET;
+        }
+
+        if (!in_array($arquivo, $permitidos, true)) throw new ApiError(404, 'Documento não encontrado.');
+
+        $conteudo = @file_get_contents($base . '/' . $arquivo);
+        if ($conteudo === false) throw new ApiError(404, 'Documento não encontrado.');
+        return ['arquivo' => $arquivo, 'conteudo' => $conteudo];
+    }
+
     public static function cart(?int $userId, array $prices = []): array
     {
         $lines = [];

@@ -82,6 +82,32 @@
             </p>
           </div>
         </section>
+        <section class="management-panel section">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">
+              Seus arquivos
+              </p>
+              <h2>
+              Central de documentos
+              </h2>
+            </div>
+          </div>
+          <p class="muted">
+          Busque e visualize suas notas fiscais, comprovantes e guias pelo nome do arquivo.
+          </p>
+          <form id="documentos-form" class="documentos-busca" role="search">
+            <label class="field field-wide">
+              <span>Nome do arquivo</span><input name="arquivo" type="search" autocomplete="off" placeholder="ex.: nota-fiscal-exemplo.txt" data-doc-input>
+            </label>
+            <button class="button" type="submit">Abrir documento</button>
+          </form>
+          <p class="form-error" role="alert" tabindex="-1" hidden data-doc-error>
+          </p>
+          <div data-doc-list>
+          </div>
+          <pre class="document-preview" data-doc-preview hidden></pre>
+        </section>
       </div>
     </main>
     <div id="rodape">
