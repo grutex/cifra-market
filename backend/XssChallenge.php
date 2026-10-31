@@ -19,17 +19,17 @@ final class XssChallenge
         if (!preg_match('~^/produtos(?:\?[^\r\n#]*)?$~D', $path)) {
             throw new ApiError(422, 'Envie um caminho como /produtos?q=...');
         }
-        if (time() - ($_SESSION['xss_attempt_at'] ?? 0) < 15) {
-            throw new ApiError(429, 'Aguarde 15 segundos entre as tentativas.');
+        if (microtime(true) - ($_SESSION['xss_attempt_at'] ?? 0) < 2) {
+            throw new ApiError(429, 'Tente novamente em instantes.');
         }
-        $_SESSION['xss_attempt_at'] = time();
+        $_SESSION['xss_attempt_at'] = microtime(true);
         // Keep the session lock while verifying so a concurrent login/logout
         // cannot change the owner of this attempt.
         $context = stream_context_create(['http' => [
             'method' => 'POST',
             'header' => "Content-Type: application/json\r\nConnection: close\r\n",
             'content' => json_encode(['path' => $path], JSON_THROW_ON_ERROR),
-            'timeout' => 18,
+            'timeout' => 30,
             'ignore_errors' => true,
             'follow_location' => 0,
         ]]);

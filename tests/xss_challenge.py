@@ -18,7 +18,7 @@ for path in ['https://example.com/produtos', '//example.com/produtos', '/api/boo
 fixed = '/produtos?' + urllib.parse.urlencode({'q': '<img src=x onerror=alert(1)>'})
 assert first.call('/api/challenges/xss', 'POST', {'path': fixed}) == {'solved': False, 'flag': None}
 first.call('/api/challenges/xss', 'POST', {'path': '/produtos'}, expected=429)
-time.sleep(15)
+time.sleep(2)
 payload = '/produtos?' + urllib.parse.urlencode({'q': '<img src=x onerror=alert(document.cookie)>'})
 solved = first.call('/api/challenges/xss', 'POST', {'path': payload})
 assert solved['solved'] and solved['flag']
