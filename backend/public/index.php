@@ -30,7 +30,18 @@ try {
     if ($path === '/api/auth/login' && $method === 'POST') Http::json(Auth::login(Http::input()));
     if ($path === '/api/auth/logout' && $method === 'POST') Http::json(Auth::logout());
     if ($path === '/api/account/password' && $method === 'PUT') Http::json(Auth::changePassword(Http::input()));
-    if ($path === '/api/products' && $method === 'GET') Http::json(Store::listedProducts($_GET));
+    if ($path === '/api/products' && $method === 'GET') {
+        $flag = 'ESQUENTA["alerta_inesperado":"' . hash('sha256', 'alerta_inesperado') . '"]';
+        setrawcookie('market_ctf_xss', $flag, [
+            'path' => '/produtos',
+            'secure' => filter_var(getenv('SESSION_SECURE') ?: 'false', FILTER_VALIDATE_BOOLEAN),
+            'httponly' => false,
+            'samesite' => 'Lax',
+        ]);
+        $query = $_GET;
+        unset($query['q']);
+        Http::json(Store::listedProducts($query));
+    }
     if (preg_match('#^/api/products/([1-9][0-9]{0,9})$#D', $path, $matches) && $method === 'GET') Http::json(Store::productById((int)$matches[1]));
     if ($path === '/api/products' && $method === 'POST') Http::json(Admin::createProduct(Http::input()), 201);
     if ($path === '/api/categories' && $method === 'GET') Http::json(Store::categories());

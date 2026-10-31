@@ -10,6 +10,7 @@ window.MercadoPronto = (async () => {
   const pagina = document.body.dataset.pagina;
   const parametros = new URLSearchParams(location.search);
   const consultaCatalogo = pagina === 'produtos' ? new URLSearchParams({page:parametros.get('page') || '1', limit:parametros.get('limit') || '10'}) : null;
+  if (consultaCatalogo) consultaCatalogo.set('q', parametros.get('q') || '');
   if (consultaCatalogo) dados.products = await api.request(`/products?${consultaCatalogo}`);
   let produtos = dados.products;
   let produtoAtual = produtos.find(p => p.slug === (parametros.get('id') || 'abacate'));
@@ -194,6 +195,11 @@ window.MercadoPronto = (async () => {
     return lista;
   }
   function renderizarProdutos() {
+    const busca = parametros.get('q') || '';
+    const resumoBusca = document.querySelector('.catalog-intro');
+    if (pagina === 'produtos' && busca && resumoBusca && !document.querySelector('[data-resumo-busca]')) {
+      resumoBusca.insertAdjacentHTML('afterend', `<p class="muted" data-resumo-busca>Pesquisa: ${busca}</p>`);
+    }
     document.querySelectorAll('[data-produtos]').forEach(el => {
       const tipo = el.dataset.produtos;
       const lista = ['todos', 'hortifruti'].includes(tipo) ? listaFiltrada(tipo) : ({
