@@ -14,13 +14,14 @@ Aplicação web de mercado simulado, com catálogo, cadastro de usuários, carte
 
 O projeto utiliza **PHP 8.4, MariaDB 11.4 e Nginx**. O frontend é desenvolvido em **HTML, CSS e JavaScript puro**.
 
-O `docker-compose.yml` deste repositório inicia os três serviços necessários:
+O `docker-compose.yml` deste repositório inicia os quatro serviços necessários:
 
 | Serviço | Função |
 | --- | --- |
 | `nginx` | Serve o frontend e encaminha as requisições da API. |
 | `app` | Executa o backend PHP-FPM. |
 | `database` | Armazena os dados no MariaDB. |
+| `xss-bot` | Verifica o desafio XSS em um Chromium isolado, sem porta pública. |
 
 Não é necessário instalar PHP, MariaDB, Composer ou Node para executar a aplicação com Docker. Os pagamentos e valores da carteira são simulados.
 
@@ -419,3 +420,15 @@ docker compose -p cesar-market-ctf-test down -v
 Os resultados ficam em `tests/.artifacts/`, ignorado pelo Git.
 
 Python, Node e Playwright são necessários apenas para os respectivos testes, não para executar a aplicação com Docker.
+
+### Verificação do desafio XSS
+
+O catálogo mantém a busca intencionalmente vulnerável. Ao enviar um payload HTML pela busca no topo da página, o navegador verifica a tentativa automaticamente. Após uma verificação bem-sucedida, o alerta do estudante mostra a flag. O backend envia o caminho ao serviço interno `xss-bot`, que usa Chromium/Playwright em um contexto novo, sem a sessão do estudante, para cada tentativa.
+
+O bot recebe somente um cookie aleatório de verificação, nunca a flag. Um diálogo nativo do tipo `alert` deve conter exatamente o valor completo de `document.cookie` desse contexto. Alertas fixos, `confirm`, ausência de alerta e mensagens enviadas pelo cliente não aprovam o desafio. O verificador observa o comportamento; expressões equivalentes a `alert(document.cookie)` também são válidas.
+
+`GET /api/challenges/xss` sempre retorna `{solved:false,flag:null}`. `POST /api/challenges/xss` recebe `{path:"/produtos?q=..."}` com o token CSRF normal. Somente uma verificação bem-sucedida retorna a flag no corpo da resposta POST; a API não guarda a conclusão nem a flag na sessão. A interface a mostra em um alerta e não a mantém na página. Há intervalo de 15 segundos entre tentativas e apenas uma visita simultânea no bot.
+
+O antigo cookie `market_ctf_xss` é removido nas respostas da API. A flag padrão preserva o formato existente; defina `XSS_FLAG` no `.env` para usar uma flag secreta imprevisível em vez do valor padrão conhecido pelo código-fonte. O bot não publica portas e permite apenas leituras do catálogo, bootstrap e assets locais; bloqueia outros destinos, WebSockets e service workers. A flag nunca é passada ao bot nem aparece em respostas GET ou na sessão.
+
+Após atualizar, execute `docker compose up -d --build` para construir também o bot. Se o container PHP for recriado, execute `docker compose restart nginx` para atualizar a resolução do endereço interno. Execute `docker compose exec xss-bot npm test` para testar a verificação real no Chromium e `python tests/xss_challenge.py` para testar o fluxo completo, a rejeição de tentativas inválidas e o isolamento entre duas sessões na aplicação em execução.

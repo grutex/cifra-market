@@ -5,6 +5,23 @@ x-logging: &logging
   options: {max-size: "10m", max-file: "3"}
 
 services:
+  xss-bot:
+    build:
+      context: .
+      dockerfile: infra/xss-bot/Dockerfile
+    restart: unless-stopped
+    init: true
+    shm_size: 256mb
+    mem_limit: 768m
+    pids_limit: 256
+    networks: [web]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    logging: *logging
+
   database:
     image: mariadb:11.4
     restart: unless-stopped
@@ -50,6 +67,7 @@ services:
       WELCOME_CREDIT_CENTS: ${WELCOME_CREDIT_CENTS:-5000}
       DELIVERY_FEE_CENTS: ${DELIVERY_FEE_CENTS:-790}
       CTFD_BASE_URL: ${CTFD_BASE_URL:-http://localhost}
+      XSS_FLAG: ${XSS_FLAG:-}
       UPLOAD_DIRECTORY: /var/www/uploads
       DOCUMENTS_DIRECTORY: /var/www/documentos
     depends_on:

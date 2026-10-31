@@ -9,6 +9,7 @@ use Market\Auth;
 use Market\Database;
 use Market\Http;
 use Market\Store;
+use Market\XssChallenge;
 
 try {
     $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
@@ -18,6 +19,8 @@ try {
         Http::json(['status' => 'ready']);
     }
     Auth::start();
+    // Remove the legacy flag cookie from browsers that visited an older version.
+    setrawcookie('market_ctf_xss', '', ['expires' => 1, 'path' => '/produtos', 'samesite' => 'Lax']);
     if ($path === '/api/authorize/admin' || $path === '/api/authorize/editor') {
         Auth::requireUser($path === '/api/authorize/admin' ? ['admin'] : ['admin', 'moderator']);
         session_write_close();
@@ -25,19 +28,14 @@ try {
         exit;
     }
     if (!in_array($method, ['GET', 'HEAD'], true)) Auth::csrf();
+    if ($path === '/api/challenges/xss' && $method === 'GET') Http::json(XssChallenge::status());
+    if ($path === '/api/challenges/xss' && $method === 'POST') Http::json(XssChallenge::submit(Http::input()));
     if ($path === '/api/bootstrap' && $method === 'GET') Http::json(Store::bootstrap());
     if ($path === '/api/auth/register' && $method === 'POST') Http::json(Auth::register(Http::input()), 201);
     if ($path === '/api/auth/login' && $method === 'POST') Http::json(Auth::login(Http::input()));
     if ($path === '/api/auth/logout' && $method === 'POST') Http::json(Auth::logout());
     if ($path === '/api/account/password' && $method === 'PUT') Http::json(Auth::changePassword(Http::input()));
     if ($path === '/api/products' && $method === 'GET') {
-        $flag = 'ESQUENTA["alerta_inesperado":"' . hash('sha256', 'alerta_inesperado') . '"]';
-        setrawcookie('market_ctf_xss', $flag, [
-            'path' => '/produtos',
-            'secure' => filter_var(getenv('SESSION_SECURE') ?: 'false', FILTER_VALIDATE_BOOLEAN),
-            'httponly' => false,
-            'samesite' => 'Lax',
-        ]);
         $query = $_GET;
         unset($query['q']);
         Http::json(Store::listedProducts($query));
