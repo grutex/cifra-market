@@ -1,10 +1,11 @@
 `Ja Incorporados a Branch Master`
 
-| Vulnerabilidade Encorporadas | Quem  |
+| Vulnerabilidade Encorporadas | Quem |
 | --- | --- |
 | Broken Obejct Level Authorization | Roberto Almeida |
 | Business Logic Exploitation | Roberto Almeida |
 | Path Traversal | Pedro Gusmao |
+| XSS | Davila |
 
 
 
