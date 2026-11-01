@@ -1,0 +1,19 @@
+NOTA FISCAL ELETRONICA (EXEMPLO)
+================================
+Cesar Market Comercio de Alimentos LTDA
+CNPJ: 00.000.000/0001-00
+
+Pedido...........: #EXEMPLO-0001
+Data.............: 01/01/2025
+Cliente..........: Consumidor Final
+
+Itens:
+  2x Arroz Tipo 1 5kg ............ R$ 49,80
+  1x Feijao Carioca 1kg .......... R$  8,90
+  3x Leite Integral 1L ........... R$ 17,70
+
+Subtotal.........: R$ 76,40
+Entrega..........: R$  7,90
+Total............: R$ 84,30
+
+Documento sem valor fiscal, gerado apenas para fins de demonstracao.
