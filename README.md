@@ -5,7 +5,7 @@
 | Broken Obejct Level Authorization | Roberto Almeida |
 | Business Logic Exploitation | Roberto Almeida |
 | Path Traversal | Pedro Gusmao |
-| XSS | Davila |
+| XSS | Davila Peixoto |
 
 
 
