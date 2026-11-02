@@ -19,6 +19,7 @@ Database::query("INSERT IGNORE INTO app_settings (setting_key,setting_value) VAL
 $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/002_catalog_visibility.sql'));
 $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/003_checkout_prices.sql'));
 $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/004_reward_minimum_price.sql'));
+$pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/005_clube_fidelidade.sql'));
 $pdo->beginTransaction();
 try {
     $state = Database::query("SELECT setting_value FROM app_settings WHERE setting_key='initialization' FOR UPDATE")->fetchColumn();
@@ -37,6 +38,8 @@ try {
         $adminId = (int)$pdo->lastInsertId();
         Database::query('INSERT INTO carts (user_id) VALUES (?)', [$adminId]);
         if ($credit) Database::query('INSERT INTO wallet_entries (user_id,amount_cents,description) VALUES (?,?,?)', [$adminId, $credit, 'Saldo virtual inicial']);
+        // Fregueses pre-cadastrados (ids 2..101) para o desafio de enumeracao; apos o admin para preservar o id 1.
+        $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/006_fregueses_seed.sql'));
         $data = Database::seedData();
         foreach ($data['categories'] as $index => $category) {
             Database::query('INSERT INTO categories (slug,name,description,image,sort_order) VALUES (?,?,?,?,?)', [$category['slug'], $category['name'], $category['description'], $category['image'], $index]);

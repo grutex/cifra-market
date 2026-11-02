@@ -103,6 +103,31 @@
               <div class="panel-heading">
                 <div>
                   <p class="eyebrow">
+                  Programa de fidelidade
+                  </p>
+                  <h2>
+                  Clube Cesar
+                  </h2>
+                </div>
+                <span class="role-badge">Admin</span>
+              </div>
+              <p class="muted panel-description">
+              Cartão-fidelidade vinculado à sua conta.
+              </p>
+              <form data-clube action="/admin/fidelidade" method="get">
+                <div class="clube-topo">
+                  <div class="clube-avatar" data-clube-avatar></div>
+                  <p class="clube-boasvindas">Bem-vindo(a), <strong data-clube-nome></strong>!</p>
+                </div>
+                <input type="hidden" name="user_id" value="">
+                <button class="button clube-botao" type="submit">Revelar meus pontos</button>
+                <!--CLUBE_PONTOS-->
+              </form>
+            </section>
+            <section class="management-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">
                   Acesso ao catálogo
                   </p>
                   <h2>
@@ -118,6 +143,8 @@
                 <span>Buscar conta</span><input type="search" data-user-search placeholder="Nome ou login">
               </label>
               <p class="form-error" data-role-error role="alert" tabindex="-1" hidden>
+              </p>
+              <p class="muted users-total" data-users-total aria-live="polite">
               </p>
               <div class="table-scroll" data-users>
                 <p>

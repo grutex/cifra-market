@@ -28,10 +28,19 @@
     document.querySelector('[data-recent-orders]').innerHTML = stats.recent_orders.length ? stats.recent_orders.map(p => `<div class="recent-order"><div><strong>#${texto(p.reference)}</strong><small>${texto(p.customer)}</small></div><div><strong>${dinheiro(p.total)}</strong><small>${p.payment_status === 'paid' ? 'Carteira virtual' : 'Simulado'}</small></div></div>`).join('') : '<p class="empty-inline">Os próximos pedidos aparecerão aqui.</p>';
   }
   if (!admin) return;
+  const clubeForm = document.querySelector('[data-clube]');
+  if (clubeForm) {
+    // O form faz navegacao GET para /admin/fidelidade?user_id=... (pagina HTML renderizada pelo servidor).
+    clubeForm.querySelector('[data-clube-avatar]').innerHTML = app.icone('user');
+    clubeForm.querySelector('[data-clube-nome]').textContent = dados.current_user.name;
+    // Em /admin/fidelidade o servidor já injeta o user_id consultado; só preenche quando vazio (/admin).
+    if (!clubeForm.elements.user_id.value) clubeForm.elements.user_id.value = dados.current_user.id;
+  }
   let usuarios = [];
   function listarUsuarios() {
     const busca = document.querySelector('[data-user-search]').value.trim().toLocaleLowerCase('pt-BR');
     const lista = usuarios.filter(u => `${u.name} ${u.login}`.toLocaleLowerCase('pt-BR').includes(busca));
+    document.querySelector('[data-users-total]').textContent = busca ? `Mostrando ${lista.length} de ${usuarios.length} contas` : `${usuarios.length} contas cadastradas no total`;
     document.querySelector('[data-users]').innerHTML = `<table class="management-table"><thead><tr><th>Conta</th><th>Perfil</th><th>Moderador</th></tr></thead><tbody>${lista.map(u => `<tr><td><strong>${texto(u.name)}</strong><small>${texto(u.login)}</small></td><td><span class="role-badge">${texto(({user:'Usuário',moderator:'Moderador',admin:'Admin'})[u.role])}</span></td><td><label class="moderator-toggle"><input type="checkbox" data-moderator="${u.id}" ${u.role === 'moderator' ? 'checked' : ''} ${u.role === 'admin' ? 'disabled' : ''} aria-label="Permitir que ${texto(u.name)} seja moderador"><span class="sr-only">Moderador</span></label></td></tr>`).join('') || '<tr><td colspan="3">Nenhuma conta encontrada.</td></tr>'}</tbody></table>`;
   }
   document.querySelector('[data-user-search]').addEventListener('input', listarUsuarios);

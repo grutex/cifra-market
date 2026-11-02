@@ -76,6 +76,8 @@ services:
       - uploads_data:/var/www/uploads
       - sessions_data:/var/lib/php/sessions
       - ./infra/documentos:/var/www/documentos:ro
+      # Somente leitura: o PHP lê admin.html para renderizar a página do desafio Clube Cesar.
+      - ./frontend:/var/www/frontend:ro
     networks: [web, database]
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]

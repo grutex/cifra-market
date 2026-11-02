@@ -245,6 +245,7 @@ O Nginx controla o acesso às páginas de administração e gestão. O PHP verif
 - Baixa de estoque e débito da carteira em transação no banco.
 - Histórico individual de pedidos.
 - A flag `tio_patinhas` exige a compra do produto secreto por pelo menos R$ 65.534,99 por unidade, com débito total suficiente para cobrir esse valor. Pedidos com preço reduzido continuam permitidos, mas não liberam essa flag.
+- A flag `freguesia` está vinculada ao cartão-fidelidade de um freguês específico no "Clube Cesar", dentro do painel administrativo. O cartão é consultado por identificador de freguês e o valor exibido no campo de pontos é montado no backend — a flag não fica armazenada no banco, de modo que não pode vazar por consultas diretas à tabela de contas.
 - Painel administrativo com contas, produtos ativos, pedidos e totais.
 
 As compras utilizam exclusivamente o saldo virtual da Carteira Cesar. Pix e cartão permanecem visíveis, acinzentados e desabilitados, com uma faixa diagonal de manutenção. A API também rejeita esses meios de pagamento. Não há cobrança real, integração bancária ou coleta de números de cartão.
@@ -433,3 +434,9 @@ O bot recebe somente um cookie aleatório de verificação, nunca a flag. Um di�
 O antigo cookie `market_ctf_xss` é removido nas respostas da API. A flag padrão preserva o formato existente; defina `XSS_FLAG` no `.env` para usar uma flag secreta imprevisível em vez do valor padrão conhecido pelo código-fonte. O bot não publica portas e permite apenas leituras do catálogo, bootstrap e assets locais; bloqueia outros destinos, WebSockets e service workers. A flag nunca é passada ao bot nem aparece em respostas GET ou na sessão.
 
 Após atualizar, execute `docker compose up -d --build` para construir também o bot. Se o container PHP for recriado, execute `docker compose restart nginx` para atualizar a resolução do endereço interno. Execute `docker compose exec xss-bot npm test` para testar a verificação real no Chromium e `python tests/xss_challenge.py` para testar o fluxo completo, a rejeição de tentativas inválidas e o isolamento entre duas sessões na aplicação em execução.
+
+### Verificação do desafio de enumeração (Clube Cesar)
+
+O painel administrativo (`/admin`) mostra o cartão-fidelidade "Clube Cesar" da conta atual, com um identificador de freguês embutido no formulário (`<input type="hidden" name="user_id">`). O botão "Revelar meus pontos" é um envio GET que navega o navegador até `GET /admin/fidelidade?user_id=<id>` — uma **página HTML** renderizada pelo servidor com os pontos do freguês. O endpoint confia nesse identificador e devolve os pontos do freguês correspondente sem restringi-lo ao dono da sessão — vulnerabilidade intencional de enumeração. Adulterando o `user_id` (pela própria URL, pelo DevTools ou interceptando a requisição), a página renderiza os pontos de outro freguês.
+
+O banco é semeado com 150 fregueses (ids 2..151, logins `freguesia002`..`freguesia151`; o id 1 é o administrador) com pontos cosméticos. Ao enumerar o `user_id`, um freguês específico tem, no lugar dos pontos, a flag `ESQUENTA["freguesia":"<sha256>"]` **impressa no HTML** da página. A flag é gerada no backend em tempo de resposta e nunca é persistida: um `SELECT` direto na tabela `users` devolve apenas o total de pontos cosmético desse freguês.

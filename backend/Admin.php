@@ -5,6 +5,54 @@ namespace Market;
 
 final class Admin
 {
+    /* Clube Cesar: desafio de enumeracao. O endpoint confia no user_id recebido (sem checar o dono da sessao)
+       e expoe o cartao-fidelidade. A flag `freguesia` e gerada aqui, NUNCA armazenada no banco. */
+    private const FREGUES_FLAG_ID = 131;
+
+    public static function fidelidade(array $input): never
+    {
+        Auth::requireUser(['admin']);
+        $userId = filter_var($input['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($userId === false) Http::html(self::adminComClube(0, self::clubeMensagem('Informe um identificador de freguês válido.')));
+        $row = Database::query('SELECT id,name,login,loyalty_points FROM users WHERE id=?', [$userId])->fetch();
+        if (!$row) Http::html(self::adminComClube($userId, self::clubeMensagem('Nenhum freguês com esse identificador.')));
+        // A flag `freguesia` é gerada aqui e injetada no HTML; nunca é armazenada no banco.
+        $points = (int)$row['id'] === self::FREGUES_FLAG_ID
+            ? 'ESQUENTA["freguesia":"' . hash('sha256', 'freguesia') . '"]'
+            : (string)(int)$row['loyalty_points'];
+        Http::html(self::adminComClube((int)$row['id'], self::clubePontos($row['name'], $row['login'], $points)));
+    }
+
+    /* Bloco revelado no card "Clube Cesar" com os pontos do freguês (ou a flag, para o freguês especial). */
+    private static function clubePontos(string $nome, string $login, string $pontos): string
+    {
+        $nome = htmlspecialchars($nome, ENT_QUOTES, 'UTF-8');
+        $login = htmlspecialchars($login, ENT_QUOTES, 'UTF-8');
+        // Pontos ficam em texto (não em atributo): escapamos só <>& para a flag sair legível no HTML-fonte.
+        $pontos = htmlspecialchars($pontos, ENT_NOQUOTES, 'UTF-8');
+        return '<div class="clube-revelado"><p class="eyebrow">Pontos acumulados</p>'
+            . '<strong class="clube-valor">' . $pontos . '</strong>'
+            . '<small class="muted">Pontos do freguês ' . $nome . ' (' . $login . ')</small></div>';
+    }
+
+    private static function clubeMensagem(string $mensagem): string
+    {
+        return '<div class="clube-revelado"><p class="eyebrow">Clube Cesar</p><small class="muted">' . htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8') . '</small></div>';
+    }
+
+    /* Renderiza a MESMA página /admin, injetando o bloco revelado no card e o user_id consultado no form. */
+    private static function adminComClube(int $userId, string $bloco): string
+    {
+        $html = @file_get_contents(dirname(__DIR__) . '/frontend/html/admin.html');
+        if ($html === false) {
+            // Fallback caso o frontend não esteja montado no container do PHP.
+            return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clube Cesar</title><link rel="stylesheet" href="/css/style.css"></head><body><div class="container page-top"><section class="management-panel clube-pagina">' . $bloco . '<p><a class="button button-secondary" href="/admin">← Voltar ao painel</a></p></section></div></body></html>';
+        }
+        $html = str_replace('name="user_id" value=""', 'name="user_id" value="' . $userId . '"', $html);
+        $html = str_replace('<!--CLUBE_PONTOS-->', $bloco, $html);
+        return $html;
+    }
+
     public static function stats(): array
     {
         Auth::requireUser(['admin']);

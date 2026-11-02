@@ -22,6 +22,15 @@ final class Http
         exit;
     }
 
+    public static function html(string $body, int $status = 200): never
+    {
+        http_response_code($status);
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo $body;
+        exit;
+    }
+
     public static function error(ApiError $error): never
     {
         http_response_code($error->status);
