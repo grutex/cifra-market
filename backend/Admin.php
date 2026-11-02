@@ -7,7 +7,7 @@ final class Admin
 {
     /* Clube Cesar: desafio de enumeracao. O endpoint confia no user_id recebido (sem checar o dono da sessao)
        e expoe o cartao-fidelidade. A flag `freguesia` e gerada aqui, NUNCA armazenada no banco. */
-    private const FREGUES_FLAG_ID = 131;
+    private const FREGUES_FLAG_ID = 33;
 
     public static function fidelidade(array $input): never
     {
