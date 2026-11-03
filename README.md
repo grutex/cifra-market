@@ -6,6 +6,8 @@
 | Business Logic Exploitation | Roberto Almeida |
 | Path Traversal | Pedro Gusmao |
 | XSS | Davila Peixoto |
+| IDOR+Enum | Pedro Gusmao |
+| Secret Leakage | Roberto Almeida |
 
 
 
