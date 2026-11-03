@@ -44,8 +44,13 @@
       chatBusy = true;
       const status = document.querySelector('[data-chat-status]');
       try {
-        const users = await api.request('/account/chat/users');
+        const [users, messages] = await Promise.all([api.request('/account/chat/users'), api.request('/account/chat/messages')]);
         document.querySelector('[data-chat-users]').innerHTML = users.map(user => `<li><span class="chat-presence${user.online ? ' is-online' : ''}" role="img" aria-label="${user.online ? 'Online' : 'Offline'}"></span><span>${texto(user.name)}</span></li>`).join('');
+        const conversation = document.querySelector('.profile-chat-empty');
+        conversation.classList.toggle('has-messages', messages.length > 0);
+        conversation.innerHTML = messages.length
+          ? messages.map(message => `<article class="profile-chat-message"><strong>${texto(message.sender)}</strong><p>${texto(message.text)}</p></article>`).join('')
+          : '<strong>Converse com o mercado</strong><p>O chat estará disponível em breve.</p>';
         status.hidden = true;
       } catch (error) { status.hidden = false; status.textContent = 'Não foi possível atualizar as contas.'; }
       finally { chatBusy = false; }

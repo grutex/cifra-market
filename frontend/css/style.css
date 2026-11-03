@@ -817,6 +817,9 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .profile-chat-conversation { display:flex; flex-direction:column; min-width:0; }
 .profile-chat-empty { flex:1; display:flex; flex-direction:column; justify-content:center; text-align:center; padding:20px; color:var(--muted); font-size:13px; }
 .profile-chat-empty strong { color:var(--text); }
+.profile-chat-empty.has-messages { justify-content:flex-start; text-align:left; padding:14px; overflow:auto; min-height:0; }
+.profile-chat-message { background:#242019; border:1px solid #ff7a1a30; border-radius:12px; padding:12px; }
+.profile-chat-message p { color:var(--text); overflow-wrap:anywhere; user-select:text; margin-bottom:0; }
 .profile-chat-compose { display:flex; gap:8px; padding:12px; }
 .profile-chat-compose input { min-width:0; width:100%; background:#202020; border:1px solid var(--border); border-radius:9px; padding:10px; color:var(--muted); }
 .profile-chat-compose button { border:0; background:#292929; color:var(--muted); border-radius:9px; padding:10px; }

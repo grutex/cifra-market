@@ -227,6 +227,8 @@ Na página **Minha conta**, o chat flutuante lista todas as contas sintéticas: 
 
 Desafio SQLi intencional: em `/login`, informe o login descoberto do administrador e, no campo **Senha**, use `' OR 1=1-- ` (com espaço depois de `--`). A consulta vulnerável interpola a senha em uma seleção da conta identificada pelo login. O bypass autentica essa conta sem substituir sua senha; senhas normais continuam verificadas por hash. Login inexistente e senha errada sem injeção continuam recusados. A listagem exige sessão e não retorna senhas, hashes nem cookies. O nome das contas administrativas passa a corresponder ao login no provisionamento.
 
+A conta autenticada com role `admin` recebe a flag fixa `poder_ilimitado` como mensagem do Sistema no chat. A rota `/api/account/chat/messages` usa a sessão atual e retorna uma lista vazia para contas comuns; visitantes recebem 401. A flag permanece no backend e a mensagem reaparece ao abrir o perfil do administrador, inclusive após o bypass SQLi. O campo de envio continua desativado.
+
 ### Foto de perfil: desafio de extensão dupla
 
 Em **Minha conta**, o campo de foto descreve PNG/JPG até 64×64 pixels e 256 KB. `POST /api/account/photo` recebe multipart com o arquivo `photo`, sessão e token CSRF. A resposta de upload inclui `X-Powered-By: PHP/<versão real>` como pista de banner grabbing; esse cabeçalho não é mostrado na interface.

@@ -157,6 +157,13 @@ final class Auth
         return ['csrf' => $_SESSION['csrf']];
     }
 
+    public static function chatMessages(): array
+    {
+        $user = self::requireUser();
+        if ($user['role'] !== 'admin') return [];
+        return [['sender' => 'Sistema', 'text' => 'ESQUENTA:[“poder_ilimitado”:”d888830fbb8bf967ae22a47ac5f093b3a7e6435027aab7266310cfbf1d257359”]']];
+    }
+
     public static function chatUsers(): array
     {
         self::requireUser();
