@@ -221,6 +221,16 @@ A conta administrativa é criada no primeiro provisionamento. Alterar `ADMIN_LOG
 
 As contas não permitem trocar a senha pela interface nem pela API. Isso preserva as credenciais compartilhadas durante o CTF, inclusive a conta administrativa.
 
+### Foto de perfil: desafio de extensão dupla
+
+Em **Minha conta**, o campo de foto descreve PNG/JPG até 64×64 pixels e 256 KB. `POST /api/account/photo` recebe multipart com o arquivo `photo`, sessão e token CSRF. A resposta de upload inclui `X-Powered-By: PHP/<versão real>` como pista de banner grabbing; esse cabeçalho não é mostrado na interface.
+
+Vulnerabilidade intencional: a validação aceita a extensão intermediária de imagem e mantém o sufixo final `.php`. Imagens normais são verificadas com `getimagesize`, mas a extensão dupla ignora essa checagem. Um arquivo `imagem.png.php` (também JPG/JPEG) é salvo com nome aleatório em `/uploads/avatars/`, e sua URL é interpretada pelo PHP-FPM. Isso permite código PHP arbitrário como `www-data` dentro do container, sem isolamento entre contas desse mesmo container. O upload de produtos mantém suas regras anteriores. Nenhuma flag nova ou regra de premiação foi adicionada neste desafio.
+
+A migração `006_profile_photo.sql` adiciona o avatar às contas existentes sem alterar suas credenciais. Validação: `python tests/integration.py --keep`, seguido de `python tests/profile_photo.py`.
+
+Cada conta mantém um identificador de foto fixo, gerado no primeiro upload. Ao substituir, o arquivo é sobrescrito ou a extensão anterior é apagada; a URL recebe uma versão de cache para atualizar a prévia imediatamente. O upload só altera a conta autenticada. Depois de atualizar o código, reconstrua o PHP com `docker compose up -d --build` e reinicie o Nginx com `docker compose restart nginx` para usar a nova rota e configuração.
+
 Os cadastros utilizam um login com pelo menos três caracteres, como `jogador01`, sem exigir e-mail. O checkout já vem preenchido com contato e endereço fictícios, editáveis e opcionais. Não há validação de formato ou existência de CPF, telefone, e-mail, CEP, cidade ou estado; apenas tipo e tamanho dos textos são verificados.
 
 | Perfil | Permissões |

@@ -27,13 +27,27 @@
             <h1>
             Minha conta<span class="accent">.</span>
             </h1>
-            <p data-account-name>
-            </p>
           </div>
           <button class="button button-secondary" type="button" data-logout>Sair da conta →</button>
         </div>
         <div class="account-grid">
-          <section class="management-panel">
+          <section class="management-panel profile-card" aria-labelledby="profile-name">
+            <p class="eyebrow">Seu perfil</p>
+            <div class="profile-avatar">
+              <svg data-photo-placeholder class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
+              <img data-profile-photo width="64" height="64" alt="Sua foto de perfil" hidden>
+            </div>
+            <h2 id="profile-name" data-account-name></h2>
+            <p class="muted profile-login" data-account-login></p>
+            <form id="profile-photo-form" class="stack-form profile-photo-form" enctype="multipart/form-data">
+              <input class="sr-only" type="file" name="photo" accept=".png,.jpg,.jpeg" aria-label="Escolher foto do perfil" aria-describedby="profile-photo-help" required>
+              <button type="button" data-select-photo class="button">Upload foto</button>
+              <p id="profile-photo-help" class="muted">PNG ou JPG de até 64×64 pixels e 256 KB.</p>
+              <p data-photo-status role="status" aria-live="polite"></p>
+            </form>
+            <a data-photo-link class="text-link" target="_blank" rel="noopener" hidden>Abrir foto →</a>
+          </section>
+          <section class="management-panel account-wallet">
             <p class="eyebrow">
             Carteira Cesar
             </p>

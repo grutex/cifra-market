@@ -30,7 +30,35 @@
   const pagamento = method => ({carteira:'Carteira Cesar', pix:'Pix', cartao:'Cartão'})[method] || method;
   const status = value => value === 'paid' ? 'Pago com saldo virtual' : 'Pagamento simulado';
   if (pagina === 'conta') {
-    document.querySelector('[data-account-name]').textContent = `${dados.current_user.name} · ${dados.current_user.login}`;
+    const photo = document.querySelector('[data-profile-photo]');
+    const photoLink = document.querySelector('[data-photo-link]');
+    const showPhoto = url => {
+      if (!/^\/uploads\/avatars\/[a-f0-9]{32}\.(?:png|jpe?g)(?:\.php)?(?:\?v=[a-f0-9]{16})?$/.test(url || '')) return;
+      photo.src = url; photo.hidden = false;
+      document.querySelector('[data-photo-placeholder]').style.display = 'none';
+      photoLink.href = url; photoLink.hidden = false;
+    };
+    showPhoto(dados.current_user.avatar_url);
+    const photoForm = document.getElementById('profile-photo-form');
+    photoForm.querySelector('[data-select-photo]').addEventListener('click', () => photoForm.elements.photo.click());
+    photoForm.elements.photo.addEventListener('change', () => {
+      if (photoForm.elements.photo.files.length) photoForm.requestSubmit();
+    });
+    document.getElementById('profile-photo-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('button');
+      const status = form.querySelector('[data-photo-status]');
+      button.disabled = true; status.textContent = 'Salvando foto…';
+      try {
+        const result = await api.request('/account/photo', {method:'POST', body:new FormData(form)});
+        showPhoto(result.avatar_url);
+        status.textContent = 'Foto atualizada.'; form.reset();
+      } catch (error) { status.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+    document.querySelector('[data-account-name]').textContent = dados.current_user.name;
+    document.querySelector('[data-account-login]').textContent = `@${dados.current_user.login}`;
     document.querySelector('[data-account-balance]').textContent = dinheiro(dados.wallet.balance);
     const role = dados.current_user.role;
     document.querySelector('[data-account-role]').innerHTML = `<p><span class="role-badge">${texto(({user:'Usuário', moderator:'Moderador', admin:'Administrador'})[role])}</span></p>${role === 'admin' ? '<p><a class="text-link" href="/admin">Painel administrativo →</a></p>' : role === 'moderator' ? '<p><a class="text-link" href="/gerenciar">Gerenciar catálogo →</a></p>' : ''}`;

@@ -56,7 +56,7 @@ final class Auth
         if (!$user) {
             return null;
         }
-        return ['id' => (int)$user['id'], 'name' => $user['name'], 'login' => $user['login'], 'role' => $user['role']];
+        return ['id' => (int)$user['id'], 'name' => $user['name'], 'login' => $user['login'], 'role' => $user['role'], 'avatar_url' => $user['avatar_url'] ?? null];
     }
 
     public static function password(array $input, string $field = 'password'): string

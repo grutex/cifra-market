@@ -10,6 +10,7 @@ use Market\Database;
 use Market\Http;
 use Market\Store;
 use Market\XssChallenge;
+use Market\Profile;
 
 try {
     $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
@@ -28,6 +29,7 @@ try {
         exit;
     }
     if (!in_array($method, ['GET', 'HEAD'], true)) Auth::csrf();
+    if ($path === '/api/account/photo' && $method === 'POST') Http::json(Profile::uploadPhoto());
     if ($path === '/api/challenges/xss' && $method === 'GET') Http::json(XssChallenge::status());
     if ($path === '/api/challenges/xss' && $method === 'POST') Http::json(XssChallenge::submit(Http::input()));
     if ($path === '/api/bootstrap' && $method === 'GET') Http::json(Store::bootstrap());
