@@ -97,6 +97,7 @@ final class SuperadminDashboard
         $content = match ($tab) {
             'calls' => self::calls(), 'logs' => self::auditLogs(), 'users' => self::users(), 'system' => self::systems(), default => self::overview(),
         };
+        $page = str_replace('</head>', '<script src="/js/arquivo.js" defer></script></head>', $page);
         return str_replace(['<!-- NAV -->', '<!-- TITLE -->', '<!-- CONTENT -->'], [self::nav($tab), self::h($tabs[$tab]), $content], $page);
     }
 }

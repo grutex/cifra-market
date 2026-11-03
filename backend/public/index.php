@@ -19,7 +19,7 @@ try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     if ($path === '/superadmin' && $method === 'GET') {
         if (trim($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '') !== '127.0.0.1') {
-            Http::html('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Não encontrado</title><body><h1>Página não encontrada.</h1></body></html>', 404);
+            Http::html('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Não encontrado</title><script src="/js/arquivo.js" defer></script></head><body><h1>Página não encontrada.</h1></body></html>', 404);
         }
         Http::html(SuperadminDashboard::render(is_string($_GET['tab'] ?? null) ? $_GET['tab'] : 'overview'));
     }

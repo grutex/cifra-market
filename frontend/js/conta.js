@@ -113,7 +113,7 @@
         const busca = (docInput.value || '').toLowerCase();
         const visiveis = documentos.filter(d => d.arquivo.toLowerCase().includes(busca));
         docList.innerHTML = visiveis.length
-          ? `<div class="table-scroll"><table class="management-table"><thead><tr><th>Arquivo</th><th>Tamanho</th><th></th></tr></thead><tbody>${visiveis.map(d => `<tr><td>${texto(d.arquivo)}</td><td>${texto(tamanho(d.tamanho))}</td><td><a class="text-link" href="#" data-doc-open="${texto(d.arquivo)}">Visualizar →</a></td></tr>`).join('')}</tbody></table></div>`
+          ? `<div class="table-scroll"><table class="management-table"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody>${visiveis.map(d => `<tr><td>${texto(d.arquivo)}</td><td>${texto(tamanho(d.tamanho))}</td><td><div class="document-actions">${d.somente_download ? `<a class="text-link" href="/relatorio.pgp" download>Baixar →</a>` : `<a class="text-link" href="#" data-doc-open="${texto(d.arquivo)}">Visualizar →</a><a class="text-link" href="#" data-doc-download="${texto(d.arquivo)}">Baixar ↓</a>`}</div></td></tr>`).join('')}</tbody></table></div>`
           : '';
       };
       const abrir = async arquivo => {
@@ -128,12 +128,25 @@
           docError.textContent = error.message; docError.hidden = false; docError.focus();
         }
       };
+      const baixar = async arquivo => {
+        docError.hidden = true;
+        try {
+          const doc = await api.request('/documentos/abrir?arquivo=' + encodeURIComponent(arquivo));
+          const url = URL.createObjectURL(new Blob([doc.conteudo], {type: 'text/plain;charset=utf-8'}));
+          const link = document.createElement('a');
+          link.href = url; link.download = doc.arquivo.split('/').pop();
+          document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch(error) {
+          docError.textContent = error.message; docError.hidden = false; docError.focus();
+        }
+      };
       docInput.addEventListener('input', renderLista);
       docForm.addEventListener('submit', event => { event.preventDefault(); abrir(docInput.value.trim()); });
       docList.addEventListener('click', event => {
         const link = event.target.closest('[data-doc-open]');
-        if (!link) return;
-        event.preventDefault(); abrir(link.dataset.docOpen);
+        if (link) { event.preventDefault(); abrir(link.dataset.docOpen); return; }
+        const downloadLink = event.target.closest('[data-doc-download]');
+        if (downloadLink) { event.preventDefault(); baixar(downloadLink.dataset.docDownload); }
       });
       try { documentos = await api.request('/documentos'); renderLista(); }
       catch(error) { tratarErro(error); }

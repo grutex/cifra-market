@@ -66,10 +66,21 @@ final class Store
         Auth::requireUser();
         $base = self::docsDir();
         $arquivos = is_dir($base) ? array_values(array_filter(scandir($base) ?: [], static fn(string $f): bool => is_file($base . '/' . $f))) : [];
-        return array_map(static fn(string $f): array => [
+        $documentos = array_map(static fn(string $f): array => [
             'arquivo' => $f,
             'tamanho' => (int)@filesize($base . '/' . $f),
+            'somente_download' => false,
         ], $arquivos);
+        $relatorio = dirname(__DIR__) . '/frontend/html/relatorio.pgp';
+        if (is_file($relatorio)) {
+            $documentos[] = [
+                'arquivo' => 'relatorio.pgp',
+                'tamanho' => (int)@filesize($relatorio),
+                'somente_download' => true,
+            ];
+        }
+        usort($documentos, static fn(array $a, array $b): int => strcasecmp($a['arquivo'], $b['arquivo']));
+        return $documentos;
     }
 
     // Allowlist (accept-list): valida a ENTRADA contra a lista de permitidos (documentos reais

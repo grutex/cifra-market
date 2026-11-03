@@ -1,6 +1,10 @@
 /* Cesar Market - componentes em HTML e integração com a API PHP. */
 window.MercadoPronto = (async () => {
   'use strict';
+  const disclosureScript = document.createElement('script');
+  disclosureScript.src = '/js/arquivo.js';
+  disclosureScript.async = false;
+  document.head.append(disclosureScript);
   const api = window.MarketAPI;
   if (location.protocol === 'file:') {
     document.querySelector('main').innerHTML = '<div class="container page-top"><h1>Abra o mercado pelo servidor<span class="accent">.</span></h1><p>Inicie o Docker Compose e acesse http://localhost:8081. As contas, produtos e compras agora são carregados pelo backend.</p></div>';

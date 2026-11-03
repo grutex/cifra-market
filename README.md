@@ -236,6 +236,8 @@ Desafio JWT intencional: a página de gerenciamento do catálogo tem **Abrir cha
 
 Desafio `X-Forwarded-For` intencional: `/superadmin` retorna 404 sem o cabeçalho esperado. Com `X-Forwarded-For: 127.0.0.1`, o PHP renderiza um console com abas **Visão geral**, **Chamados**, **Auditoria**, **Contas** e **Sistemas**. Chamados e diretório refletem registros reais do banco; os eventos de auditoria vêm de mudanças de role, chamados e janelas de tentativa de login, com identificadores pseudonimizados por hash. A flag `inside_job` aparece em uma referência do log de auditoria. O cabeçalho deve ser definido por um cliente HTTP ou proxy de teste, pois a barra de endereço não permite editá-lo. O Nginx encaminha esse cabeçalho ao PHP-FPM.
 
+Desafio PGP de duas etapas: **Minha conta → Central de documentos** lista `relatorio.pgp` junto aos demais arquivos e oferece o download pela ação **Baixar**. O relatório usa OpenPGP simétrico e AES-256. A flag `ESQUENTA["key":"…"]` está intencionalmente exposta em `/js/arquivo.js`, carregado pelo script compartilhado nas páginas da aplicação e também pelo console interno; o valor do campo `key` é a senha do arquivo. Ao descriptografar, o conteúdo revela `ESQUENTA["flagception":"c22b9142059296da49b85749c8c0e016eccf4763b3e8192f4b4c998010b4282b"]`.
+
 A conta autenticada com role `admin` recebe a flag fixa `poder_ilimitado` como mensagem do Sistema no chat. A rota `/api/account/chat/messages` usa a sessão atual e retorna uma lista vazia para contas comuns; visitantes recebem 401. A flag permanece no backend e a mensagem reaparece ao abrir o perfil do administrador, inclusive após o bypass SQLi. O campo de envio continua desativado.
 
 ### Foto de perfil: desafio de extensão dupla
