@@ -5,8 +5,8 @@ const { verify, validPath } = require('./verifier.cjs');
 (async () => {
   const browser = await chromium.launch({ headless: true });
   browser.on('disconnected', () => process.exit(1));
-  const maxConcurrent = 4;
-  const maxQueued = 8;
+  const maxConcurrent = 6;
+  const maxQueued = 12;
   let active = 0;
   const queue = [];
   const acquire = () => new Promise((resolve, reject) => {
