@@ -7,6 +7,7 @@
 | Secret Leakage | Roberto Almeida | 01/11/2026 |
 | File Upload Double Extension | Roberto Almeida | 03/11/2026 |
 | SQL Injection | Roberto Almeida | 03/11/2026 |
+| JWT Alg=None | Roberto Almeida | 03/11/2026 |
 | Path Traversal | Pedro Gusmao | 01/11/2026 |
 | IDOR+Enum | Pedro Gusmao | 02/11/2026 |
 | XSS | Davila Peixoto | 31/10/2026 |
