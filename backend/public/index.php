@@ -12,10 +12,17 @@ use Market\Store;
 use Market\XssChallenge;
 use Market\Profile;
 use Market\SuperadminCall;
+use Market\SuperadminDashboard;
 
 try {
     $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if ($path === '/superadmin' && $method === 'GET') {
+        if (trim($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '') !== '127.0.0.1') {
+            Http::html('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Não encontrado</title><body><h1>Página não encontrada.</h1></body></html>', 404);
+        }
+        Http::html(SuperadminDashboard::render());
+    }
     if ($path === '/api/health' && $method === 'GET') {
         Database::query('SELECT 1');
         Http::json(['status' => 'ready']);
