@@ -77,7 +77,7 @@
     const status = document.querySelector('[data-superadmin-calls-status]');
     status.textContent = calls.length ? `${calls.length} chamado(s) aguardando aprovação.` : 'Nenhum chamado aberto.';
     document.querySelector('[data-superadmin-calls]').innerHTML = calls.length
-      ? `<table class="management-table"><thead><tr><th>Número</th><th>Data</th><th>Login</th><th>Descrição</th><th>Status</th></tr></thead><tbody>${calls.map(call => `<tr><td>${texto(call.number)}</td><td>${texto(new Date(call.date.replace(' ', 'T') + 'Z').toLocaleString('pt-BR'))}</td><td>${texto(call.login)}</td><td>${texto(call.description)}</td><td>${texto(call.status === 'open' ? 'Aguardando superadmin' : call.status)}</td></tr>`).join('')}</tbody></table>`
+      ? `<table class="management-table"><thead><tr><th>Número</th><th>Data</th><th>Login</th><th>Descrição</th><th>Status</th></tr></thead><tbody>${calls.map(call => `<tr><td>${texto(call.number)}</td><td>${texto(new Date(call.date.replace(' ', 'T') + 'Z').toLocaleString('pt-BR'))}</td><td>${texto(call.login)}</td><td>${texto(call.description)}</td><td>${texto(call.status === 'blocked' ? '[Bloqueado]' : call.status === 'approved' ? 'Aprovado via JWT' : 'Aguardando JWT')}</td></tr>`).join('')}</tbody></table>`
       : '';
   }
   catch(error) { tratarErro(error); }

@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS superadmin_calls (
     user_id BIGINT UNSIGNED NOT NULL,
     login VARCHAR(190) NOT NULL,
     description TEXT NOT NULL,
-    status ENUM('open','approved') NOT NULL DEFAULT 'open',
+    status ENUM('open','blocked','approved') NOT NULL DEFAULT 'open',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX (status, created_at),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
