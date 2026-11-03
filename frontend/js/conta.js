@@ -30,6 +30,30 @@
   const pagamento = method => ({carteira:'Carteira Cesar', pix:'Pix', cartao:'Cartão'})[method] || method;
   const status = value => value === 'paid' ? 'Pago com saldo virtual' : 'Pagamento simulado';
   if (pagina === 'conta') {
+    const chatToggle = document.querySelector('.profile-chat-toggle');
+    const chatBody = document.getElementById('profile-chat-body');
+    chatToggle.addEventListener('click', () => {
+      const open = chatToggle.getAttribute('aria-expanded') !== 'true';
+      chatToggle.setAttribute('aria-expanded', String(open));
+      chatBody.hidden = !open;
+      document.querySelector('[data-chat-toggle-label]').textContent = open ? '−' : '+';
+    });
+    let chatBusy = false;
+    const updateChat = async () => {
+      if (chatBusy || document.hidden) return;
+      chatBusy = true;
+      const status = document.querySelector('[data-chat-status]');
+      try {
+        const users = await api.request('/account/chat/users');
+        document.querySelector('[data-chat-users]').innerHTML = users.map(user => `<li><span class="chat-presence${user.online ? ' is-online' : ''}" role="img" aria-label="${user.online ? 'Online' : 'Offline'}"></span><span>${texto(user.name)}</span></li>`).join('');
+        status.hidden = true;
+      } catch (error) { status.hidden = false; status.textContent = 'Não foi possível atualizar as contas.'; }
+      finally { chatBusy = false; }
+    };
+    updateChat();
+    const chatInterval = setInterval(updateChat, 25000);
+    document.addEventListener('visibilitychange', updateChat);
+    window.addEventListener('pagehide', () => clearInterval(chatInterval), {once:true});
     const photo = document.querySelector('[data-profile-photo]');
     const photoLink = document.querySelector('[data-photo-link]');
     const showPhoto = url => {

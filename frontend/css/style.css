@@ -807,3 +807,23 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .clube-pagina h1 { margin: 6px 0 14px; }
 .clube-pagina .clube-valor { margin: 22px 0 26px; }
 .clube-valor { display: block; font-size: 24px; line-height: 1.4; letter-spacing: 0; overflow-wrap: anywhere; word-break: break-word; }
+
+/* Chat de perfil: lista real de contas e compositor desativado. */
+.profile-chat { position:fixed; right:24px; bottom:20px; width:min(560px,calc(100vw - 32px)); z-index:60; background:#141414; border:1px solid var(--border); border-radius:16px; box-shadow:0 16px 60px #0009; overflow:hidden; }
+.profile-chat-toggle { display:flex; justify-content:space-between; align-items:center; width:100%; padding:14px 18px; color:var(--text); background:#202020; border:0; font:inherit; font-weight:700; cursor:pointer; }
+.profile-chat-toggle span { color:var(--accent); font-size:22px; }
+.profile-chat-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,38%); height:300px; }
+.profile-chat-body[hidden] { display:none; }
+.profile-chat-conversation { display:flex; flex-direction:column; min-width:0; }
+.profile-chat-empty { flex:1; display:flex; flex-direction:column; justify-content:center; text-align:center; padding:20px; color:var(--muted); font-size:13px; }
+.profile-chat-empty strong { color:var(--text); }
+.profile-chat-compose { display:flex; gap:8px; padding:12px; }
+.profile-chat-compose input { min-width:0; width:100%; background:#202020; border:1px solid var(--border); border-radius:9px; padding:10px; color:var(--muted); }
+.profile-chat-compose button { border:0; background:#292929; color:var(--muted); border-radius:9px; padding:10px; }
+.profile-chat-contacts { border-left:1px solid var(--border); overflow:auto; padding:14px 12px; }
+.profile-chat-contacts h2 { font-size:13px; margin:0 0 14px; }
+.profile-chat-contacts ul { list-style:none; padding:0; margin:0; }
+.profile-chat-contacts li { display:flex; align-items:center; gap:9px; padding:8px 0; font-size:12px; overflow-wrap:anywhere; }
+.chat-presence { flex:0 0 7px; width:7px; height:7px; border-radius:50%; background:#777; }
+.chat-presence.is-online { background:#55c878; box-shadow:0 0 0 3px #55c87812; }
+@media (max-width:600px) { .profile-chat { right:16px; bottom:12px; } .profile-chat-body { height:260px; grid-template-columns:minmax(0,1fr) minmax(130px,42%); } }

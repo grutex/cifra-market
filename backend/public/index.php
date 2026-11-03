@@ -30,6 +30,7 @@ try {
     }
     if (!in_array($method, ['GET', 'HEAD'], true)) Auth::csrf();
     if ($path === '/api/account/photo' && $method === 'POST') Http::json(Profile::uploadPhoto());
+    if ($path === '/api/account/chat/users' && $method === 'GET') Http::json(Auth::chatUsers());
     if ($path === '/api/challenges/xss' && $method === 'GET') Http::json(XssChallenge::status());
     if ($path === '/api/challenges/xss' && $method === 'POST') Http::json(XssChallenge::submit(Http::input()));
     if ($path === '/api/bootstrap' && $method === 'GET') Http::json(Store::bootstrap());

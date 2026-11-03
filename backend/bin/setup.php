@@ -59,6 +59,7 @@ try {
     } else {
         echo "Banco pronto; dados e credenciais existentes preservados.\n";
     }
+    Database::query("UPDATE users SET name=login WHERE role='admin' AND name<>login");
     $stockExtraName = 'estoque_extra';
     $stockExtraFlag = 'ESQUENTA["' . $stockExtraName . '":"' . hash('sha256', $stockExtraName) . '"]';
     if (!Database::query("SELECT setting_value FROM app_settings WHERE setting_key='stock_extra_v1'")->fetchColumn()) {

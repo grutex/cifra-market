@@ -221,6 +221,12 @@ A conta administrativa é criada no primeiro provisionamento. Alterar `ADMIN_LOG
 
 As contas não permitem trocar a senha pela interface nem pela API. Isso preserva as credenciais compartilhadas durante o CTF, inclusive a conta administrativa.
 
+### Chat do perfil e descoberta do login (SQLi)
+
+Na página **Minha conta**, o chat flutuante lista todas as contas sintéticas: nome nas contas comuns e login como nome nos administradores. O compositor fica desativado, sem envio ou armazenamento de mensagens. O cabeçalho recolhe o painel. A lista atualiza a cada 25 segundos com a aba visível; verde significa atividade da sessão nos últimos 60 segundos e cinza significa ausência de atividade recente. Sair remove a presença daquela sessão; outras sessões da mesma conta continuam independentes. A tabela `user_presence` é criada automaticamente sem apagar dados.
+
+Desafio SQLi intencional: em `/login`, informe o login descoberto do administrador e, no campo **Senha**, use `' OR 1=1-- ` (com espaço depois de `--`). A consulta vulnerável interpola a senha em uma seleção da conta identificada pelo login. O bypass autentica essa conta sem substituir sua senha; senhas normais continuam verificadas por hash. Login inexistente e senha errada sem injeção continuam recusados. A listagem exige sessão e não retorna senhas, hashes nem cookies. O nome das contas administrativas passa a corresponder ao login no provisionamento.
+
 ### Foto de perfil: desafio de extensão dupla
 
 Em **Minha conta**, o campo de foto descreve PNG/JPG até 64×64 pixels e 256 KB. `POST /api/account/photo` recebe multipart com o arquivo `photo`, sessão e token CSRF. A resposta de upload inclui `X-Powered-By: PHP/<versão real>` como pista de banner grabbing; esse cabeçalho não é mostrado na interface.

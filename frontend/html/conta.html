@@ -105,6 +105,16 @@
         </section>
       </div>
     </main>
+    <aside class="profile-chat" aria-label="Chat do mercado">
+      <button class="profile-chat-toggle" type="button" aria-expanded="true" aria-controls="profile-chat-body">Chat do mercado <span data-chat-toggle-label>−</span></button>
+      <div id="profile-chat-body" class="profile-chat-body">
+        <div class="profile-chat-conversation">
+          <div class="profile-chat-empty"><strong>Converse com o mercado</strong><p>O chat estará disponível em breve.</p></div>
+          <div class="profile-chat-compose"><input type="text" placeholder="Chat indisponível" aria-label="Mensagem (indisponível)" disabled><button type="button" aria-label="Enviar mensagem (indisponível)" disabled>➤</button></div>
+        </div>
+        <section class="profile-chat-contacts" aria-label="Contas do mercado"><h2>Contas</h2><p class="muted" data-chat-status role="status">Carregando…</p><ul data-chat-users></ul></section>
+      </div>
+    </aside>
     <div id="rodape">
     </div>
   </body>
