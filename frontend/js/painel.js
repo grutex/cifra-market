@@ -7,6 +7,23 @@
   if (!dados.current_user || !['admin', 'moderator'].includes(dados.current_user.role) || (admin && dados.current_user.role !== 'admin')) { location.replace('/acesso-negado'); return; }
   const form = document.getElementById('produto-form');
   form.elements.category_id.insertAdjacentHTML('beforeend', dados.categories.map(c => `<option value="${c.id}">${texto(c.name)}</option>`).join(''));
+  const callButton = document.querySelector('[data-superadmin-call]');
+  if (callButton) callButton.addEventListener('click', async () => {
+    const description = document.querySelector('[data-superadmin-call-description]');
+    if (!description.reportValidity()) return;
+    callButton.disabled = true;
+    const status = document.querySelector('[data-superadmin-call-status]');
+    status.hidden = true;
+    try {
+      const issued = await api.request('/catalog/superadmin-call/token', {method:'POST', body:{}});
+      const result = await api.request('/catalog/superadmin-call', {method:'POST', body:{token:issued.token, description:description.value.trim()}});
+      const ticketSummary = result.call ? ` Chamado ${result.call.number} · ${new Date(result.call.date.replace(' ', 'T') + 'Z').toLocaleString('pt-BR')}.` : '';
+      status.textContent = `${result.message}${ticketSummary}${result.flag ? ` ${result.flag}` : ''}`;
+      if (!result.flag) description.value = '';
+      status.className = 'form-success'; status.hidden = false;
+    } catch (error) { status.textContent = error.message; status.className = 'form-error'; status.hidden = false; }
+    finally { callButton.disabled = false; }
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault(); const botao = form.querySelector('[type=submit]');
     const erro = form.querySelector('.form-error'); const sucesso = form.querySelector('.form-success');
@@ -54,6 +71,14 @@
       listarUsuarios(); toast(resposta.role === 'moderator' ? 'Permissão de moderador concedida.' : 'Conta alterada para usuário comum.');
     } catch(error) { checkbox.checked = anterior; checkbox.disabled = false; tratarErro(error, erro); }
   });
-  try { await carregarMetricas(); usuarios = await api.request('/admin/users'); listarUsuarios(); }
+  try {
+    await carregarMetricas(); usuarios = await api.request('/admin/users'); listarUsuarios();
+    const calls = await api.request('/admin/superadmin-calls');
+    const status = document.querySelector('[data-superadmin-calls-status]');
+    status.textContent = calls.length ? `${calls.length} chamado(s) aguardando aprovação.` : 'Nenhum chamado aberto.';
+    document.querySelector('[data-superadmin-calls]').innerHTML = calls.length
+      ? `<table class="management-table"><thead><tr><th>Número</th><th>Data</th><th>Login</th><th>Descrição</th><th>Status</th></tr></thead><tbody>${calls.map(call => `<tr><td>${texto(call.number)}</td><td>${texto(new Date(call.date.replace(' ', 'T') + 'Z').toLocaleString('pt-BR'))}</td><td>${texto(call.login)}</td><td>${texto(call.description)}</td><td>${texto(call.status === 'open' ? 'Aguardando superadmin' : call.status)}</td></tr>`).join('')}</tbody></table>`
+      : '';
+  }
   catch(error) { tratarErro(error); }
 })();

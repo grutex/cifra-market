@@ -98,51 +98,9 @@ final class Admin
         return ['id' => $targetId, 'role' => $role];
     }
 
-    public static function createProduct(array $input): array
+    public static function createProduct(array $input): never
     {
-        $user = Auth::requireUser(['moderator', 'admin']);
-        Http::allowed($input, ['name', 'category_id', 'unit', 'price', 'old_price', 'stock', 'tag', 'description', 'storage', 'image_name']);
-        $name = Http::string($input, 'name', 2, 140, 'nome do produto');
-        $unit = Http::string($input, 'unit', 2, 100, 'unidade');
-        $description = Http::string($input, 'description', 10, 4000, 'descrição');
-        $storage = Http::string($input, 'storage', 0, 2000, 'conservação');
-        $tag = Http::string($input, 'tag', 0, 40, 'selo');
-        $categoryId = filter_var($input['category_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if (!$categoryId || !Database::query('SELECT id FROM categories WHERE id=?', [$categoryId])->fetchColumn()) throw new ApiError(422, 'Escolha uma categoria válida.');
-        $price = Http::price($input['price'] ?? null);
-        $old = Http::price($input['old_price'] ?? '', true);
-        if ($old !== null && $old <= $price) throw new ApiError(422, 'O preço anterior deve ser maior que o preço atual.');
-        $stock = filter_var($input['stock'] ?? 100, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 100000]]);
-        if ($stock === false) throw new ApiError(422, 'Informe um estoque inteiro entre 0 e 100.000.');
-        $image = $input['image_name'] ?? 'basket.jpg';
-        $available = array_values(array_unique(array_merge(['basket.jpg', 'market.jpg'], array_column(Database::seedData()['products'], 'image'))));
-        if (!is_string($image) || !in_array($image, $available, true)) throw new ApiError(422, 'Escolha uma imagem do catálogo ou envie um arquivo.');
-        $uploadedPath = null;
-        if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
-            $file = $_FILES['image'];
-            if (is_array($file['error']) || $file['error'] !== UPLOAD_ERR_OK || (int)$file['size'] > 4 * 1024 * 1024) throw new ApiError(422, 'Envie uma imagem de até 4 MB.');
-            $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-            $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-            $size = @getimagesize($file['tmp_name']);
-            if (!isset($extensions[$mime]) || !$size || $size[0] > 6000 || $size[1] > 6000) throw new ApiError(422, 'Use uma imagem JPG, PNG ou WebP com até 6000 pixels por lado.');
-            $filename = bin2hex(random_bytes(20)) . '.' . $extensions[$mime];
-            $directory = getenv('UPLOAD_DIRECTORY') ?: '/var/www/uploads';
-            $uploadedPath = rtrim($directory, '/') . '/' . $filename;
-            if (!move_uploaded_file($file['tmp_name'], $uploadedPath)) throw new ApiError(500, 'Não foi possível salvar a imagem.');
-            $image = '/uploads/' . $filename;
-        }
-        $base = strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name));
-        $base = trim((string)preg_replace('/[^a-z0-9]+/', '-', $base), '-');
-        $slug = substr($base ?: 'produto', 0, 105) . '-' . bin2hex(random_bytes(3));
-        $sku = 'CM-' . strtoupper(bin2hex(random_bytes(4)));
-        try {
-            Database::query('INSERT INTO products (category_id,created_by,slug,name,unit,price_cents,old_price_cents,stock,image,tag,sku,description,storage) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', [$categoryId, $user['id'], $slug, $name, $unit, $price, $old, $stock, $image, $tag, $sku, $description, $storage]);
-            $id = (int)Database::connection()->lastInsertId();
-        } catch (\Throwable $error) {
-            if ($uploadedPath !== null) @unlink($uploadedPath);
-            throw $error;
-        }
-        $row = Database::query('SELECT p.*,c.name AS category_name,c.slug AS category_slug FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=?', [$id])->fetch();
-        return Store::product($row);
+        Auth::requireUser(['moderator', 'admin']);
+        throw new ApiError(409, 'Não estão sendo aceitos novos itens no catálogo');
     }
 }

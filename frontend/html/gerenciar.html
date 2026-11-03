@@ -84,11 +84,19 @@
               </label>
             </div>
             <div class="form-actions">
-              <button class="button" type="submit">Publicar no catálogo +</button>
+              <button class="button" type="submit" disabled>Publicar no catálogo +</button>
+              <p class="form-error" role="status">Não estão sendo aceitos novos itens no catálogo</p>
               <p class="form-success" role="status" hidden>
               </p>
             </div>
           </form>
+        </section>
+        <section class="management-panel section" aria-labelledby="superadmin-call-title">
+          <div class="panel-heading"><div><p class="eyebrow">Aprovação especial</p><h2 id="superadmin-call-title">Chamado ao superadmin</h2></div><span class="role-badge">Restrito</span></div>
+          <p class="muted">Solicite aprovação para uma ação especial do catálogo.</p>
+          <label class="field field-wide"><span>Descrição do chamado</span><textarea data-superadmin-call-description rows="4" minlength="10" maxlength="2000" required placeholder="Descreva a solicitação e o motivo da aprovação."></textarea></label>
+          <button class="button" type="button" data-superadmin-call>Abrir chamado →</button>
+          <p class="form-error" data-superadmin-call-status role="status" aria-live="polite" hidden></p>
         </section>
       </div>
     </main>

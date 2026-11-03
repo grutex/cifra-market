@@ -91,7 +91,8 @@
                   </label>
                 </div>
                 <div class="form-actions">
-                  <button class="button" type="submit">Publicar no catálogo +</button>
+                  <button class="button" type="submit" disabled>Publicar no catálogo +</button>
+                  <p class="form-error" role="status">Não estão sendo aceitos novos itens no catálogo</p>
                   <p class="form-success" role="status" hidden>
                   </p>
                 </div>
@@ -99,6 +100,12 @@
             </section>
           </div>
           <div class="admin-side">
+            <section class="management-panel">
+              <div class="panel-heading"><div><p class="eyebrow">Aprovação especial</p><h2>Chamados ao superadmin</h2></div><span class="role-badge">Somente leitura</span></div>
+              <p class="muted">Os chamados aguardam uma aprovação do superadmin.</p>
+              <p class="muted" data-superadmin-calls-status role="status">Carregando chamados…</p>
+              <div class="table-scroll" data-superadmin-calls></div>
+            </section>
             <section class="management-panel">
               <div class="panel-heading">
                 <div>

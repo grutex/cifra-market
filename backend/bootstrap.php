@@ -7,6 +7,7 @@ require_once __DIR__ . '/Auth.php';
 require_once __DIR__ . '/Profile.php';
 require_once __DIR__ . '/Store.php';
 require_once __DIR__ . '/Admin.php';
+require_once __DIR__ . '/SuperadminCall.php';
 require_once __DIR__ . '/XssChallenge.php';
 
 date_default_timezone_set('UTC');

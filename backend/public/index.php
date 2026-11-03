@@ -11,6 +11,7 @@ use Market\Http;
 use Market\Store;
 use Market\XssChallenge;
 use Market\Profile;
+use Market\SuperadminCall;
 
 try {
     $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
@@ -32,6 +33,9 @@ try {
     if ($path === '/api/account/photo' && $method === 'POST') Http::json(Profile::uploadPhoto());
     if ($path === '/api/account/chat/users' && $method === 'GET') Http::json(Auth::chatUsers());
     if ($path === '/api/account/chat/messages' && $method === 'GET') Http::json(Auth::chatMessages());
+    if ($path === '/api/catalog/superadmin-call/token' && $method === 'POST') Http::json(SuperadminCall::token());
+    if ($path === '/api/catalog/superadmin-call' && $method === 'POST') Http::json(SuperadminCall::create(Http::input()));
+    if ($path === '/api/admin/superadmin-calls' && $method === 'GET') Http::json(SuperadminCall::list());
     if ($path === '/api/challenges/xss' && $method === 'GET') Http::json(XssChallenge::status());
     if ($path === '/api/challenges/xss' && $method === 'POST') Http::json(XssChallenge::submit(Http::input()));
     if ($path === '/api/bootstrap' && $method === 'GET') Http::json(Store::bootstrap());

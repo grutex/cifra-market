@@ -21,6 +21,7 @@ $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migr
 $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/004_reward_minimum_price.sql'));
 $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/005_clube_fidelidade.sql'));
 $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/006_profile_photo.sql'));
+$pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/007_superadmin_call_description.sql'));
 $pdo->beginTransaction();
 try {
     $state = Database::query("SELECT setting_value FROM app_settings WHERE setting_key='initialization' FOR UPDATE")->fetchColumn();
