@@ -45,6 +45,7 @@ try {
     if ($path === '/api/admin/superadmin-calls' && $method === 'GET') Http::json(SuperadminCall::list());
     if ($path === '/api/challenges/xss' && $method === 'GET') Http::json(XssChallenge::status());
     if ($path === '/api/challenges/xss' && $method === 'POST') Http::json(XssChallenge::submit(Http::input()));
+    if ($path === '/api/contato' && $method === 'POST') Http::json(Store::contact(Http::input()));
     if ($path === '/api/bootstrap' && $method === 'GET') Http::json(Store::bootstrap());
     if ($path === '/api/auth/register' && $method === 'POST') Http::json(Auth::register(Http::input()), 201);
     if ($path === '/api/auth/login' && $method === 'POST') Http::json(Auth::login(Http::input()));
