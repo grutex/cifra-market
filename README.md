@@ -9,6 +9,8 @@
 | SQL Injection | Roberto Almeida | 03/11/2026 |
 | JWT Alg=None | Roberto Almeida | 03/11/2026 |
 | X-Forwarded-For | Roberto Almeida | 03/11/2026 |
+| Information Disclosure | Roberto Almeida | 03/11/2026 |
+| Pretty Good Privacy | Roberto Almeida | 03/11/2026 |
 | Path Traversal | Pedro Gusmao | 01/11/2026 |
 | IDOR+Enum | Pedro Gusmao | 02/11/2026 |
 | XSS | Davila Peixoto | 31/10/2026 |
