@@ -34,7 +34,6 @@ try {
     if ($path === '/api/auth/register' && $method === 'POST') Http::json(Auth::register(Http::input()), 201);
     if ($path === '/api/auth/login' && $method === 'POST') Http::json(Auth::login(Http::input()));
     if ($path === '/api/auth/logout' && $method === 'POST') Http::json(Auth::logout());
-    if ($path === '/api/account/password' && $method === 'PUT') Http::json(Auth::changePassword(Http::input()));
     if ($path === '/api/products' && $method === 'GET') {
         $query = $_GET;
         unset($query['q']);

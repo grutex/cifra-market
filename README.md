@@ -217,7 +217,7 @@ Entre com o valor de `ADMIN_LOGIN` e a senha definida em `ADMIN_PASSWORD`.
 
 A conta administrativa é criada no primeiro provisionamento. Alterar `ADMIN_LOGIN`, `ADMIN_NAME` ou `ADMIN_PASSWORD` no `.env` depois disso não modifica automaticamente a conta existente.
 
-Para trocar a senha de uma conta autenticada, utilize **Minha conta**.
+As contas não permitem trocar a senha pela interface nem pela API. Isso preserva as credenciais compartilhadas durante o CTF, inclusive a conta administrativa.
 
 Os cadastros utilizam um login com pelo menos três caracteres, como `jogador01`, sem exigir e-mail. O checkout já vem preenchido com contato e endereço fictícios, editáveis e opcionais. Não há validação de formato ou existência de CPF, telefone, e-mail, CEP, cidade ou estado; apenas tipo e tamanho dos textos são verificados.
 

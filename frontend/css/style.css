@@ -731,7 +731,7 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .empty-inline .text-link { font-size: 12px; }
 .form-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .editor-page { max-width: 950px; }
-.account-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.account-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 .balance-display { display: block; font-size: 44px; margin-block: 20px 14px; color: var(--accent); letter-spacing: -1px; }
 .account-grid .management-panel > p.muted { font-size: 13px; margin-bottom: 22px; line-height: 1.8; }
 [data-account-role] { margin-block: 20px; line-height: 2; }

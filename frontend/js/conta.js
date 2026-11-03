@@ -2,7 +2,7 @@
 (async () => {
   'use strict';
   const app = await window.MercadoPronto; if (!app) return;
-  const {dados, api, texto, dinheiro, toast, tratarErro, entrar} = app;
+  const {dados, api, texto, dinheiro, tratarErro, entrar} = app;
   const pagina = document.body.dataset.pagina;
   const params = new URLSearchParams(location.search);
   const candidato = params.get('next') || '/conta';
@@ -11,14 +11,13 @@
   const next = /^\/(?:categorias|produtos|hortifruti|produto|carrinho|checkout|conta|pedido|admin|gerenciar)?(?:\?[^\s\\#]*)?$/.test(caminho) ? caminho : '/conta';
   document.querySelectorAll('[data-preservar-next]').forEach(a => { a.href += `?next=${encodeURIComponent(next)}`; });
   if (['login', 'cadastro'].includes(pagina) && dados.current_user) { location.replace(next); return; }
-  for (const [id, path] of [['login-form', '/auth/login'], ['cadastro-form', '/auth/register'], ['senha-form', '/account/password']]) {
+  for (const [id, path] of [['login-form', '/auth/login'], ['cadastro-form', '/auth/register']]) {
     document.getElementById(id)?.addEventListener('submit', async event => {
       event.preventDefault(); const form = event.currentTarget; const botao = form.querySelector('[type=submit]');
       const erro = form.querySelector('.form-error'); erro.hidden = true; botao.disabled = true;
       try {
-        await api.request(path, {method: id === 'senha-form' ? 'PUT' : 'POST', body: Object.fromEntries(new FormData(form))});
-        if (id === 'senha-form') { form.reset(); toast('Sua senha foi atualizada.'); }
-        else location.replace(next);
+        await api.request(path, {method: 'POST', body: Object.fromEntries(new FormData(form))});
+        location.replace(next);
       } catch(error) {
         // Erro de senha no login precisa permanecer no próprio formulário.
         erro.textContent = error.message; erro.hidden = false; erro.focus();

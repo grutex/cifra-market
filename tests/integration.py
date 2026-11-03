@@ -243,12 +243,12 @@ def main():
         check(stats['users'] >= 53 and stats['orders'] == 3 and stats['products'] == 12, 'Métricas do painel incluem o produto oculto persistido no banco')  # >= admin + 2 contas de teste + 50 fregueses (cadastros reais aumentam o total)
         accounts = admin.call('/api/admin/users')
         check(len(accounts) >= 53 and all('password_hash' not in u for u in accounts), 'Lista de contas não expõe hash de senha')  # >= admin + 2 contas de teste + 50 fregueses (cadastros reais aumentam o total)
-        first.call('/api/account/password', 'PUT', {'current_password':'errada','password':password,'password_confirmation':password}, expected=422)
-        first.call('/api/account/password', 'PUT', {'current_password':password,'password':password+'x','password_confirmation':password+'x'})
+        first.call('/api/account/password', 'PUT', {'current_password':password,'password':password+'x','password_confirmation':password+'x'}, expected=404)
+        admin.call('/api/account/password', 'PUT', {'current_password':values['ADMIN_PASSWORD'],'password':password,'password_confirmation':password}, expected=404)
         first.call('/api/auth/logout', 'POST', {})
         check(first.bootstrap()['current_user'] is None, 'Logout encerra autenticação')
-        first.call('/api/auth/login', 'POST', {'login':user_login,'password':password}, expected=401)
-        first.call('/api/auth/login', 'POST', {'login':user_login,'password':password+'x'})
+        first.call('/api/auth/login', 'POST', {'login':user_login,'password':password+'x'}, expected=401)
+        first.call('/api/auth/login', 'POST', {'login':user_login,'password':password})
         # Simula o esquema anterior e confirma a migração sem mudar contas ou credenciais.
         digest_php = "require '/var/www/backend/bootstrap.php'; echo hash('sha256',json_encode(Market\\Database::query('SELECT * FROM users ORDER BY id')->fetchAll()));"
         original_digest = compose('exec', '-T', 'app', 'php', '-r', digest_php)
@@ -339,7 +339,7 @@ def main():
         compose('exec', '-T', 'app', 'php', '/var/www/backend/bin/setup.php')
         check(attacker.call('/api/orders/' + discounted_order['id'])['reward_flag'] is None, 'Migração remove flags indevidas de compras antigas abaixo do preço mínimo')
         check(attacker.call('/api/orders/' + secret_order['id'])['reward_flag'] == reward, 'Migração preserva a flag de compras válidas pelo preço original')
-        (ARTIFACTS / 'fixtures.json').write_text(json.dumps({'base':BASE,'user_login':user_login,'user_password':password+'x','moderator_login':mod_login,'moderator_password':password,'user_id':user['id'],'moderator_id':moderator['id'],'order_id':order['id']}, ensure_ascii=False), encoding='utf-8')
+        (ARTIFACTS / 'fixtures.json').write_text(json.dumps({'base':BASE,'user_login':user_login,'user_password':password,'moderator_login':mod_login,'moderator_password':password,'user_id':user['id'],'moderator_id':moderator['id'],'order_id':order['id']}, ensure_ascii=False), encoding='utf-8')
         (ARTIFACTS / 'api-result.json').write_text(json.dumps({'checks':CHECKS,'result':'passed'}, indent=2), encoding='utf-8')
         print(f'PASS: {CHECKS} verificações de API, banco, permissões e persistência.')
     finally:

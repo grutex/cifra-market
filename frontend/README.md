@@ -9,14 +9,14 @@ As telas agora dependem da API PHP e do MariaDB. Inicie o Docker Compose na past
 | `html/index.html`, `html/categorias.html`, `html/produtos.html`, `html/hortifruti.html` | Vitrine, departamentos, busca e filtros. |
 | `html/produto.html?id=slug` | Detalhes de um produto e inclusão na sacola. |
 | `html/carrinho.html`, `html/checkout.html`, `html/pedido.html?id=identificador` | Sacola, entrega, pagamento e confirmação. |
-| `html/login.html`, `html/cadastro.html`, `html/conta.html` | Conta, senha, saldo e histórico. |
+| `html/login.html`, `html/cadastro.html`, `html/conta.html` | Acesso, cadastro, saldo e histórico. |
 | `html/admin.html` | Painel exclusivo do administrador. |
 | `html/gerenciar.html` | Cadastro de produtos por moderadores e administradores. |
 | `html/acesso-negado.html` | Mensagem para uma conta sem a permissão necessária. |
 | `css/style.css` | Estilos de todas as páginas e ajustes para celular. |
 | `js/api.js` | Requisições HTTP, token CSRF e carregamento inicial da API. |
 | `js/script.js` | Componentes compartilhados, catálogo, sacola e checkout. |
-| `js/conta.js` | Login, cadastro, senha e pedidos da conta. |
+| `js/conta.js` | Login, cadastro e pedidos da conta. |
 | `js/painel.js` | Formulário de produtos, métricas e checkboxes de moderador. |
 | `imagens/` | Fotos, favicon e créditos. |
 

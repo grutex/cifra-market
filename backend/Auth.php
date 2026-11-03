@@ -139,18 +139,4 @@ final class Auth
         return ['csrf' => $_SESSION['csrf']];
     }
 
-    public static function changePassword(array $input): array
-    {
-        $user = self::requireUser();
-        Http::allowed($input, ['current_password', 'password', 'password_confirmation']);
-        if (!is_string($input['current_password'] ?? null) || !password_verify($input['current_password'], $user['password_hash'])) {
-            throw new ApiError(422, 'A senha atual está incorreta.');
-        }
-        $password = self::password($input);
-        if (($input['password_confirmation'] ?? null) !== $password) throw new ApiError(422, 'As senhas não coincidem.');
-        Database::query('UPDATE users SET password_hash=? WHERE id=?', [password_hash($password, PASSWORD_DEFAULT), $user['id']]);
-        session_regenerate_id(true);
-        $_SESSION['csrf'] = bin2hex(random_bytes(32));
-        return ['message' => 'Senha atualizada.', 'csrf' => $_SESSION['csrf']];
-    }
 }
