@@ -1,13 +1,17 @@
 `Ja Incorporados a Branch Master`
 
-| Vulnerabilidade Encorporadas | Quem |
-| --- | --- |
-| Broken Obejct Level Authorization | Roberto Almeida |
-| Business Logic Exploitation | Roberto Almeida |
-| Path Traversal | Pedro Gusmao |
-| XSS | Davila Peixoto |
-| IDOR+Enum | Pedro Gusmao |
-| Secret Leakage | Roberto Almeida |
+| Vulnerabilidade Encorporadas | Quem | Quando |
+| --- | --- | --- |
+| Broken Obejct Level Authorization | Roberto Almeida | 30/10/2026 |
+| Business Logic Exploitation | Roberto Almeida | 30/10/2026 |
+| Secret Leakage | Roberto Almeida | 01/11/2026 |
+| File Upload Double Extension | Roberto Almeida | 03/11/2026 |
+| SQL Injection | Roberto Almeida | 03/11/2026 |
+| Path Traversal | Pedro Gusmao | 01/11/2026 |
+| IDOR+Enum | Pedro Gusmao | 02/11/2026 |
+| XSS | Davila Peixoto | 31/10/2026 |
+
+
 
 
 
