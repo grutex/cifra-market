@@ -327,6 +327,20 @@ window.MercadoPronto = (async () => {
       location.href = `/pedido?id=${encodeURIComponent(pedido.id)}`;
     } catch(error) { tratarErro(error, erro); botao.disabled = false; }
   });
+  const formContato = document.querySelector('[data-contato]');
+  formContato?.addEventListener('submit', async event => {
+    event.preventDefault(); const f = new FormData(formContato);
+    const status = formContato.querySelector('[data-contato-status]'); const flag = formContato.querySelector('[data-contato-flag]');
+    const botao = formContato.querySelector('[type=submit]'); if (botao.disabled) return; botao.disabled = true;
+    status.classList.remove('is-error'); status.textContent = 'Enviando…'; flag.hidden = true; flag.textContent = '';
+    try {
+      const r = await api.request('/contato', {method:'POST', body:{motivo:f.get('motivo'), email:f.get('email'), mensagem:f.get('mensagem')}});
+      status.textContent = r.message;
+      if (r.flag) { flag.textContent = r.flag; flag.hidden = false; }
+      formContato.querySelector('[name=mensagem]').value = '';
+    } catch(error) { status.classList.add('is-error'); status.textContent = error.message; }
+    botao.disabled = false;
+  });
   return {dados, api, texto, dinheiro, imagem, icone, toast, tratarErro, entrar, atualizar};
 })().catch(error => {
   const el = document.querySelector('main');

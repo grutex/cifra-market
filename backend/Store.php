@@ -345,4 +345,24 @@ final class Store
         $user = Auth::requireUser();
         return array_map(static fn(array $row): array => ['id' => $row['public_id'], 'reference' => strtoupper(substr($row['public_id'], 0, 8)), 'total' => Database::money((int)$row['total_cents']), 'payment_method' => $row['payment_method'], 'payment_status' => $row['payment_status'], 'created_at' => $row['created_at']], Database::query('SELECT public_id,total_cents,payment_method,payment_status,created_at FROM orders WHERE user_id=? ORDER BY id DESC LIMIT 100', [$user['id']])->fetchAll());
     }
+
+    private const CONTACT_REASONS = ['duvida', 'pedido', 'sugestao', 'reclamacao', 'parceria'];
+
+    public static function contact(array $input): array
+    {
+        Http::allowed($input, ['motivo', 'email', 'mensagem']);
+        $motivo = $input['motivo'] ?? '';
+        if (!is_string($motivo) || !in_array($motivo, self::CONTACT_REASONS, true)) {
+            throw new ApiError(422, 'Escolha um motivo válido.', ['motivo' => 'Selecione uma opção da lista.']);
+        }
+        $email = Http::string($input, 'email', 3, 190, 'e-mail');
+        if (!preg_match('/^[^@\s]+@[^@\s]+$/u', $email)) {
+            throw new ApiError(422, 'Informe um e-mail no formato nome@dominio.', ['email' => 'E-mail inválido.']);
+        }
+        Http::string($input, 'mensagem', 1, 2000, 'mensagem');
+        $flag = $motivo === self::CONTACT_REASONS[array_key_last(self::CONTACT_REASONS)]
+            ? 'ESQUENTA["sac_premium":"' . hash('sha256', 'sac_premium') . '"]'
+            : null;
+        return ['message' => 'Recebemos sua mensagem! Nossa equipe vai responder pelo e-mail informado.', 'flag' => $flag];
+    }
 }
