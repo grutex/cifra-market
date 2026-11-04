@@ -14,6 +14,7 @@
 | Broken Access Control | Roberto Almeida | 04/11/2026 |
 | Path Traversal | Pedro Gusmao | 01/11/2026 |
 | IDOR+Enum | Pedro Gusmao | 02/11/2026 |
+| Information Disclosure 2 | Pedro Gusmao | 03/11/2026 |
 | XSS | Davila Peixoto | 31/10/2026 |
 
 
