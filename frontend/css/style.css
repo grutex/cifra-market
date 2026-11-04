@@ -405,6 +405,10 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .footer-labs > .footer-labs-arrow { color: var(--orange); }
 .footer-labs .footer-labs-button { min-height: 33px; padding: 8px 12px; gap: 8px; border-radius: 7px; font-size: 10px; }
 .footer-labs-button .icon { width: 13px; height: 13px; }
+.footer-brand .footer-credit { margin:12px 0 0; font-size:11px; }
+.footer-credit a { display:inline-flex; align-items:center; gap:5px; vertical-align:middle; color:var(--subtle); }
+.footer-credit a:hover,.footer-credit a:focus-visible { color:var(--orange); }
+.footer-github-icon { width:14px; height:14px; fill:currentColor; }
 .footer-main h2 { margin-bottom: 19px; color: #dbdbdb; font-size: 11px; font-weight: 650; letter-spacing: 0; }
 .footer-links { display: flex; flex-direction: column; gap: 11px; }
 .footer-links a { color: var(--subtle); font-size: 10px; }
