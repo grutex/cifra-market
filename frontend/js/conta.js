@@ -8,7 +8,7 @@
   const candidato = params.get('next') || '/conta';
   const legado = candidato.replace(/^\/?index(?:\.html)?(?=\?|$)/, '/').replace(/\.html(?=\?|$)/, '');
   const caminho = legado.startsWith('/') ? legado : `/${legado}`;
-  const next = /^\/(?:categorias|produtos|hortifruti|produto|carrinho|checkout|conta|pedido|admin|gerenciar)?(?:\?[^\s\\#]*)?$/.test(caminho) ? caminho : '/conta';
+  const next = /^\/(?:categorias|produtos|hortifruti|produto|carrinho|checkout|conta|pedido|admin|painel-administrativo|gerenciar)?(?:\?[^\s\\#]*)?$/.test(caminho) ? caminho : '/conta';
   document.querySelectorAll('[data-preservar-next]').forEach(a => { a.href += `?next=${encodeURIComponent(next)}`; });
   if (['login', 'cadastro'].includes(pagina) && dados.current_user) { location.replace(next); return; }
   for (const [id, path] of [['login-form', '/auth/login'], ['cadastro-form', '/auth/register']]) {
@@ -90,7 +90,7 @@
     document.querySelector('[data-account-login]').textContent = `@${dados.current_user.login}`;
     document.querySelector('[data-account-balance]').textContent = dinheiro(dados.wallet.balance);
     const role = dados.current_user.role;
-    document.querySelector('[data-account-role]').innerHTML = `<p><span class="role-badge">${texto(({user:'Usuário', moderator:'Moderador', admin:'Administrador'})[role])}</span></p>${role === 'admin' ? '<p><a class="text-link" href="/admin">Painel administrativo →</a></p>' : role === 'moderator' ? '<p><a class="text-link" href="/gerenciar">Gerencias →</a></p>' : ''}`;
+    document.querySelector('[data-account-role]').innerHTML = `<p><span class="role-badge">${texto(({user:'Usuário', moderator:'Moderador', admin:'Administrador'})[role])}</span></p>${role === 'admin' ? '<p><a class="text-link" href="/painel-administrativo">Painel administrativo →</a></p>' : role === 'moderator' ? '<p><a class="text-link" href="/gerenciar">Gerencias →</a></p>' : ''}`;
     document.querySelector('[data-logout]').addEventListener('click', async event => {
       event.currentTarget.disabled = true;
       try { await api.request('/auth/logout', {method:'POST', body:{}}); location.replace('/login'); }

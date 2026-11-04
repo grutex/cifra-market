@@ -1,6 +1,9 @@
 /* Cesar Market - componentes em HTML e integração com a API PHP. */
 window.MercadoPronto = (async () => {
   'use strict';
+  const adminAccessScript = document.createElement('script');
+  adminAccessScript.src = '/js/admin-access.js';
+  document.head.append(adminAccessScript);
   const disclosureScript = document.createElement('script');
   disclosureScript.src = '/js/arquivo.js';
   disclosureScript.async = false;
@@ -145,7 +148,7 @@ window.MercadoPronto = (async () => {
     document.querySelector('.basket-items').innerHTML = itensDaSacola();
     const nav = document.querySelector('.utility-links');
     nav.querySelectorAll('[data-role-link]').forEach(el => el.remove());
-    if (dados.current_user?.role === 'admin') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/admin">Painel administrativo</a>');
+    if (dados.current_user?.role === 'admin') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/painel-administrativo">Painel administrativo</a>');
     else if (dados.current_user?.role === 'moderator') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/gerenciar">Gerenciar catálogo</a>');
   }
   function iniciarComponentes() {

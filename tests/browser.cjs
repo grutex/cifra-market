@@ -124,7 +124,7 @@ async function noOverflow(page, label) {
     const adminContext = await browser.newContext({viewport:{width:1440,height:1050}});
     const admin = await adminContext.newPage(); watch(admin);
     await login(admin, env.ADMIN_LOGIN || env.ADMIN_EMAIL || 'admin', env.ADMIN_PASSWORD);
-    await admin.goto(base + '/admin');
+    await admin.goto(base + '/painel-administrativo');
     await admin.locator('.metric-card').first().waitFor();
     check(await admin.locator('.metric-card').count() === 4, 'Painel administrativo carrega métricas');
     await admin.locator('[data-user-search]').fill(username);
@@ -150,9 +150,9 @@ async function noOverflow(page, label) {
     await page.getByRole('heading',{name:'Mel do campo · teste visual',exact:true}).waitFor();
     await page.locator('.product-main-photo img').evaluate(img => img.decode());
     check(await page.locator('.product-main-photo img').evaluate(i => i.complete && i.naturalWidth > 0 && i.getAttribute('src').startsWith('/uploads/')), 'Imagem enviada aparece no produto publicado');
-    const denied = await page.goto(base + '/admin');
+    const denied = await page.goto(base + '/painel-administrativo');
     check(denied.status() === 403, 'Moderador não recebe o HTML do administrador');
-    await admin.goto(base + '/admin');
+    await admin.goto(base + '/painel-administrativo');
     await admin.locator('[data-user-search]').fill(username);
     await admin.locator('[data-moderator]').uncheck();
     await admin.getByText('Conta alterada para usuário comum.',{exact:true}).waitFor();
@@ -208,7 +208,7 @@ async function noOverflow(page, label) {
     await noOverflow(mobile, 'Login mobile');
     await mobile.screenshot({path:path.join(artifacts,'login-mobile.png'),fullPage:true});
     await login(mobile,env.ADMIN_LOGIN || env.ADMIN_EMAIL || 'admin',env.ADMIN_PASSWORD);
-    await mobile.goto(base + '/admin'); await mobile.locator('.metric-card').first().waitFor();
+    await mobile.goto(base + '/painel-administrativo'); await mobile.locator('.metric-card').first().waitFor();
     await noOverflow(mobile, 'Painel mobile');
     await mobile.screenshot({path:path.join(artifacts,'admin-mobile.png'),fullPage:true});
     for (const file of ['/categorias','/hortifruti','/produto?id=abacate','/carrinho']) {

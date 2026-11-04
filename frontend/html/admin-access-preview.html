@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a1a1a">
+    <title>Verificando acesso | Console interno</title>
+    <link rel="icon" href="/imagens/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/arquivo.js" defer></script>
+    <script src="/js/admin-access.js" defer></script>
+  </head>
+  <body class="bac-console bac-access-check">
+    <header class="bac-header">
+      <a class="bac-brand" href="/">Cesar Market <span>Console interno</span></a>
+      <span class="bac-header-status"><span class="bac-status-dot"></span> Checando autorização</span>
+    </header>
+    <main class="bac-check-main">
+      <section class="bac-check-card" aria-labelledby="titulo-check">
+        <p class="eyebrow">Verificação de acesso</p>
+        <h1 id="titulo-check">Recursos detectados<span class="accent">.</span></h1>
+        <p class="muted">Este console contém as seguintes áreas:</p>
+        <ul class="bac-check-features">
+          <li><a href="/admin">Visão geral</a></li>
+          <li><a href="/admin/logs">Logs do sistema</a></li>
+          <li><a href="/admin/users">Contas</a></li>
+          <li><a href="/admin/calls">Chamados</a></li>
+          <li><a href="/admin/settings">Configurações</a></li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

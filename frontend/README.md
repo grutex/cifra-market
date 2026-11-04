@@ -10,7 +10,10 @@ As telas agora dependem da API PHP e do MariaDB. Inicie o Docker Compose na past
 | `html/produto.html?id=slug` | Detalhes de um produto e inclusão na sacola. |
 | `html/carrinho.html`, `html/checkout.html`, `html/pedido.html?id=identificador` | Sacola, entrega, pagamento e confirmação. |
 | `html/login.html`, `html/cadastro.html`, `html/conta.html` | Acesso, cadastro, saldo e histórico. |
-| `html/admin.html` | Painel exclusivo do administrador. |
+| `html/painel-administrativo.html` | Painel exclusivo do administrador. |
+| `html/admin.html` | Placeholder do novo console, com acesso exigindo a role inexistente `superadmin`. |
+| `html/admin-logs.html` | Logs simulados do desafio BAC, servidos publicamente em `/admin/logs`. |
+| `html/admin-access-preview.html` | Prévia breve dos nomes das áreas exibida após a checagem de acesso negar entrada no console. |
 | `html/gerenciar.html` | Cadastro de produtos por moderadores e administradores. |
 | `html/acesso-negado.html` | Mensagem para uma conta sem a permissão necessária. |
 | `css/style.css` | Estilos de todas as páginas e ajustes para celular. |
@@ -32,7 +35,7 @@ O servidor valida as permissões das páginas de gestão e de todas as operaçõ
 
 ## Rotas no navegador
 
-Os nomes dos arquivos acima são internos. Na navegação, use `/`, `/categorias`, `/produtos`, `/hortifruti`, `/produto?id=slug`, `/carrinho`, `/checkout`, `/pedido?id=identificador`, `/login`, `/cadastro`, `/conta`, `/admin` e `/gerenciar`. O Nginx resolve esses caminhos e redireciona as URLs antigas com `.html`.
+Os nomes dos arquivos acima são internos. Na navegação, use `/`, `/categorias`, `/produtos`, `/hortifruti`, `/produto?id=slug`, `/carrinho`, `/checkout`, `/pedido?id=identificador`, `/login`, `/cadastro`, `/conta`, `/painel-administrativo`, `/admin`, `/admin/logs` e `/gerenciar`. O Nginx resolve esses caminhos e redireciona as URLs antigas com `.html`.
 
 ## Estrutura de pastas
 
@@ -45,4 +48,4 @@ frontend/
   README.md
 ```
 
-Os HTMLs carregam `/css/style.css` e os scripts em `/js/`. Imagens usam `/imagens/` e requisições ao backend continuam em `/api/`. O Nginx usa `html/` como raiz das páginas e mantém as URLs públicas como `/conta` e `/admin`. A pasta física `/html/` não é exposta pelo servidor; as páginas administrativas continuam protegidas. Os caminhos antigos dos scripts e do CSS redirecionam para as novas pastas.
+Os HTMLs carregam `/css/style.css` e os scripts em `/js/`. Imagens usam `/imagens/` e requisições ao backend continuam em `/api/`. O Nginx usa `html/` como raiz das páginas e mantém as URLs públicas sem extensão. A pasta física `/html/` não é exposta pelo servidor. `/painel-administrativo` exige `admin`; `/admin` e as demais rotas `/admin/` exigem `superadmin`, role que não existe nos perfis atuais. Somente `/admin/logs` é pública como parte do desafio BAC. Os caminhos antigos dos scripts e do CSS redirecionam para as novas pastas.

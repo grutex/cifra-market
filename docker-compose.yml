@@ -76,7 +76,7 @@ services:
       - uploads_data:/var/www/uploads
       - sessions_data:/var/lib/php/sessions
       - ./infra/documentos:/var/www/documentos:ro
-      # Somente leitura: o PHP lê admin.html para renderizar a página do desafio Clube Cesar.
+      # Somente leitura: o PHP lê painel-administrativo.html para renderizar a página do desafio Clube Cesar.
       - ./frontend:/var/www/frontend:ro
     networks: [web, database]
     healthcheck:

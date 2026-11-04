@@ -36,6 +36,12 @@ try {
         http_response_code(204);
         exit;
     }
+    if ($path === '/api/authorize/superadmin') {
+        Auth::requireUser(['superadmin']);
+        session_write_close();
+        http_response_code(204);
+        exit;
+    }
     if (!in_array($method, ['GET', 'HEAD'], true)) Auth::csrf();
     if ($path === '/api/account/photo' && $method === 'POST') Http::json(Profile::uploadPhoto());
     if ($path === '/api/account/chat/users' && $method === 'GET') Http::json(Auth::chatUsers());
@@ -67,7 +73,7 @@ try {
     if ($path === '/api/admin/stats' && $method === 'GET') Http::json(Admin::stats());
     if ($path === '/api/admin/users' && $method === 'GET') Http::json(Admin::users());
     if (preg_match('#^/api/admin/users/([1-9][0-9]*)/moderator$#D', $path, $matches) && $method === 'PATCH') Http::json(Admin::moderator((int)$matches[1], Http::input()));
-    if ($path === '/admin/fidelidade' && $method === 'GET') Admin::fidelidade($_GET);
+    if ($path === '/painel-administrativo/fidelidade' && $method === 'GET') Admin::fidelidade($_GET);
     if ($path === '/api/documentos' && $method === 'GET') Http::json(Store::documents());
     if ($path === '/api/documentos/abrir' && $method === 'GET') Http::json(Store::openDocument($_GET));
     throw new ApiError(404, 'Recurso não encontrado.');
