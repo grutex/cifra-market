@@ -27,6 +27,10 @@ try {
         Database::query('SELECT 1');
         Http::json(['status' => 'ready']);
     }
+    // CTF BAC: a leitura da recompensa dos logs permanece sem autorização.
+    if ($path === '/api/challenges/admin-logs' && $method === 'GET') {
+        Http::json(['flag' => 'ESQUENTA["401":"df733656293a19c54f69093ba916f0a1a2a3c151fc95c13f3a794c2631eeb3a6"]']);
+    }
     Auth::start();
     // Remove the legacy flag cookie from browsers that visited an older version.
     setrawcookie('market_ctf_xss', '', ['expires' => 1, 'path' => '/produtos', 'samesite' => 'Lax']);

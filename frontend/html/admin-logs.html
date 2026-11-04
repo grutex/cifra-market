@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/css/style.css">
     <script src="/js/arquivo.js" defer></script>
     <script src="/js/admin-access.js" defer></script>
+    <script src="/js/admin-logs.js" defer></script>
   </head>
   <body class="bac-console">
     <a class="skip-link" href="#conteudo">Pular para os logs</a>
@@ -57,9 +58,8 @@
           </div>
           <div class="bac-log-statusbar"><span>11 eventos carregados</span><span>Retenção simulada: 24 h</span></div>
         </section>
-        <footer class="bac-flag-footer">
-          <span class="bac-flag-label">Flag do desafio</span>
-          <code>ESQUENTA["401":"df733656293a19c54f69093ba916f0a1a2a3c151fc95c13f3a794c2631eeb3a6"]</code>
+        <footer class="bac-footer" data-logs-await hidden>
+          <code data-logs-completed></code>
         </footer>
       </main>
     </div>

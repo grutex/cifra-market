@@ -12,6 +12,7 @@
     sessionStorage.setItem(key, String(deadline));
   }
   if (!deadline) return;
+  window.MarketAdminPreviewActive = true;
   const deny = () => {
     sessionStorage.removeItem(key);
     location.replace('/acesso-negado');

@@ -869,9 +869,9 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .log-info { color:#7dc893; }
 .log-warn { color:#e4b965; }
 .bac-log-statusbar { min-height:34px; display:flex; align-items:center; justify-content:space-between; gap:15px; padding:0 15px; border-top:1px solid #29312b; color:#778078; font:10px ui-monospace,SFMono-Regular,Consolas,monospace; }
-.bac-flag-footer { display:flex; flex-wrap:wrap; align-items:center; gap:8px 15px; padding:4px 2px 2px; }
+.bac-footer { display:flex; flex-wrap:wrap; align-items:center; gap:8px 15px; padding:4px 2px 2px; }
 .bac-flag-label { color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-.bac-flag-footer code { color:#ff9145; font:600 12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
+.bac-footer code { color:#ff9145; font:600 12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
 @media (min-width:1500px) { .bac-layout { grid-template-columns:250px minmax(0,1fr); gap:22px; padding:22px; } .bac-log-content pre { font-size:13px; } }
 @media (max-width:700px) {
   .bac-console { grid-template-rows:58px 1fr; }
@@ -889,7 +889,7 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
   .bac-log-content { padding:15px 12px; }
   .bac-log-content pre { font-size:10px; }
   .bac-log-statusbar { font-size:9px; }
-  .bac-flag-footer code { font-size:10px; }
+  .bac-footer code { font-size:10px; }
 }
 .bac-access-check { grid-template-rows:68px 1fr; }
 .bac-check-main { min-height:calc(100vh - 68px); display:grid; place-items:center; padding:22px; }
