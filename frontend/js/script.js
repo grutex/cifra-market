@@ -307,7 +307,7 @@ window.MercadoPronto = (async () => {
       catch(error) { carrinho.disabled = false; tratarErro(error); }
     }
     const cupom = event.target.closest('[data-coupon]');
-    if (cupom) { cupom.disabled = true; try { await api.request('/cart/coupon', {method:'POST', body:{code:document.getElementById('cupom').value}}); await atualizar(); toast('Cupom aplicado.'); } catch(error) { tratarErro(error); } finally {cupom.disabled = false;} }
+    if (cupom) { cupom.disabled = true; try { const resultado = await api.request('/cart/coupon', {method:'POST', body:{code:document.getElementById('cupom').value}}); await atualizar(); toast(resultado.promotion ? `${resultado.promotion.points_awarded} pontos do Clube Cesar recebidos.` : 'Cupom aplicado.'); } catch(error) { tratarErro(error); } finally {cupom.disabled = false;} }
   });
   document.querySelector('.purchase-controls')?.addEventListener('submit', async event => { event.preventDefault(); const f = event.currentTarget; await adicionar(f.elements.product_slug.value, Number(f.elements.quantity.value), f.querySelector('[type=submit]')); });
   document.getElementById('checkout-form')?.addEventListener('submit', async event => {

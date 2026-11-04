@@ -91,6 +91,46 @@
     document.querySelector('[data-account-balance]').textContent = dinheiro(dados.wallet.balance);
     const role = dados.current_user.role;
     document.querySelector('[data-account-role]').innerHTML = `<p><span class="role-badge">${texto(({user:'Usuário', moderator:'Moderador', admin:'Administrador'})[role])}</span></p>${role === 'admin' ? '<p><a class="text-link" href="/admin">Painel administrativo →</a></p>' : role === 'moderator' ? '<p><a class="text-link" href="/gerenciar">Gerencias →</a></p>' : ''}`;
+    // Clube Cesar: os pontos reais da campanha determinam o acesso à recompensa.
+    const clubPoints = document.querySelector('[data-club-points]');
+    const clubReward = document.querySelector('[data-club-reward]');
+    const clubClaim = document.querySelector('[data-club-claim]');
+    const clubFlag = document.querySelector('[data-club-flag]');
+    const clubWithdraw = document.querySelector('[data-club-withdraw]');
+    const clubMessage = document.querySelector('[data-club-message]');
+    const refreshClub = async () => {
+      const club = await api.request('/club/points');
+      clubPoints.textContent = `Pontos da campanha: ${club.campaign_points} · Resgates registrados: ${club.redemptions}`;
+      clubReward.textContent = club.reward_eligible
+        ? `Recompensa especial desbloqueada (${club.reward_threshold} pontos).`
+        : `Recompensa especial disponível a partir de ${club.reward_threshold} pontos promocionais.`;
+      clubClaim.hidden = !club.reward_eligible;
+      clubFlag.hidden = true;
+      clubFlag.textContent = '';
+      clubWithdraw.hidden = club.redemptions === 0;
+    };
+    try { await refreshClub(); }
+    catch (error) { clubPoints.textContent = 'Não foi possível consultar seus pontos.'; }
+    clubClaim.addEventListener('click', async () => {
+      clubClaim.disabled = true;
+      clubMessage.textContent = '';
+      try {
+        const prize = await api.request('/club/reward', {method: 'POST', body: {}});
+        clubFlag.textContent = prize.flag;
+        clubFlag.hidden = false;
+      } catch (error) { clubMessage.textContent = error.message; }
+      finally { clubClaim.disabled = false; }
+    });
+    clubWithdraw.addEventListener('click', async () => {
+      clubWithdraw.disabled = true;
+      clubMessage.textContent = '';
+      try {
+        const cancelled = await api.request('/club/redemption', {method: 'DELETE', body: {}});
+        clubMessage.textContent = `Participação cancelada. ${cancelled.cancelled_points} pontos estornados.`;
+        await refreshClub();
+      } catch (error) { clubMessage.textContent = error.message; }
+      finally { clubWithdraw.disabled = false; }
+    });
     document.querySelector('[data-logout]').addEventListener('click', async event => {
       event.currentTarget.disabled = true;
       try { await api.request('/auth/logout', {method:'POST', body:{}}); location.replace('/login'); }

@@ -9,6 +9,7 @@ import argparse
 import http.cookiejar
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import subprocess
@@ -180,12 +181,16 @@ def main():
         second.call(f"/api/admin/users/{user['id']}/moderator", 'PATCH', {'enabled':True}, expected=403)
         category = bootstrap['categories'][0]['id']
         product_payload = {'name':'Produto teste integração', 'category_id':category, 'unit':'Unidade · 100 g', 'price':'12,90', 'old_price':'15.90', 'stock':10, 'tag':'Novidade', 'description':'Produto criado pelo teste de integração.', 'storage':'Conservar em local fresco.', 'image_name':'basket.jpg'}
-        second.call('/api/products', 'POST', {**product_payload,'price':'-1.00'}, expected=422)
-        second.call('/api/products', 'POST', {**product_payload,'old_price':'1.00'}, expected=422)
-        created = second.call('/api/products', 'POST', product_payload, expected=201)
-        check(created['price'] == '12.90' and created['stock'] == 10, 'Moderador publica produto com preço em centavos')
-        check(created['id'] > 11, 'ID 11 permanece reservado ao produto oculto')
-        check(any(p['slug'] == created['slug'] for p in guest.call('/api/products')), 'Produto publicado disponível ao visitante')
+        # Catálogo fechado por regra do CTF: moderação continua autorizada, mas
+        # qualquer tentativa de cadastro deve resultar em conflito (409).
+        for payload in ({**product_payload, 'price':'-1.00'},
+                        {**product_payload, 'old_price':'1.00'},
+                        product_payload):
+            rejected = second.call('/api/products', 'POST', payload, expected=409)
+            check('Não estão sendo aceitos novos itens' in rejected['message'],
+                  'Catálogo fechado rejeita publicação de produtos')
+        check(len(guest.call('/api/products')) == 10,
+              'Catálogo fechado mantém os dez produtos públicos originais')
         admin.call(f"/api/admin/users/{moderator['id']}/moderator", 'PATCH', {'enabled':False})
         second.call('/api/products', 'POST', product_payload, expected=403)
         second.call('/gerenciar', expected=403, raw=True)
@@ -204,6 +209,59 @@ def main():
         first.call('/api/cart/coupon', 'POST', {'code':'invalido'}, expected=422)
         cart = first.call('/api/cart/coupon', 'POST', {'code':'BEMVINDO10'})
         check(cart['discount_cents'] == 90 and cart['total_cents'] == 1599, 'Cupom e entrega incluídos no total')
+        club_initial = first.call('/api/club/points')
+        check(club_initial['campaign_points'] == 0 and club_initial['redemptions'] == 0, 'Conta nova sem resgates promocionais')
+        bonus_cart = first.call('/api/cart/coupon', 'POST', {'code': 'CLUBECESAR'})
+        check(bonus_cart['promotion']['points_awarded'] == 100 and bonus_cart['coupon'] == 'BEMVINDO10', 'Cupom de pontos credita sem modificar desconto normal')
+        first.call('/api/cart/coupon', 'POST', {'code': 'CLUBECESAR'}, expected=422)
+        club_final = first.call('/api/club/points')
+        check(club_final['campaign_points'] == 100 and club_final['redemptions'] == 1, 'Resgate sequencial duplicado é rejeitado no mesmo período')
+        # Simula o transcurso de oito dias apenas na stack isolada de integração.
+        weekly_user_id = int(first.bootstrap()['current_user']['id'])
+        advance_week = (
+            "require '/var/www/backend/bootstrap.php'; "
+            f"$userId={weekly_user_id}; "
+            "Market\\Database::query("
+            '"UPDATE coupon_redemptions SET created_at=DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 8 DAY) WHERE user_id=?", '
+            '[$userId]);'
+        )
+        compose('exec', '-T', 'app', 'php', '-r', advance_week)
+        weekly_cart = first.call('/api/cart/coupon', 'POST', {'code': 'CLUBECESAR'})
+        check(weekly_cart['promotion']['points_awarded'] == 100, 'Novo resgate permitido após sete dias')
+        club_weekly = first.call('/api/club/points')
+        check(club_weekly['campaign_points'] == 200 and club_weekly['reward_eligible'],
+              'Pontos promocionais acumulam entre semanas')
+        cancelled = first.call('/api/club/redemption', 'DELETE', {})
+        check(cancelled['campaign_points'] == 0 and cancelled['redemptions'] == 0 and cancelled['cancelled_points'] == 200, 'Cancelamento reverte créditos de múltiplos períodos')
+        check(first.call('/api/club/points')['campaign_points'] == 0, 'Saldo promocional zerado após cancelamento')
+        resumed = first.call('/api/cart/coupon', 'POST', {'code': 'CLUBECESAR'})
+        check(resumed['promotion']['points_awarded'] == 100, 'Novo resgate possível após cancelamento')
+        first.call('/api/club/reward', 'POST', {}, expected=403)
+        guest.call('/api/club/reward', 'POST', {}, expected=401)
+        second.call('/api/club/reward', 'POST', {}, expected=403)
+        # Fixture apenas no banco isolado da suíte de integração: simula o segundo
+        # crédito para testar a recompensa sem depender do escalonador concorrente.
+        owner_id = int(first.bootstrap()['current_user']['id'])
+        fixture = (
+            "require '/var/www/backend/bootstrap.php'; "
+            f"$userId={owner_id}; "
+            r'''$couponId=Market\Database::query("SELECT id FROM coupons WHERE code='CLUBECESAR'")->fetchColumn(); '''
+            "Market\\Database::query('UPDATE users SET loyalty_points=loyalty_points+100 WHERE id=?', [$userId]); "
+            "Market\\Database::query('INSERT INTO coupon_redemptions (user_id,coupon_id,points_awarded) VALUES (?,?,100)', [$userId,$couponId]);"
+        )
+        compose('exec', '-T', 'app', 'php', '-r', fixture)
+        eligible = first.call('/api/club/points')
+        check(eligible['campaign_points'] == 200 and eligible['reward_eligible'], 'Dois créditos reais liberam a meta')
+        check('flag' not in eligible, 'Consulta pública de progresso não revela a flag')
+        prize = first.call('/api/club/reward', 'POST', {})
+        check(re.fullmatch(r'ESQUENTA\["corrida_promocional":"[0-9a-f]{64}"\]', prize['flag']) is not None,
+              'Flag liberada somente ao resgatar recompensa elegível')
+        second.call('/api/club/reward', 'POST', {}, expected=403)
+        cancellation = first.call('/api/club/redemption', 'DELETE', {})
+        check(cancellation['cancelled_points'] == 200 and not cancellation['reward_eligible'],
+              'Cancelamento integral revoga a elegibilidade da recompensa')
+        first.call('/api/club/reward', 'POST', {}, expected=403)
+        check(first.call('/api/club/redemption', 'DELETE', {})['cancelled_points'] == 0, 'Cancelamento repetido é idempotente')
         before = first.bootstrap()
         check(before['wallet']['balance'] == '50.00', 'Nova conta recebe R$ 50,00 de crédito inicial')
         order_body = {
@@ -240,7 +298,7 @@ def main():
             check(all(value == '' for value in [*wallet_order['customer'].values(), *wallet_order['address'].values()]), 'Checkout aceita os campos de contato e endereço vazios')
             check(wallet_order['payment_status'] == 'paid' and first.bootstrap()['wallet']['balance'] == expected_balance, 'Somente a carteira conclui o pedido e debita o saldo virtual')
         stats = admin.call('/api/admin/stats')
-        check(stats['users'] >= 53 and stats['orders'] == 3 and stats['products'] == 12, 'Métricas do painel incluem o produto oculto persistido no banco')  # >= admin + 2 contas de teste + 50 fregueses (cadastros reais aumentam o total)
+        check(stats['users'] >= 53 and stats['orders'] == 3 and stats['products'] == 11, 'Métricas do painel incluem o produto oculto persistido no banco')  # >= admin + 2 contas de teste + 50 fregueses (cadastros reais aumentam o total)
         accounts = admin.call('/api/admin/users')
         check(len(accounts) >= 53 and all('password_hash' not in u for u in accounts), 'Lista de contas não expõe hash de senha')  # >= admin + 2 contas de teste + 50 fregueses (cadastros reais aumentam o total)
         first.call('/api/account/password', 'PUT', {'current_password':password,'password':password+'x','password_confirmation':password+'x'}, expected=404)
