@@ -1,21 +1,21 @@
 `Ja Incorporados a Branch Master`
 
 | N | Vulnerabilidade Encorporadas | Quem | Quando |
-| 01 | --- | --- | --- |
-| 02 | Broken Obejct Level Authorization | Roberto Almeida | 30/10/2026 |
-| 03 | Business Logic Exploitation | Roberto Almeida | 30/10/2026 |
-| 04 | Secret Leakage | Roberto Almeida | 01/11/2026 |
-| 05 | File Upload Double Extension | Roberto Almeida | 03/11/2026 |
-| 06 | SQL Injection | Roberto Almeida | 03/11/2026 |
-| 07 | JWT Alg=None | Roberto Almeida | 03/11/2026 |
-| 08 | X-Forwarded-For | Roberto Almeida | 03/11/2026 |
-| 09 | Information Disclosure | Roberto Almeida | 03/11/2026 |
-| 10 | Pretty Good Privacy | Roberto Almeida | 03/11/2026 |
-| 11 | Broken Access Control | Roberto Almeida | 04/11/2026 |
-| 12 | Path Traversal | Pedro Gusmao | 01/11/2026 |
-| 13 | IDOR+Enum | Pedro Gusmao | 02/11/2026 |
-| 14 | Information Disclosure 2 | Pedro Gusmao | 03/11/2026 |
-| 15 | XSS | Davila Peixoto | 31/10/2026 |
+| --- | --- | --- | --- |
+| 01 | Broken Obejct Level Authorization | Roberto Almeida | 30/10/2026 |
+| 02 | Business Logic Exploitation | Roberto Almeida | 30/10/2026 |
+| 03 | Secret Leakage | Roberto Almeida | 01/11/2026 |
+| 04 | File Upload Double Extension | Roberto Almeida | 03/11/2026 |
+| 05 | SQL Injection | Roberto Almeida | 03/11/2026 |
+| 06 | JWT Alg=None | Roberto Almeida | 03/11/2026 |
+| 07 | X-Forwarded-For | Roberto Almeida | 03/11/2026 |
+| 08 | Information Disclosure | Roberto Almeida | 03/11/2026 |
+| 09 | Pretty Good Privacy | Roberto Almeida | 03/11/2026 |
+| 10 | Broken Access Control | Roberto Almeida | 04/11/2026 |
+| 11 | Path Traversal | Pedro Gusmao | 01/11/2026 |
+| 12 | IDOR+Enum | Pedro Gusmao | 02/11/2026 |
+| 13 | Information Disclosure 2 | Pedro Gusmao | 03/11/2026 |
+| 14 | XSS | Davila Peixoto | 31/10/2026 |
 
 
 
