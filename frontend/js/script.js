@@ -328,18 +328,43 @@ window.MercadoPronto = (async () => {
     } catch(error) { tratarErro(error, erro); botao.disabled = false; }
   });
   const formContato = document.querySelector('[data-contato]');
+  let contatoEnviando = false;
+  let contatoVersao = 0;
+  function atualizarRestricaoContato() {
+    if (!formContato) return;
+    const parceria = formContato.elements.motivo.value === 'parceria';
+    formContato.elements.email.disabled = parceria;
+    formContato.elements.mensagem.disabled = parceria;
+    formContato.querySelector('[type=submit]').disabled = contatoEnviando || parceria;
+    formContato.querySelector('[data-contato-partnership]').hidden = !parceria;
+  }
+  formContato?.elements.motivo.addEventListener('change', () => {
+    contatoVersao++;
+    const status = formContato.querySelector('[data-contato-status]');
+    status.textContent = '';
+    status.classList.remove('is-error');
+    const flag = formContato.querySelector('[data-contato-flag]');
+    flag.textContent = '';
+    flag.hidden = true;
+    atualizarRestricaoContato();
+  });
+  atualizarRestricaoContato();
   formContato?.addEventListener('submit', async event => {
     event.preventDefault(); const f = new FormData(formContato);
     const status = formContato.querySelector('[data-contato-status]'); const flag = formContato.querySelector('[data-contato-flag]');
-    const botao = formContato.querySelector('[type=submit]'); if (botao.disabled) return; botao.disabled = true;
+    const botao = formContato.querySelector('[type=submit]'); if (contatoEnviando || botao.disabled) return; contatoEnviando = true; botao.disabled = true;
+    const versaoEnvio = contatoVersao;
     status.classList.remove('is-error'); status.textContent = 'Enviando…'; flag.hidden = true; flag.textContent = '';
     try {
       const r = await api.request('/contato', {method:'POST', body:{motivo:f.get('motivo'), email:f.get('email'), mensagem:f.get('mensagem')}});
-      status.textContent = r.message;
-      if (r.flag) { flag.textContent = r.flag; flag.hidden = false; }
-      formContato.querySelector('[name=mensagem]').value = '';
-    } catch(error) { status.classList.add('is-error'); status.textContent = error.message; }
-    botao.disabled = false;
+      if (versaoEnvio === contatoVersao) {
+        status.textContent = r.message;
+        if (r.flag) { flag.textContent = r.flag; flag.hidden = false; }
+        formContato.querySelector('[name=mensagem]').value = '';
+      }
+    } catch(error) { if (versaoEnvio === contatoVersao) { status.classList.add('is-error'); status.textContent = error.message; } }
+    contatoEnviando = false;
+    atualizarRestricaoContato();
   });
   return {dados, api, texto, dinheiro, imagem, icone, toast, tratarErro, entrar, atualizar};
 })().catch(error => {

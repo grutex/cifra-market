@@ -272,6 +272,8 @@ O Nginx controla o acesso às páginas de administração e gestão. O PHP verif
 
 ## Funcionalidades
 
+O formulário de contato contém um desafio de bypass de controle no cliente: selecionar parceria desabilita e deixa cinzas os campos de e-mail, mensagem e o botão, mostrando a mensagem de indisponibilidade ao lado dele apenas no frontend. O seletor de motivo continua disponível para trocar de opção. Reabilitar os campos e o botão pelo DevTools permite enviar a solicitação; a API continua aceitando `parceria` e retornando a flag `sac_premium` com e-mail e mensagem válidos. Ao trocar de motivo, o estado do botão é atualizado. Após um envio, a restrição visual de parceria é reaplicada.
+
 - Catálogo com categorias, busca, filtros e ordenação.
 - Cadastro de produtos com descrição, preço, estoque, imagem e outras informações.
 - Upload de imagens JPG, PNG ou WebP de até 4 MB.
