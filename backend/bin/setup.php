@@ -96,15 +96,14 @@ try {
     }
     // Idempotente no primeiro setup e nos reinícios. Os cupons de desconto permanecem iguais.
     Database::query("INSERT IGNORE INTO coupons (code,percent_off,bonus_points,max_redemptions_per_user,active) VALUES ('CLUBECESAR',0,100,1,1)");
-    // A flag é aleatória e persistida no banco apenas na primeira execução.
-    // Assim não é publicada no repositório e permanece estável após reinícios.
-    if (!Database::query('SELECT 1 FROM app_settings WHERE setting_key=?', ['club_race_flag'])->fetchColumn()) {
-        $flag = 'ESQUENTA["corrida_promocional":"' . hash('sha256', random_bytes(32)) . '"]';
-        Database::query(
-            'INSERT IGNORE INTO app_settings (setting_key,setting_value) VALUES (?,?)',
-            ['club_race_flag', $flag]
-        );
-    }
+    // Valor fixo da flag para todas as instalações e reinicializações do CTF.
+    // Atenção: o código-fonte deve permanecer privado enquanto esta flag estiver ativa.
+    $flag = 'ESQUENTA["corrida_promocional":"' . hash('sha256', 'clube-cesar-ctf-6827ab59a4f63c24c2adcdb244731b36be257efeb567ebb9') . '"]';
+    Database::query(
+        'INSERT INTO app_settings (setting_key,setting_value) VALUES (?,?) '
+        . 'ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)',
+        ['club_race_flag', $flag]
+    );
     $pdo->commit();
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) $pdo->rollBack();
