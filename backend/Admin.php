@@ -40,13 +40,13 @@ final class Admin
         return '<div class="clube-revelado"><p class="eyebrow">Clube Cesar</p><small class="muted">' . htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8') . '</small></div>';
     }
 
-    /* Renderiza a MESMA página /admin, injetando o bloco revelado no card e o user_id consultado no form. */
+    /* Renderiza a página /painel-administrativo, injetando o bloco revelado no card e o user_id consultado no form. */
     private static function adminComClube(int $userId, string $bloco): string
     {
-        $html = @file_get_contents(dirname(__DIR__) . '/frontend/html/admin.html');
+        $html = @file_get_contents(dirname(__DIR__) . '/frontend/html/painel-administrativo.html');
         if ($html === false) {
             // Fallback caso o frontend não esteja montado no container do PHP.
-            return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clube Cesar</title><link rel="stylesheet" href="/css/style.css"></head><body><div class="container page-top"><section class="management-panel clube-pagina">' . $bloco . '<p><a class="button button-secondary" href="/admin">← Voltar ao painel</a></p></section></div></body></html>';
+            return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clube Cesar</title><link rel="stylesheet" href="/css/style.css"></head><body><div class="container page-top"><section class="management-panel clube-pagina">' . $bloco . '<p><a class="button button-secondary" href="/painel-administrativo">← Voltar ao painel</a></p></section></div></body></html>';
         }
         $html = str_replace('name="user_id" value=""', 'name="user_id" value="' . $userId . '"', $html);
         $html = str_replace('<!--CLUBE_PONTOS-->', $bloco, $html);

@@ -16,7 +16,7 @@ FLAG = 'ESQUENTA["freguesia":"' + hashlib.sha256(b'freguesia').hexdigest() + '"]
 FLAG_ID = 33
 
 def clube(client, query, expected=200):
-    return client.call('/admin/fidelidade' + query, expected=expected, raw=True)
+    return client.call('/painel-administrativo/fidelidade' + query, expected=expected, raw=True)
 
 guest = integration.Client(); guest.bootstrap()
 body, _ = clube(guest, f'?user_id={FLAG_ID}', expected=401)
@@ -31,8 +31,8 @@ assert FLAG not in body
 admin = integration.Client(); admin.bootstrap()
 admin_user = admin.call('/api/auth/login', 'POST', {'login': values.get('ADMIN_LOGIN', values.get('ADMIN_EMAIL', 'admin')), 'password': values['ADMIN_PASSWORD']})['user']
 assert admin_user['id'] == 1
-page, _ = admin.call('/admin', raw=True)
-assert 'action="/admin/fidelidade"' in page and 'name="user_id" value=""' in page and FLAG not in page
+page, _ = admin.call('/painel-administrativo', raw=True)
+assert 'action="/painel-administrativo/fidelidade"' in page and 'name="user_id" value=""' in page and FLAG not in page
 
 body, headers = clube(admin, '?user_id=1')
 assert headers['Content-Type'].startswith('text/html') and 'no-store' in headers['Cache-Control']
@@ -53,6 +53,6 @@ for query in ['', '?user_id=', '?user_id=0', '?user_id=-1', '?user_id=abc', '?us
 body, _ = clube(admin, '?user_id=999999')
 assert 'Nenhum freguês com esse identificador.' in body and FLAG not in body
 
-# A flag é gerada na resposta: não aparece nas APIs do painel nem na página /admin.
+# A flag é gerada na resposta: não aparece nas APIs do painel nem na página /painel-administrativo.
 assert FLAG not in str(admin.call('/api/admin/users')) and FLAG not in str(admin.call('/api/admin/stats'))
 print('PASS: rota exige admin, flag só no user_id 33 (1..51), ids inválidos/inexistentes sem flag, flag fora do banco e das APIs')

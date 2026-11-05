@@ -47,10 +47,10 @@
   if (!admin) return;
   const clubeForm = document.querySelector('[data-clube]');
   if (clubeForm) {
-    // O form faz navegacao GET para /admin/fidelidade?user_id=... (pagina HTML renderizada pelo servidor).
+    // O form faz navegacao GET para /painel-administrativo/fidelidade?user_id=... (pagina HTML renderizada pelo servidor).
     clubeForm.querySelector('[data-clube-avatar]').innerHTML = app.icone('user');
     clubeForm.querySelector('[data-clube-nome]').textContent = dados.current_user.name;
-    // Em /admin/fidelidade o servidor já injeta o user_id consultado; só preenche quando vazio (/admin).
+    // Em /painel-administrativo/fidelidade o servidor já injeta o user_id consultado; só preenche quando vazio (/painel-administrativo).
     if (!clubeForm.elements.user_id.value) clubeForm.elements.user_id.value = dados.current_user.id;
   }
   let usuarios = [];

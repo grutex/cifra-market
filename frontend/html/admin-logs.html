@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a1a1a">
+    <title>Logs do sistema | Console Cesar Market</title>
+    <link rel="icon" href="/imagens/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/arquivo.js" defer></script>
+    <script src="/js/admin-access.js" defer></script>
+    <script src="/js/admin-logs.js" defer></script>
+  </head>
+  <body class="bac-console">
+    <a class="skip-link" href="#conteudo">Pular para os logs</a>
+    <header class="bac-header">
+      <a class="bac-brand" href="/">Cesar Market <span>Console interno</span></a>
+      <span class="bac-header-status"><span class="bac-status-dot"></span> Monitoramento do sistema</span>
+    </header>
+    <div class="bac-layout">
+      <aside class="bac-sidebar" aria-label="Seções administrativas">
+        <p class="eyebrow">Console</p>
+        <nav class="bac-nav">
+          <a href="/admin">Visão geral</a>
+          <a class="is-current" href="/admin/logs" aria-current="page">Logs do sistema</a>
+          <a href="/admin/users">Contas</a>
+          <a href="/admin/calls">Chamados</a>
+          <a href="/admin/settings">Configurações</a>
+        </nav>
+        <p class="bac-sidebar-note">Origem: serviços internos</p>
+      </aside>
+      <main id="conteudo" class="bac-main bac-main-logs" tabindex="-1">
+        <div class="bac-page-heading">
+          <div>
+            <p class="eyebrow">Observabilidade</p>
+            <h1>Logs do sistema<span class="accent">.</span></h1>
+          </div>
+          <span class="bac-log-range">Fluxo recente · UTC</span>
+        </div>
+        <section class="bac-log-window" aria-labelledby="titulo-logs">
+          <div class="bac-log-titlebar">
+            <div class="bac-window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+            <h2 id="titulo-logs">system.log</h2>
+            <span class="bac-log-live"><span class="bac-status-dot"></span> ATIVO</span>
+          </div>
+          <div class="bac-log-content" role="region" aria-label="Eventos recentes do sistema" tabindex="0">
+            <pre><span class="log-muted">2026-11-04T13:07:12.042Z</span> <span class="log-info">INFO</span>  gateway  request_id=gw-7f2a route=/api/health status=200 latency_ms=4
+<span class="log-muted">2026-11-04T13:07:12.219Z</span> <span class="log-info">INFO</span>  catalog  request_id=ct-19b4 operation=products.list status=200 rows=10
+<span class="log-muted">2026-11-04T13:07:13.006Z</span> <span class="log-warn">WARN</span>  auth     request_id=au-04d1 event=session_scope_mismatch actor=guest
+<span class="log-muted">2026-11-04T13:07:13.118Z</span> <span class="log-info">INFO</span>  gateway  request_id=gw-80c3 route=/api/bootstrap status=200 latency_ms=9
+<span class="log-muted">2026-11-04T13:07:14.522Z</span> <span class="log-info">INFO</span>  storage  request_id=st-5ac7 operation=avatar.lookup result=not_found
+<span class="log-muted">2026-11-04T13:07:15.781Z</span> <span class="log-warn">WARN</span>  policy   request_id=pl-331e actor=moderator action=superadmin_call status=blocked
+<span class="log-muted">2026-11-04T13:07:16.093Z</span> <span class="log-info">INFO</span>  gateway  request_id=gw-2d90 route=/api/products?page=1 status=200 latency_ms=18
+<span class="log-muted">2026-11-04T13:07:17.410Z</span> <span class="log-info">INFO</span>  worker   request_id=wk-92a8 queue=xss_verification state=idle
+<span class="log-muted">2026-11-04T13:07:18.028Z</span> <span class="log-warn">WARN</span>  auth     request_id=au-91c5 event=role_check_denied resource=internal_console
+<span class="log-muted">2026-11-04T13:07:18.644Z</span> <span class="log-info">INFO</span>  gateway  request_id=gw-18bf route=/api/categories status=200 latency_ms=6
+<span class="log-muted">2026-11-04T13:07:19.211Z</span> <span class="log-info">INFO</span>  audit    event=rotation_complete source=system sequence=004182</pre>
+          </div>
+          <div class="bac-log-statusbar"><span>11 eventos carregados</span><span>Retenção simulada: 24 h</span></div>
+        </section>
+        <footer class="bac-footer" data-logs-await hidden>
+          <code data-logs-completed></code>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

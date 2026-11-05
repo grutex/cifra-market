@@ -46,6 +46,18 @@
 </section>
 <div id="promocao"></div>
 <section class="container faq" id="atendimento" aria-labelledby="titulo-ajuda"><h2 id="titulo-ajuda">Pode contar com a gente.</h2><div class="faq-grid"><details><summary>Como encontro meus produtos? <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></summary><p>Explore os departamentos em Categorias ou abra Todos os produtos para conhecer a seleção do mercado. Cada produto tem sua própria página com detalhes e orientações de conservação.</p></details><details><summary>Onde vejo a entrega e o pagamento? <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></summary><p>Na sua sacola você encontra o resumo dos itens. Continue para entrega para consultar as opções e preencher o endereço e os dados do pedido.</p></details></div></section>
+<section class="container section contact" id="contato" aria-labelledby="titulo-contato">
+  <div class="section-heading"><div><h2 id="titulo-contato">Entre em contato com a gente</h2><p>Dúvidas, sugestões ou parcerias: escreva pra gente que a resposta chega no seu e-mail.</p></div></div>
+  <form class="contact-form" data-contato novalidate>
+    <div class="field-grid">
+      <label class="field"><span>Motivo</span><select name="motivo" required><option value="duvida">Dúvida</option><option value="pedido">Problema com pedido</option><option value="sugestao">Sugestão</option><option value="reclamacao">Reclamação</option><option value="parceria">Quero ser parceiro / fornecedor</option></select></label>
+      <label class="field"><span>E-mail</span><input type="email" name="email" autocomplete="email" placeholder="voce@exemplo.com" required maxlength="190"></label>
+      <label class="field field-wide"><span>Mensagem</span><textarea name="mensagem" rows="5" placeholder="Conte como podemos ajudar" required maxlength="2000"></textarea></label>
+    </div>
+    <div class="contact-actions"><button class="button" type="submit">Enviar mensagem</button><p class="contact-status is-error" data-contato-partnership role="status" hidden>Lamentamos, mas não estamos aceitando mais parceiros por hora.</p><p class="contact-status" data-contato-status role="status" aria-live="polite"></p></div>
+    <p class="order-flag" data-contato-flag hidden></p>
+  </form>
+</section>
   </main>
   <div id="rodape"></div>
 </body>

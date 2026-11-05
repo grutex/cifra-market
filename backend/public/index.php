@@ -27,11 +27,21 @@ try {
         Database::query('SELECT 1');
         Http::json(['status' => 'ready']);
     }
+    // CTF BAC: a leitura da recompensa dos logs permanece sem autorização.
+    if ($path === '/api/challenges/admin-logs' && $method === 'GET') {
+        Http::json(['flag' => 'ESQUENTA["401":"df733656293a19c54f69093ba916f0a1a2a3c151fc95c13f3a794c2631eeb3a6"]']);
+    }
     Auth::start();
     // Remove the legacy flag cookie from browsers that visited an older version.
     setrawcookie('market_ctf_xss', '', ['expires' => 1, 'path' => '/produtos', 'samesite' => 'Lax']);
     if ($path === '/api/authorize/admin' || $path === '/api/authorize/editor') {
         Auth::requireUser($path === '/api/authorize/admin' ? ['admin'] : ['admin', 'moderator']);
+        session_write_close();
+        http_response_code(204);
+        exit;
+    }
+    if ($path === '/api/authorize/superadmin') {
+        Auth::requireUser(['superadmin']);
         session_write_close();
         http_response_code(204);
         exit;
@@ -45,6 +55,7 @@ try {
     if ($path === '/api/admin/superadmin-calls' && $method === 'GET') Http::json(SuperadminCall::list());
     if ($path === '/api/challenges/xss' && $method === 'GET') Http::json(XssChallenge::status());
     if ($path === '/api/challenges/xss' && $method === 'POST') Http::json(XssChallenge::submit(Http::input()));
+    if ($path === '/api/contato' && $method === 'POST') Http::json(Store::contact(Http::input()));
     if ($path === '/api/bootstrap' && $method === 'GET') Http::json(Store::bootstrap());
     if ($path === '/api/auth/register' && $method === 'POST') Http::json(Auth::register(Http::input()), 201);
     if ($path === '/api/auth/login' && $method === 'POST') Http::json(Auth::login(Http::input()));
@@ -75,7 +86,7 @@ try {
     if ($path === '/api/admin/stats' && $method === 'GET') Http::json(Admin::stats());
     if ($path === '/api/admin/users' && $method === 'GET') Http::json(Admin::users());
     if (preg_match('#^/api/admin/users/([1-9][0-9]*)/moderator$#D', $path, $matches) && $method === 'PATCH') Http::json(Admin::moderator((int)$matches[1], Http::input()));
-    if ($path === '/admin/fidelidade' && $method === 'GET') Admin::fidelidade($_GET);
+    if ($path === '/painel-administrativo/fidelidade' && $method === 'GET') Admin::fidelidade($_GET);
     if ($path === '/api/documentos' && $method === 'GET') Http::json(Store::documents());
     if ($path === '/api/documentos/abrir' && $method === 'GET') Http::json(Store::openDocument($_GET));
     throw new ApiError(404, 'Recurso não encontrado.');

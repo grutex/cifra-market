@@ -1,6 +1,9 @@
 /* Cesar Market - componentes em HTML e integração com a API PHP. */
 window.MercadoPronto = (async () => {
   'use strict';
+  const adminAccessScript = document.createElement('script');
+  adminAccessScript.src = '/js/admin-access.js';
+  document.head.append(adminAccessScript);
   const disclosureScript = document.createElement('script');
   disclosureScript.src = '/js/arquivo.js';
   disclosureScript.async = false;
@@ -98,7 +101,7 @@ window.MercadoPronto = (async () => {
 
   const modeloRodape = `<footer class="site-footer">
   <div class="container footer-main">
-    <div class="footer-brand"><a class="brand" href="/" aria-label="Cesar Market, página inicial"><span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-basket"></use></svg></span><span class="brand-name"><strong>Cesar</strong><span>Market</span></span></a><p>Da feira à despensa, boas escolhas para a sua casa e para os seus melhores momentos.</p><div class="footer-labs"><span>Preso?</span><span class="footer-labs-arrow" aria-hidden="true">→</span><a class="button footer-labs-button" href="${texto(dados.links?.ctfd_tutorials || 'http://localhost/tutorials')}" target="_blank" rel="noopener noreferrer" aria-label="Laboratórios (abre em outra aba)">Laboratórios <svg class="icon icon-small" aria-hidden="true"><use href="#icon-arrow-up"></use></svg></a></div></div>
+    <div class="footer-brand"><a class="brand" href="/" aria-label="Cesar Market, página inicial"><span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-basket"></use></svg></span><span class="brand-name"><strong>Cesar</strong><span>Market</span></span></a><p>Da feira à despensa, boas escolhas para a sua casa e para os seus melhores momentos.</p><div class="footer-labs"><span>Preso?</span><span class="footer-labs-arrow" aria-hidden="true">→</span><a class="button footer-labs-button" href="${texto(dados.links?.ctfd_tutorials || 'http://localhost/tutorials')}" target="_blank" rel="noopener noreferrer" aria-label="Laboratórios (abre em outra aba)">Laboratórios <svg class="icon icon-small" aria-hidden="true"><use href="#icon-arrow-up"></use></svg></a></div><p class="footer-credit">Visual: <a href="https://github.com/grutex" target="_blank" rel="noopener noreferrer" aria-label="GitHub de grutex (abre em outra aba)"><svg class="footer-github-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297a12 12 0 0 0-3.793 23.385c.6.111.82-.261.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.085 1.839 1.237 1.839 1.237 1.07 1.835 2.807 1.305 3.492.998.108-.776.418-1.305.762-1.605-2.665-.303-5.467-1.334-5.467-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23a11.52 11.52 0 0 1 6.006 0c2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.119 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.625-5.479 5.922.43.372.823 1.102.823 2.222v3.293c0 .319.216.694.825.576A12.001 12.001 0 0 0 12 .297Z"/></svg>grutex</a></p></div>
     <div><h2>Encontre o que precisa</h2><nav class="footer-links" aria-label="Departamentos"><a href="/hortifruti">Hortifruti</a><a href="/produtos?categoria=padaria">Padaria</a><a href="/produtos?categoria=mercearia">Mercearia</a><a href="/categorias">Todas as categorias</a></nav></div>
     <div><h2>Conte com a gente</h2><nav class="footer-links" aria-label="Ajuda"><a href="/#como-funciona">Como comprar</a><a href="/#atendimento">Perguntas frequentes</a><a href="/carrinho">Minha sacola</a><a href="/checkout">Entrega e pagamento</a></nav></div>
     <div><h2>Do seu jeito</h2><div class="footer-promise"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-leaf"></use></svg> Escolhas que combinam com você</div><div class="footer-promise"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg> Cuidado em cada detalhe</div><div class="payment-marks" aria-label="Formas de pagamento"><span>PIX</span><span>VISA</span><span>mastercard</span></div></div>
@@ -145,7 +148,7 @@ window.MercadoPronto = (async () => {
     document.querySelector('.basket-items').innerHTML = itensDaSacola();
     const nav = document.querySelector('.utility-links');
     nav.querySelectorAll('[data-role-link]').forEach(el => el.remove());
-    if (dados.current_user?.role === 'admin') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/admin">Painel administrativo</a>');
+    if (dados.current_user?.role === 'admin') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/painel-administrativo">Painel administrativo</a>');
     else if (dados.current_user?.role === 'moderator') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/gerenciar">Gerenciar catálogo</a>');
   }
   function iniciarComponentes() {
@@ -323,6 +326,45 @@ window.MercadoPronto = (async () => {
       }});
       location.href = `/pedido?id=${encodeURIComponent(pedido.id)}`;
     } catch(error) { tratarErro(error, erro); botao.disabled = false; }
+  });
+  const formContato = document.querySelector('[data-contato]');
+  let contatoEnviando = false;
+  let contatoVersao = 0;
+  function atualizarRestricaoContato() {
+    if (!formContato) return;
+    const parceria = formContato.elements.motivo.value === 'parceria';
+    formContato.elements.email.disabled = parceria;
+    formContato.elements.mensagem.disabled = parceria;
+    formContato.querySelector('[type=submit]').disabled = contatoEnviando || parceria;
+    formContato.querySelector('[data-contato-partnership]').hidden = !parceria;
+  }
+  formContato?.elements.motivo.addEventListener('change', () => {
+    contatoVersao++;
+    const status = formContato.querySelector('[data-contato-status]');
+    status.textContent = '';
+    status.classList.remove('is-error');
+    const flag = formContato.querySelector('[data-contato-flag]');
+    flag.textContent = '';
+    flag.hidden = true;
+    atualizarRestricaoContato();
+  });
+  atualizarRestricaoContato();
+  formContato?.addEventListener('submit', async event => {
+    event.preventDefault(); const f = new FormData(formContato);
+    const status = formContato.querySelector('[data-contato-status]'); const flag = formContato.querySelector('[data-contato-flag]');
+    const botao = formContato.querySelector('[type=submit]'); if (contatoEnviando || botao.disabled) return; contatoEnviando = true; botao.disabled = true;
+    const versaoEnvio = contatoVersao;
+    status.classList.remove('is-error'); status.textContent = 'Enviando…'; flag.hidden = true; flag.textContent = '';
+    try {
+      const r = await api.request('/contato', {method:'POST', body:{motivo:f.get('motivo'), email:f.get('email'), mensagem:f.get('mensagem')}});
+      if (versaoEnvio === contatoVersao) {
+        status.textContent = r.message;
+        if (r.flag) { flag.textContent = r.flag; flag.hidden = false; }
+        formContato.querySelector('[name=mensagem]').value = '';
+      }
+    } catch(error) { if (versaoEnvio === contatoVersao) { status.classList.add('is-error'); status.textContent = error.message; } }
+    contatoEnviando = false;
+    atualizarRestricaoContato();
   });
   return {dados, api, texto, dinheiro, imagem, icone, toast, tratarErro, entrar, atualizar};
 })().catch(error => {

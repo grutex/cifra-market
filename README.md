@@ -1,19 +1,21 @@
 `Ja Incorporados a Branch Master`
 
-| Vulnerabilidade Encorporadas | Quem | Quando |
-| --- | --- | --- |
-| Broken Obejct Level Authorization | Roberto Almeida | 30/10/2026 |
-| Business Logic Exploitation | Roberto Almeida | 30/10/2026 |
-| Secret Leakage | Roberto Almeida | 01/11/2026 |
-| File Upload Double Extension | Roberto Almeida | 03/11/2026 |
-| SQL Injection | Roberto Almeida | 03/11/2026 |
-| JWT Alg=None | Roberto Almeida | 03/11/2026 |
-| X-Forwarded-For | Roberto Almeida | 03/11/2026 |
-| Information Disclosure | Roberto Almeida | 03/11/2026 |
-| Pretty Good Privacy | Roberto Almeida | 03/11/2026 |
-| Path Traversal | Pedro Gusmao | 01/11/2026 |
-| IDOR+Enum | Pedro Gusmao | 02/11/2026 |
-| XSS | Davila Peixoto | 31/10/2026 |
+| N | Vulnerabilidade Encorporadas | Quem | Quando |
+| --- | --- | --- | --- |
+| 01 | Broken Obejct Level Authorization | Roberto Almeida | 30/10/2026 |
+| 02 | Business Logic Exploitation | Roberto Almeida | 30/10/2026 |
+| 03 | Secret Leakage | Roberto Almeida | 01/11/2026 |
+| 04 | File Upload Double Extension | Roberto Almeida | 03/11/2026 |
+| 05 | SQL Injection | Roberto Almeida | 03/11/2026 |
+| 06 | JWT Alg=None | Roberto Almeida | 03/11/2026 |
+| 07 | X-Forwarded-For | Roberto Almeida | 03/11/2026 |
+| 08 | Information Disclosure | Roberto Almeida | 03/11/2026 |
+| 09 | Pretty Good Privacy | Roberto Almeida | 03/11/2026 |
+| 10 | Broken Access Control | Roberto Almeida | 04/11/2026 |
+| 11 | Path Traversal | Pedro Gusmao | 01/11/2026 |
+| 12 | IDOR+Enum | Pedro Gusmao | 02/11/2026 |
+| 13 | Client-Side Validation | Pedro Gusmao | 03/11/2026 |
+| 14 | XSS | Davila Peixoto | 31/10/2026 |
 
 
 
@@ -180,7 +182,9 @@ Principais rotas:
 | `/login` | Login. |
 | `/conta` | Conta, carteira e pedidos. |
 | `/gerenciar` | Gestão de produtos para moderadores e administradores. |
-| `/admin` | Painel administrativo. |
+| `/painel-administrativo` | Painel administrativo atual. |
+| `/admin` | Placeholder do novo console (exige `superadmin`, role inexistente no cadastro atual). |
+| `/admin/logs` | Logs simulados do console, rota pública intencional do desafio BAC. |
 
 Abra a aplicação pelo servidor HTTP. Abrir os arquivos HTML diretamente no navegador não disponibiliza a API, o banco ou as sessões.
 
@@ -259,15 +263,17 @@ Os cadastros utilizam um login com pelo menos três caracteres, como `jogador01`
 | --- | --- |
 | `user` | Comprar, utilizar saldo virtual e consultar a própria conta e os próprios pedidos. |
 | `moderator` | Permissões de usuário e cadastro de produtos em `/gerenciar`. |
-| `admin` | Permissões de moderador, painel com métricas e gestão de moderadores. |
+| `admin` | Permissões de moderador e painel com métricas em `/painel-administrativo`. |
 
 Novos cadastros recebem o perfil `user`.
 
-No painel administrativo, procure uma conta por nome ou login e marque **Moderador** para conceder essa permissão. Desmarque para retornar a `user`. A conta administrativa fica bloqueada nesse controle.
+No painel administrativo (`/painel-administrativo`), procure uma conta por nome ou login e marque **Moderador** para conceder essa permissão. Desmarque para retornar a `user`. A conta administrativa fica bloqueada nesse controle.
 
 O Nginx controla o acesso às páginas de administração e gestão. O PHP verifica a sessão e o perfil nas operações. Alterações de perfil são registradas em `role_changes`.
 
 ## Funcionalidades
+
+O formulário de contato contém um desafio de bypass de controle no cliente: selecionar parceria desabilita e deixa cinzas os campos de e-mail, mensagem e o botão, mostrando a mensagem de indisponibilidade ao lado dele apenas no frontend. O seletor de motivo continua disponível para trocar de opção. Reabilitar os campos e o botão pelo DevTools permite enviar a solicitação; a API continua aceitando `parceria` e retornando a flag `sac_premium` com e-mail e mensagem válidos. Ao trocar de motivo, o estado do botão é atualizado. Após um envio, a restrição visual de parceria é reaplicada.
 
 - Catálogo com categorias, busca, filtros e ordenação.
 - Cadastro de produtos com descrição, preço, estoque, imagem e outras informações.
@@ -469,8 +475,12 @@ O antigo cookie `market_ctf_xss` é removido nas respostas da API. A flag padrã
 
 Após atualizar, execute `docker compose up -d --build` para construir também o bot. Se o container PHP for recriado, execute `docker compose restart nginx` para atualizar a resolução do endereço interno. Execute `docker compose exec xss-bot npm test` para testar a verificação real no Chromium e `python tests/xss_challenge.py` para testar o fluxo completo, a rejeição de tentativas inválidas e o isolamento entre duas sessões na aplicação em execução.
 
+### Desafio Broken Access Control: console administrativo
+
+O painel administrativo anterior foi movido para `/painel-administrativo`; a página continua exigindo a role `admin`, assim como `/painel-administrativo/fidelidade`. `/admin` e todas as demais rotas sob `/admin/`, exceto `/admin/logs`, exigem a role `superadmin`. O banco só aceita `user`, `moderator` e `admin`, então nenhum perfil atual consegue abrir essas páginas; após a checagem, aparece por 1 segundo uma prévia com links para as áreas e a navegação segue para acesso negado. A exceção intencional é `GET /admin/logs`, acessível sem sessão, com logs sintéticos e a flag `ESQUENTA["401":"df733656293a19c54f69093ba916f0a1a2a3c151fc95c13f3a794c2631eeb3a6"]` no rodapé, carregada de GET /api/challenges/admin-logs. O HTML e o JavaScript públicos não contêm a flag. A navegação com o timer da prévia ativo não solicita a recompensa; abrir /admin/logs diretamente permite recebê-la. A API é pública intencionalmente e a resposta pode ser inspecionada no DevTools de quem a solicitar. As abas placeholder são `/admin/users`, `/admin/calls` e `/admin/settings`.
+
 ### Verificação do desafio de enumeração (Clube Cesar)
 
-O painel administrativo (`/admin`) mostra o cartão-fidelidade "Clube Cesar" da conta atual, com um identificador de freguês embutido no formulário (`<input type="hidden" name="user_id">`). O botão "Revelar meus pontos" é um envio GET que navega o navegador até `GET /admin/fidelidade?user_id=<id>` — uma **página HTML** renderizada pelo servidor com os pontos do freguês. O endpoint confia nesse identificador e devolve os pontos do freguês correspondente sem restringi-lo ao dono da sessão — vulnerabilidade intencional de enumeração. Adulterando o `user_id` (pela própria URL, pelo DevTools ou interceptando a requisição), a página renderiza os pontos de outro freguês.
+O painel administrativo (`/painel-administrativo`) mostra o cartão-fidelidade "Clube Cesar" da conta atual, com um identificador de freguês embutido no formulário (`<input type="hidden" name="user_id">`). O botão "Revelar meus pontos" é um envio GET que navega o navegador até `GET /painel-administrativo/fidelidade?user_id=<id>` — uma **página HTML** renderizada pelo servidor com os pontos do freguês. O endpoint confia nesse identificador e devolve os pontos do freguês correspondente sem restringi-lo ao dono da sessão — vulnerabilidade intencional de enumeração. Adulterando o `user_id` (pela própria URL, pelo DevTools ou interceptando a requisição), a página renderiza os pontos de outro freguês.
 
 O banco é semeado com 50 fregueses (ids 2..51, logins `freguesia002`..`freguesia051`; o id 1 é o administrador) com pontos cosméticos. Ao enumerar o `user_id`, um freguês específico tem, no lugar dos pontos, a flag `ESQUENTA["freguesia":"<sha256>"]` **impressa no HTML** da página. A flag é gerada no backend em tempo de resposta e nunca é persistida: um `SELECT` direto na tabela `users` devolve apenas o total de pontos cosmético desse freguês.
