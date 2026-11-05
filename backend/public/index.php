@@ -31,6 +31,10 @@ try {
     if ($path === '/api/challenges/admin-logs' && $method === 'GET') {
         Http::json(['flag' => 'ESQUENTA["401":"df733656293a19c54f69093ba916f0a1a2a3c151fc95c13f3a794c2631eeb3a6"]']);
     }
+    // CTF Information Disclosure: qualquer visitante pode solicitar essa flag.
+    if ($path === '/api/challenges/arquivo-key' && $method === 'GET') {
+        Http::json(['flag' => 'ESQUENTA["key":"773abc096e6edb995c0906b0333a7d12fc0afa7bba0d469ce8ffc28087a43f4b"]']);
+    }
     Auth::start();
     // Remove the legacy flag cookie from browsers that visited an older version.
     setrawcookie('market_ctf_xss', '', ['expires' => 1, 'path' => '/produtos', 'samesite' => 'Lax']);
