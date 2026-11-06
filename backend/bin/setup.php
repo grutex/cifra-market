@@ -26,6 +26,8 @@ $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migr
 foreach (preg_split('/;\s*(?:\r?\n|$)/', (string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/009_coupon_loyalty_pilot.sql')) as $statement) {
     if (trim($statement) !== '') $pdo->exec($statement);
 }
+$pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/010_coupon_visibility.sql'));
+$pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/011_coupon_consumption.sql'));
 $pdo->beginTransaction();
 try {
     $state = Database::query("SELECT setting_value FROM app_settings WHERE setting_key='initialization' FOR UPDATE")->fetchColumn();

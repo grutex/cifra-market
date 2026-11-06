@@ -275,9 +275,61 @@ final class Store
             ];
         }
 
-        // Cupons de desconto comuns seguem o funcionamento original.
+        // O desconto fica reservado no carrinho e só é consumido no checkout concluído.
+        $consumed = Database::query(
+            'SELECT 1 FROM coupon_visibility_uses WHERE user_id=? AND coupon_id=? AND consumed_at IS NOT NULL',
+            [$user['id'], $coupon['id']]
+        )->fetchColumn();
+        if ($consumed) throw new ApiError(422, 'Este cupom já foi utilizado em uma compra.');
         Database::query('UPDATE carts SET coupon_id=? WHERE user_id=?', [$coupon['id'], $user['id']]);
         return self::cart((int)$user['id']);
+    }
+
+    public static function availableCoupons(): array
+    {
+        $user = Auth::requireUser();
+        $rows = Database::query(
+            'SELECT c.code,c.percent_off,c.bonus_points,c.max_redemptions_per_user,
+                (SELECT COUNT(*) FROM coupon_redemptions r WHERE r.user_id=? AND r.coupon_id=c.id
+                 AND r.created_at > (CURRENT_TIMESTAMP - INTERVAL 7 DAY)) AS recent_redemptions,
+                EXISTS(SELECT 1 FROM coupon_visibility_uses v WHERE v.user_id=? AND v.coupon_id=c.id AND v.consumed_at IS NOT NULL) AS used
+             FROM coupons c WHERE c.active=1 ORDER BY c.code',
+            [$user['id'], $user['id']]
+        )->fetchAll();
+        return array_values(array_map(static fn(array $row): array => [
+            'code' => $row['code'], 'percent_off' => (int)$row['percent_off'], 'bonus_points' => (int)$row['bonus_points'],
+        ], array_filter($rows, static fn(array $row): bool => (int)$row['bonus_points'] > 0
+            ? (int)$row['recent_redemptions'] < (int)$row['max_redemptions_per_user']
+            : !(bool)$row['used'])));
+    }
+
+    public static function topUpWallet(): array
+    {
+        $user = Auth::requireUser();
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $balance = Database::query(
+                'SELECT wallet_cents FROM users WHERE id=? FOR UPDATE',
+                [$user['id']]
+            )->fetchColumn();
+            if ($balance === false) throw new ApiError(404, 'Conta não encontrada.');
+
+            $current = (int)$balance;
+            $target = max($current, 5000);
+            if ($target > $current) {
+                Database::query('UPDATE users SET wallet_cents=? WHERE id=?', [$target, $user['id']]);
+                Database::query(
+                    'INSERT INTO wallet_entries (user_id,order_id,amount_cents,description) VALUES (?,NULL,?,?)',
+                    [$user['id'], $target - $current, 'Ajuste para saldo mínimo da carteira']
+                );
+            }
+            $pdo->commit();
+            return ['balance' => Database::money($target), 'topped_up' => $target > $current];
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     public static function clubPoints(): array
@@ -412,6 +464,10 @@ final class Store
             }
             $cart = self::cart((int)$user['id'], $prices);
             if (!$cart['lines']) throw new ApiError(422, 'Sua sacola está vazia.');
+            if ($cart['coupon'] !== null && Database::query(
+                'SELECT 1 FROM coupon_visibility_uses v JOIN coupons c ON c.id=v.coupon_id WHERE v.user_id=? AND c.code=? AND v.consumed_at IS NOT NULL',
+                [$user['id'], $cart['coupon']]
+            )->fetchColumn()) throw new ApiError(422, 'Este cupom já foi utilizado em uma compra.');
             if (array_diff(array_keys($prices), array_column($cart['lines'], 'product_id'))) throw new ApiError(422, 'Um produto informado não está na sua sacola.');
             foreach ($cart['lines'] as $line) {
                 $product = Database::query('SELECT price_cents,stock FROM products WHERE id=? AND active=1 FOR UPDATE', [$line['product_id']])->fetch();
@@ -438,6 +494,14 @@ final class Store
             }
             Database::query('UPDATE users SET wallet_cents=CAST(wallet_cents AS SIGNED)-? WHERE id=?', [$cart['total_cents'], $user['id']]);
             Database::query('INSERT INTO wallet_entries (user_id,order_id,amount_cents,description) VALUES (?,?,?,?)', [$user['id'], $orderId, -$cart['total_cents'], 'Pagamento do pedido ' . substr($publicId, 0, 8)]);
+            if ($cart['coupon'] !== null) {
+                Database::query(
+                    'INSERT INTO coupon_visibility_uses (user_id,coupon_id,consumed_at)
+                     SELECT ?,id,CURRENT_TIMESTAMP FROM coupons WHERE code=? AND bonus_points=0
+                     ON DUPLICATE KEY UPDATE consumed_at=COALESCE(consumed_at,VALUES(consumed_at))',
+                    [$user['id'], $cart['coupon']]
+                );
+            }
             Database::query('DELETE FROM cart_items WHERE user_id=?', [$user['id']]);
             Database::query('UPDATE carts SET coupon_id=NULL WHERE user_id=?', [$user['id']]);
             $pdo->commit();

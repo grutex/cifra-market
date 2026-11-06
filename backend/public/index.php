@@ -52,6 +52,7 @@ try {
     }
     if (!in_array($method, ['GET', 'HEAD'], true)) Auth::csrf();
     if ($path === '/api/account/photo' && $method === 'POST') Http::json(Profile::uploadPhoto());
+    if ($path === '/api/account/wallet/top-up' && $method === 'POST') Http::json(Store::topUpWallet());
     if ($path === '/api/account/chat/users' && $method === 'GET') Http::json(Auth::chatUsers());
     if ($path === '/api/account/chat/messages' && $method === 'GET') Http::json(Auth::chatMessages());
     if ($path === '/api/catalog/superadmin-call/token' && $method === 'POST') Http::json(SuperadminCall::token());
@@ -81,6 +82,7 @@ try {
         Http::json(Store::coupon(Http::input()));
     }
     if ($path === '/api/club/points' && $method === 'GET') Http::json(Store::clubPoints());
+    if ($path === '/api/account/coupons' && $method === 'GET') Http::json(Store::availableCoupons());
     if ($path === '/api/club/reward' && $method === 'POST') Http::json(Store::clubReward());
     if ($path === '/api/club/redemption' && $method === 'DELETE') Http::json(Store::cancelClubRedemption());
     if (preg_match('#^/api/cart/([a-z0-9-]{1,120})$#D', $path, $matches) && in_array($method, ['PATCH', 'DELETE'], true)) Http::json(Store::updateCart($matches[1], $method === 'PATCH' ? Http::input() : null));

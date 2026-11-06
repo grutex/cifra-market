@@ -91,26 +91,34 @@
     document.querySelector('[data-account-balance]').textContent = dinheiro(dados.wallet.balance);
     const role = dados.current_user.role;
     document.querySelector('[data-account-role]').innerHTML = `<p><span class="role-badge">${texto(({user:'Usuário', moderator:'Moderador', admin:'Administrador'})[role])}</span></p>${role === 'admin' ? '<p><a class="text-link" href="/painel-administrativo">Painel administrativo →</a></p>' : role === 'moderator' ? '<p><a class="text-link" href="/gerenciar">Gerencias →</a></p>' : ''}`;
-    // Clube Cesar: os pontos reais da campanha determinam o acesso à recompensa.
+    // Cupons do Market: os pontos reais da campanha determinam o acesso à recompensa.
     const clubPoints = document.querySelector('[data-club-points]');
-    const clubReward = document.querySelector('[data-club-reward]');
+    const clubRedemptions = document.querySelector('[data-club-redemptions]');
     const clubClaim = document.querySelector('[data-club-claim]');
     const clubFlag = document.querySelector('[data-club-flag]');
     const clubWithdraw = document.querySelector('[data-club-withdraw]');
     const clubMessage = document.querySelector('[data-club-message]');
+    const availableCoupons = document.querySelector('[data-available-coupons]');
+    const refreshCoupons = async () => {
+      const coupons = await api.request('/account/coupons');
+      availableCoupons.innerHTML = coupons.length ? coupons.map(c => `<article class="market-coupon"><span class="market-coupon-value">${c.bonus_points ? `${c.bonus_points} pts` : `${c.percent_off}%`}</span><div><strong>${texto(c.code)}</strong><small>${c.bonus_points ? 'Pontos promocionais por resgate.' : 'Desconto no resumo do pedido.'}</small></div></article>`).join('') : '<p class="muted">Nenhum cupom disponível no momento.</p>';
+    };
     const refreshClub = async () => {
       const club = await api.request('/club/points');
-      clubPoints.textContent = `Pontos da campanha: ${club.campaign_points} · Resgates registrados: ${club.redemptions}`;
-      clubReward.textContent = club.reward_eligible
-        ? `Recompensa especial desbloqueada (${club.reward_threshold} pontos).`
-        : `Recompensa especial disponível a partir de ${club.reward_threshold} pontos promocionais.`;
+      clubPoints.textContent = `${club.campaign_points} / ${club.reward_threshold}`;
+      clubRedemptions.textContent = club.redemptions;
       clubClaim.hidden = !club.reward_eligible;
       clubFlag.hidden = true;
       clubFlag.textContent = '';
       clubWithdraw.hidden = club.redemptions === 0;
     };
     try { await refreshClub(); }
-    catch (error) { clubPoints.textContent = 'Não foi possível consultar seus pontos.'; }
+    catch (error) { clubMessage.textContent = 'Não foi possível consultar seus pontos.'; }
+    try { await refreshCoupons(); }
+    catch (error) { availableCoupons.textContent = 'Não foi possível consultar os cupons.'; }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshCoupons().catch(() => {});
+    });
     clubClaim.addEventListener('click', async () => {
       clubClaim.disabled = true;
       clubMessage.textContent = '';
@@ -128,6 +136,7 @@
         const cancelled = await api.request('/club/redemption', {method: 'DELETE', body: {}});
         clubMessage.textContent = `Participação cancelada. ${cancelled.cancelled_points} pontos estornados.`;
         await refreshClub();
+        await refreshCoupons();
       } catch (error) { clubMessage.textContent = error.message; }
       finally { clubWithdraw.disabled = false; }
     });
@@ -148,17 +157,23 @@
       const docPreview = document.querySelector('[data-doc-preview]');
       const docError = document.querySelector('[data-doc-error]');
       let documentos = [];
+      const copyIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"></path></svg>';
+      const downloadIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 17v3h14v-3"></path></svg>';
       const tamanho = bytes => bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
       const renderLista = () => {
         const busca = (docInput.value || '').toLowerCase();
         const visiveis = documentos.filter(d => d.arquivo.toLowerCase().includes(busca));
         docList.innerHTML = visiveis.length
-          ? `<div class="table-scroll"><table class="management-table"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody>${visiveis.map(d => `<tr><td>${texto(d.arquivo)}</td><td>${texto(tamanho(d.tamanho))}</td><td><div class="document-actions">${d.somente_download ? `<a class="text-link" href="/relatorio.pgp" download>Baixar →</a>` : `<a class="text-link" href="#" data-doc-open="${texto(d.arquivo)}">Visualizar →</a><a class="text-link" href="#" data-doc-download="${texto(d.arquivo)}">Baixar ↓</a>`}</div></td></tr>`).join('')}</tbody></table></div>`
+          ? `<div class="table-scroll"><table class="management-table"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody>${visiveis.map(d => `<tr><td>${texto(d.arquivo)}</td><td>${texto(tamanho(d.tamanho))}</td><td><div class="document-actions"><button class="document-action" type="button" data-doc-copy="${texto(d.arquivo)}" aria-label="Copiar nome de ${texto(d.arquivo)}">${copyIcon}<span>Copiar</span></button>${d.somente_download ? `<a class="document-action" href="/relatorio.pgp" download data-doc-pgp-download aria-label="Baixar ${texto(d.arquivo)}">${downloadIcon}<span>Baixar</span></a>` : `<button class="document-action" type="button" data-doc-download="${texto(d.arquivo)}" aria-label="Baixar ${texto(d.arquivo)}">${downloadIcon}<span>Baixar</span></button>`}</div></td></tr>`).join('')}</tbody></table></div>`
           : '';
       };
       const abrir = async arquivo => {
         docError.hidden = true;
         if (!arquivo) { docError.textContent = 'Informe o nome do arquivo.'; docError.hidden = false; return; }
+        if (documentos.some(d => d.arquivo === arquivo && d.somente_download)) {
+          const link = document.createElement('a'); link.href = '/relatorio.pgp'; link.download = arquivo;
+          document.body.append(link); link.click(); link.remove(); return;
+        }
         try {
           const doc = await api.request('/documentos/abrir?arquivo=' + encodeURIComponent(arquivo));
           docPreview.textContent = doc.conteudo;
@@ -182,11 +197,30 @@
       };
       docInput.addEventListener('input', renderLista);
       docForm.addEventListener('submit', event => { event.preventDefault(); abrir(docInput.value.trim()); });
-      docList.addEventListener('click', event => {
-        const link = event.target.closest('[data-doc-open]');
-        if (link) { event.preventDefault(); abrir(link.dataset.docOpen); return; }
+      docList.addEventListener('click', async event => {
+        const action = event.target.closest('.document-action');
+        if (!action) return;
+        docList.querySelectorAll('.document-action.is-active').forEach(el => el.classList.remove('is-active'));
+        action.classList.add('is-active');
+        const copy = action.closest('[data-doc-copy]');
+        if (copy) {
+          const arquivo = copy.dataset.docCopy;
+          docInput.value = arquivo;
+          docError.hidden = true;
+          try {
+            if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(arquivo);
+            else {
+              const temporary = document.createElement('textarea');
+              temporary.value = arquivo; temporary.style.position = 'fixed'; temporary.style.opacity = '0';
+              document.body.append(temporary); temporary.select();
+              const copied = document.execCommand('copy'); temporary.remove();
+              if (!copied) throw new Error('Cópia indisponível');
+            }
+          } catch (error) { docError.textContent = 'Nome preenchido, mas não foi possível copiar para a área de transferência.'; docError.hidden = false; }
+          return;
+        }
         const downloadLink = event.target.closest('[data-doc-download]');
-        if (downloadLink) { event.preventDefault(); baixar(downloadLink.dataset.docDownload); }
+        if (downloadLink) await baixar(downloadLink.dataset.docDownload);
       });
       try { documentos = await api.request('/documentos'); renderLista(); }
       catch(error) { tratarErro(error); }

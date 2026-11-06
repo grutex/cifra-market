@@ -1,0 +1,2 @@
+ALTER TABLE coupon_visibility_uses
+    ADD COLUMN IF NOT EXISTS consumed_at TIMESTAMP NULL DEFAULT NULL;

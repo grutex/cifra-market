@@ -231,6 +231,8 @@ Entre com o valor de `ADMIN_LOGIN` e a senha definida em `ADMIN_PASSWORD`.
 
 A conta administrativa é criada no primeiro provisionamento. Alterar `ADMIN_LOGIN`, `ADMIN_NAME` ou `ADMIN_PASSWORD` no `.env` depois disso não modifica automaticamente a conta existente.
 
+Em **Minha conta**, a lista de cupons mostra os disponíveis para a conta. Cupons de desconto só são consumidos e saem da lista quando a compra é concluída; o cupom de pontos é resgatado ao ser aplicado e reaparece após sete dias ou quando a participação é cancelada. Na Central de documentos, **Copiar** preenche o campo e copia o nome, e **Baixar** transfere o arquivo.
+
 As contas não permitem trocar a senha pela interface nem pela API. Isso preserva as credenciais compartilhadas durante o CTF, inclusive a conta administrativa.
 
 ### Chat do perfil e descoberta do login (SQLi)

@@ -75,6 +75,8 @@ window.MercadoPronto = (async () => {
     <div class="wallet-panel-heading"><h2 id="titulo-carteira">Sua carteira</h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-wallet"></use></svg></div>
     <div class="wallet-balance"><span>Saldo disponível</span><strong></strong><small>Para as suas próximas boas escolhas.</small></div>
     <p class="wallet-description">Use o saldo da sua carteira como forma de pagamento no checkout.</p>
+    <button class="button button-secondary button-wide wallet-topup" type="button" data-wallet-topup>Adicionar saldo</button>
+    <p class="wallet-topup-status" data-wallet-topup-status role="status" aria-live="polite" hidden></p>
     <a class="button button-wide" href="/checkout#pagamento">Ver no checkout <svg class="icon icon-small" aria-hidden="true" focusable="false"><use href="#icon-arrow"></use></svg></a>
   </section>
 </details>
@@ -101,7 +103,7 @@ window.MercadoPronto = (async () => {
 
   const modeloRodape = `<footer class="site-footer">
   <div class="container footer-main">
-    <div class="footer-brand"><a class="brand" href="/" aria-label="Cesar Market, página inicial"><span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-basket"></use></svg></span><span class="brand-name"><strong>Cesar</strong><span>Market</span></span></a><p>Da feira à despensa, boas escolhas para a sua casa e para os seus melhores momentos.</p><div class="footer-labs"><span>Preso?</span><span class="footer-labs-arrow" aria-hidden="true">→</span><a class="button footer-labs-button" href="${texto(dados.links?.ctfd_tutorials || 'http://localhost/tutorials')}" target="_blank" rel="noopener noreferrer" aria-label="Laboratórios (abre em outra aba)">Laboratórios <svg class="icon icon-small" aria-hidden="true"><use href="#icon-arrow-up"></use></svg></a></div><p class="footer-credit">Visual: <a href="https://github.com/grutex" target="_blank" rel="noopener noreferrer" aria-label="GitHub de grutex (abre em outra aba)"><svg class="footer-github-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297a12 12 0 0 0-3.793 23.385c.6.111.82-.261.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.085 1.839 1.237 1.839 1.237 1.07 1.835 2.807 1.305 3.492.998.108-.776.418-1.305.762-1.605-2.665-.303-5.467-1.334-5.467-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23a11.52 11.52 0 0 1 6.006 0c2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.119 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.625-5.479 5.922.43.372.823 1.102.823 2.222v3.293c0 .319.216.694.825.576A12.001 12.001 0 0 0 12 .297Z"/></svg>grutex</a></p></div>
+    <div class="footer-brand"><a class="brand" href="/" aria-label="Cesar Market, página inicial"><span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-basket"></use></svg></span><span class="brand-name"><strong>Cesar</strong><span>Market</span></span></a><p>Da feira à despensa, boas escolhas para a sua casa e para os seus melhores momentos.</p><div class="footer-labs"><span>Preso?</span><span class="footer-labs-arrow" aria-hidden="true">→</span><a class="button footer-labs-button" href="${texto(dados.links?.ctfd_tutorials || 'http://localhost/tutorials')}" target="_blank" rel="noopener noreferrer" aria-label="Laboratórios (abre em outra aba)">Laboratórios <svg class="icon icon-small" aria-hidden="true"><use href="#icon-arrow-up"></use></svg></a></div><p class="footer-credit">Visual: <a href="https://github.com/grutex/esquentactf-cesarmarket" target="_blank" rel="noopener noreferrer" aria-label="GitHub de grutex (abre em outra aba)"><svg class="footer-github-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297a12 12 0 0 0-3.793 23.385c.6.111.82-.261.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.085 1.839 1.237 1.839 1.237 1.07 1.835 2.807 1.305 3.492.998.108-.776.418-1.305.762-1.605-2.665-.303-5.467-1.334-5.467-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23a11.52 11.52 0 0 1 6.006 0c2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.119 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.625-5.479 5.922.43.372.823 1.102.823 2.222v3.293c0 .319.216.694.825.576A12.001 12.001 0 0 0 12 .297Z"/></svg>grutex</a></p></div>
     <div><h2>Encontre o que precisa</h2><nav class="footer-links" aria-label="Departamentos"><a href="/hortifruti">Hortifruti</a><a href="/produtos?categoria=padaria">Padaria</a><a href="/produtos?categoria=mercearia">Mercearia</a><a href="/categorias">Todas as categorias</a></nav></div>
     <div><h2>Conte com a gente</h2><nav class="footer-links" aria-label="Ajuda"><a href="/#como-funciona">Como comprar</a><a href="/#atendimento">Perguntas frequentes</a><a href="/carrinho">Minha sacola</a><a href="/checkout">Entrega e pagamento</a></nav></div>
     <div><h2>Do seu jeito</h2><div class="footer-promise"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-leaf"></use></svg> Escolhas que combinam com você</div><div class="footer-promise"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg> Cuidado em cada detalhe</div><div class="payment-marks" aria-label="Formas de pagamento"><span>PIX</span><span>VISA</span><span>mastercard</span></div></div>
@@ -142,6 +144,8 @@ window.MercadoPronto = (async () => {
     preencherTexto('.header-account strong', dados.user.account_label);
     document.querySelector('.header-account').href = dados.current_user ? '/conta' : '/login';
     preencherTexto('.wallet-total, .wallet-balance > strong', dinheiro(dados.wallet.balance));
+    const walletTopup = document.querySelector('[data-wallet-topup]');
+    if (walletTopup) walletTopup.hidden = !dados.current_user;
     preencherTexto('.basket-count', dados.cart.count);
     preencherTexto('.basket-total, .basket-panel .summary-line strong', dinheiro(dados.cart.subtotal));
     preencherTexto('.basket-panel > h2 > span', `${dados.cart.count} ${dados.cart.count === 1 ? 'item' : 'itens'}`);
@@ -256,7 +260,8 @@ window.MercadoPronto = (async () => {
     const antigo = document.getElementById('resumo-pedido') || document.querySelector('.order-summary'); if (!antigo) return;
     const checkout = pagina === 'checkout'; const c = dados.cart;
     const botao = checkout ? `<button class="button button-wide" type="submit" form="checkout-form" ${!c.count ? 'disabled' : ''}>Finalizar pedido ${icone('arrow', true)}</button>` : c.count ? `<a class="button button-wide" href="/checkout">Continuar para entrega ${icone('arrow', true)}</a>` : '<a class="button button-wide" href="/produtos">Explorar o catálogo</a>';
-    antigo.outerHTML = `<aside class="order-summary" aria-labelledby="titulo-resumo"><h2 id="titulo-resumo">Resumo do pedido</h2>${checkout ? `<div class="checkout-summary-products">${itensDaSacola()}</div>` : ''}<div class="summary-line"><span>Subtotal (${c.count} itens)</span><strong>${dinheiro(c.subtotal)}</strong></div>${c.discount_cents ? `<div class="summary-line accent"><span>Desconto · ${texto(c.coupon)}</span><strong>− ${dinheiro(c.discount)}</strong></div>` : ''}<div class="summary-line"><span>Entrega</span><strong>${dinheiro(c.delivery_fee)}</strong></div><div class="summary-line summary-total"><span>Total</span><strong>${dinheiro(c.total)}</strong></div><p class="summary-caption">Valores em reais, com impostos inclusos.</p>${botao}<p class="summary-note">${icone('bag')} Boas escolhas para a sua casa</p>${checkout ? '<p class="checkout-terms">Pagamento exclusivo com saldo virtual da Carteira Cesar.</p>' : `<div class="coupon"><label class="sr-only" for="cupom">Cupom de desconto</label><input id="cupom" placeholder="Tem um cupom?" value="${texto(c.coupon || '')}"><button type="button" data-coupon>Aplicar</button></div>`}</aside>`;
+    const campoCupom = `<div class="coupon${checkout ? ' checkout-coupon' : ''}"><label class="sr-only" for="cupom">Cupom de desconto</label><input id="cupom" placeholder="Tem um cupom?" value="${texto(c.coupon || '')}"><button type="button" data-coupon>Aplicar</button></div>`;
+    antigo.outerHTML = `<aside class="order-summary" aria-labelledby="titulo-resumo"><h2 id="titulo-resumo">Resumo do pedido</h2>${checkout ? `<div class="checkout-summary-products">${itensDaSacola()}</div>` : ''}<div class="summary-line"><span>Subtotal (${c.count} itens)</span><strong>${dinheiro(c.subtotal)}</strong></div>${c.discount_cents ? `<div class="summary-line accent"><span>Desconto · ${texto(c.coupon)}</span><strong>− ${dinheiro(c.discount)}</strong></div>` : ''}<div class="summary-line"><span>Entrega</span><strong>${dinheiro(c.delivery_fee)}</strong></div><div class="summary-line summary-total"><span>Total</span><strong>${dinheiro(c.total)}</strong></div><p class="summary-caption">Valores em reais, com impostos inclusos.</p>${checkout ? campoCupom : ''}${botao}<p class="summary-note">${icone('bag')} Boas escolhas para a sua casa</p>${checkout ? '<p class="checkout-terms">Pagamento exclusivo com saldo virtual da Carteira Cesar.</p>' : campoCupom}</aside>`;
   }
   function renderizarCheckout() {
     if (pagina !== 'checkout') return;
@@ -267,7 +272,7 @@ window.MercadoPronto = (async () => {
     // Pix e cartão continuam visíveis em manutenção; somente a carteira pode ser selecionada.
     document.querySelector('.payment-options').innerHTML = dados.checkout.payment_methods.map(m => {
       const carteira = m.id === 'carteira';
-      return `<label class="payment-option${carteira ? ' payment-wallet' : ' payment-unavailable'}"${carteira ? '' : ' aria-disabled="true"'}><input type="radio" name="pagamento" value="${texto(m.id)}"${carteira ? ' checked' : ' disabled'}>${icone(m.icon)}<div><strong>${texto(m.label)}</strong><small>${carteira ? `Saldo virtual: ${dinheiro(dados.wallet.balance)}` : 'Temporariamente indisponível'}</small></div>${carteira ? '' : '<span class="payment-maintenance" aria-hidden="true">manutenção</span>'}</label>`;
+      return `<label class="payment-option${carteira ? ' payment-wallet' : ' payment-unavailable'}"${carteira ? '' : ' aria-disabled="true"'}><input type="radio" name="pagamento" value="${texto(m.id)}"${carteira ? ' checked' : ' disabled'}>${icone(m.icon)}<div><strong>${texto(m.label)}</strong><small${carteira ? ' data-wallet-payment-balance' : ''}>${carteira ? `Saldo virtual: ${dinheiro(dados.wallet.balance)}` : 'Temporariamente indisponível'}</small></div>${carteira ? '' : '<span class="payment-maintenance" aria-hidden="true">manutenção</span>'}</label>`;
     }).join('');
     form.insertAdjacentHTML('afterbegin', '<p class="form-error" role="alert" tabindex="-1" hidden></p>');
   }
@@ -296,6 +301,28 @@ window.MercadoPronto = (async () => {
   window.addEventListener('hashchange', renderizarProdutos);
   document.querySelector('#busca').value = parametros.get('q') || '';
   document.addEventListener('click', async event => {
+    const walletTopup = event.target.closest('[data-wallet-topup]');
+    if (walletTopup) {
+      if (!dados.current_user) { entrar(); return; }
+      const status = document.querySelector('[data-wallet-topup-status]');
+      walletTopup.disabled = true;
+      status.hidden = false; status.textContent = 'Atualizando saldo…';
+      try {
+        const result = await api.request('/account/wallet/top-up', {method:'POST', body:{}});
+        dados.wallet.balance = result.balance;
+        atualizarCabecalho();
+        const accountBalance = document.querySelector('[data-account-balance]');
+        if (accountBalance) accountBalance.textContent = dinheiro(result.balance);
+        const paymentBalance = document.querySelector('[data-wallet-payment-balance]');
+        if (paymentBalance) paymentBalance.textContent = `Saldo virtual: ${dinheiro(result.balance)}`;
+        status.textContent = result.topped_up ? 'Saldo ajustado para R$ 50,00.' : 'Seu saldo já é de R$ 50,00 ou mais.';
+        toast(status.textContent);
+      } catch (error) {
+        status.textContent = error.message;
+        tratarErro(error);
+      } finally { walletTopup.disabled = false; }
+      return;
+    }
     const add = event.target.closest('[data-add]'); if (add) { await adicionar(add.dataset.add, 1, add); return; }
     const step = event.target.closest('[data-step]');
     if (step) { const i = step.closest('.quantity').querySelector('input'); i.value = Math.min(Number(i.max), Math.max(1, Number(i.value) + Number(step.dataset.step))); return; }
