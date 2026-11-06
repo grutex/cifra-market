@@ -5,6 +5,9 @@ namespace Market;
 
 final class Store
 {
+    private const CLUB_COUPON = 'CLUBECESAR';
+    private const CLUB_REWARD_POINTS = 200;
+
     public static function categories(): array
     {
         return array_map(static fn(array $row): array => [
@@ -227,10 +230,134 @@ final class Store
         $user = Auth::requireUser();
         Http::allowed($input, ['code']);
         $code = strtoupper(Http::string($input, 'code', 1, 40, 'cupom'));
-        $coupon = Database::query('SELECT id FROM coupons WHERE code=? AND active=1', [$code])->fetchColumn();
+        $coupon = Database::query(
+            'SELECT id,percent_off,bonus_points,max_redemptions_per_user FROM coupons WHERE code=? AND active=1',
+            [$code]
+        )->fetch();
         if (!$coupon) throw new ApiError(422, 'Cupom não encontrado ou indisponível.');
-        Database::query('UPDATE carts SET coupon_id=? WHERE user_id=?', [$coupon, $user['id']]);
+
+        if ((int)$coupon['bonus_points'] > 0) {
+            // CTF (TOCTOU): cada conta tem direito a um resgate a cada 7 dias.
+            // A leitura do limite do período NÃO é atômica em relação ao registro:
+            // duas requisições podem observar a mesma contagem antes do crédito.
+            $redeemed = (int)Database::query(
+                'SELECT COUNT(*) FROM coupon_redemptions WHERE user_id=? AND coupon_id=?
+                 AND created_at > (CURRENT_TIMESTAMP - INTERVAL 7 DAY)',
+                [$user['id'], $coupon['id']]
+            )->fetchColumn();
+            if ($redeemed >= (int)$coupon['max_redemptions_per_user']) {
+                throw new ApiError(422, 'Você já resgatou os pontos deste período. Um novo resgate estará disponível após 7 dias.');
+            }
+
+            $points = (int)$coupon['bonus_points'];
+            $pdo = Database::connection();
+            $pdo->beginTransaction();
+            try {
+                // Bloqueie primeiro a linha de users: o INSERT seguinte possui
+                // FK para users e, na ordem inversa, pode causar deadlock por
+                // conversão de locks sob concorrência.
+                // A checagem de limite permanece fora desta transação (TOCTOU).
+                Database::query(
+                    'UPDATE users SET loyalty_points=loyalty_points+? WHERE id=?',
+                    [$points, $user['id']]
+                );
+                Database::query(
+                    'INSERT INTO coupon_redemptions (user_id,coupon_id,points_awarded) VALUES (?,?,?)',
+                    [$user['id'], $coupon['id'], $points]
+                );
+                $pdo->commit();
+            } catch (\Throwable $error) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                throw $error;
+            }
+            return self::cart((int)$user['id']) + [
+                'promotion' => ['code' => $code, 'points_awarded' => $points],
+            ];
+        }
+
+        // Cupons de desconto comuns seguem o funcionamento original.
+        Database::query('UPDATE carts SET coupon_id=? WHERE user_id=?', [$coupon['id'], $user['id']]);
         return self::cart((int)$user['id']);
+    }
+
+    public static function clubPoints(): array
+    {
+        $user = Auth::requireUser();
+        $status = Database::query(
+            'SELECT u.loyalty_points, COUNT(r.id) AS redemption_count, COALESCE(SUM(r.points_awarded),0) AS campaign_points
+             FROM users u
+             LEFT JOIN coupon_redemptions r ON r.user_id=u.id
+                 AND r.coupon_id=(SELECT id FROM coupons WHERE code=? LIMIT 1)
+             WHERE u.id=? GROUP BY u.id',
+            [self::CLUB_COUPON, $user['id']]
+        )->fetch();
+        if (!$status) throw new ApiError(404, 'Conta não encontrada.');
+        $campaignPoints = (int)$status['campaign_points'];
+        return [
+            'loyalty_points' => (int)$status['loyalty_points'],
+            'campaign_points' => $campaignPoints,
+            'redemptions' => (int)$status['redemption_count'],
+            'reward_threshold' => self::CLUB_REWARD_POINTS,
+            'reward_eligible' => $campaignPoints >= self::CLUB_REWARD_POINTS,
+        ];
+    }
+
+    // Recompensa por meta: não consome pontos e não tenta detectar concorrência.
+    // Apenas resgates realmente registrados para a conta e campanha liberam a flag.
+    public static function clubReward(): array
+    {
+        $status = self::clubPoints();
+        if (!$status['reward_eligible']) {
+            throw new ApiError(403, 'Você ainda não possui pontos promocionais suficientes.');
+        }
+        $flag = Database::query(
+            'SELECT setting_value FROM app_settings WHERE setting_key=?',
+            ['club_race_flag']
+        )->fetchColumn();
+        if (!is_string($flag) || $flag === '') {
+            throw new ApiError(503, 'Recompensa temporariamente indisponível.');
+        }
+        return ['message' => 'Recompensa do Clube Cesar desbloqueada.', 'flag' => $flag];
+    }
+
+    // Cancelamento legítimo de participação: estorna todos os créditos deste cupom
+    // e libera uma nova participação. O estorno é protegido por lock na conta,
+    // diferentemente da verificação de limite no resgate intencionalmente vulnerável.
+    public static function cancelClubRedemption(): array
+    {
+        $user = Auth::requireUser();
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $account = Database::query('SELECT loyalty_points FROM users WHERE id=? FOR UPDATE', [$user['id']])->fetch();
+            if (!$account) throw new ApiError(404, 'Conta não encontrada.');
+            $couponId = Database::query('SELECT id FROM coupons WHERE code=?', [self::CLUB_COUPON])->fetchColumn();
+            if (!$couponId) throw new ApiError(404, 'Campanha não encontrada.');
+            $history = Database::query(
+                'SELECT COUNT(*) AS total, COALESCE(SUM(points_awarded),0) AS credited
+                 FROM coupon_redemptions WHERE user_id=? AND coupon_id=?',
+                [$user['id'], $couponId]
+            )->fetch();
+            $credited = (int)$history['credited'];
+            if ($credited > 0) {
+                if ((int)$account['loyalty_points'] < $credited) {
+                    throw new ApiError(409, 'Saldo de pontos inconsistente; cancelamento indisponível.');
+                }
+                Database::query(
+                    'DELETE FROM coupon_redemptions WHERE user_id=? AND coupon_id=?',
+                    [$user['id'], $couponId]
+                );
+                Database::query(
+                    'UPDATE users SET loyalty_points=loyalty_points-? WHERE id=?',
+                    [$credited, $user['id']]
+                );
+            }
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+        return self::clubPoints() + ['cancelled_points' => $credited];
     }
 
     public static function checkout(array $input): array

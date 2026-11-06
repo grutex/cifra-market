@@ -74,7 +74,15 @@ try {
     if ($path === '/api/categories' && $method === 'GET') Http::json(Store::categories());
     if ($path === '/api/cart' && $method === 'GET') Http::json(Store::cart((int)Auth::requireUser()['id']));
     if ($path === '/api/cart' && $method === 'POST') Http::json(Store::addToCart(Http::input()));
-    if ($path === '/api/cart/coupon' && $method === 'POST') Http::json(Store::coupon(Http::input()));
+    if ($path === '/api/cart/coupon' && $method === 'POST') {
+        Auth::requireUser();
+        // Evita que o bloqueio da sessão PHP serialize todas as tentativas concorrentes.
+        session_write_close();
+        Http::json(Store::coupon(Http::input()));
+    }
+    if ($path === '/api/club/points' && $method === 'GET') Http::json(Store::clubPoints());
+    if ($path === '/api/club/reward' && $method === 'POST') Http::json(Store::clubReward());
+    if ($path === '/api/club/redemption' && $method === 'DELETE') Http::json(Store::cancelClubRedemption());
     if (preg_match('#^/api/cart/([a-z0-9-]{1,120})$#D', $path, $matches) && in_array($method, ['PATCH', 'DELETE'], true)) Http::json(Store::updateCart($matches[1], $method === 'PATCH' ? Http::input() : null));
     if ($path === '/api/orders' && $method === 'POST') Http::json(Store::checkout(Http::input()), 201);
     if ($path === '/api/orders' && $method === 'GET') Http::json(Store::orders());

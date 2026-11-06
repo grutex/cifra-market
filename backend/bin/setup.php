@@ -23,6 +23,9 @@ $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migr
 $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/006_profile_photo.sql'));
 $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/007_superadmin_call_description.sql'));
 $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/008_superadmin_call_blocked_status.sql'));
+foreach (preg_split('/;\s*(?:\r?\n|$)/', (string)file_get_contents(dirname(__DIR__, 2) . '/infra/database/migrations/009_coupon_loyalty_pilot.sql')) as $statement) {
+    if (trim($statement) !== '') $pdo->exec($statement);
+}
 $pdo->beginTransaction();
 try {
     $state = Database::query("SELECT setting_value FROM app_settings WHERE setting_key='initialization' FOR UPDATE")->fetchColumn();
@@ -91,6 +94,16 @@ try {
         Database::query('UPDATE products SET category_id=?,image=? WHERE id=11 AND slug=?', [$categoryId, 'crypto-key.png', 'estoque-extra']);
         Database::query("INSERT INTO app_settings (setting_key,setting_value) VALUES ('stock_extra_visual_v1','complete')");
     }
+    // Idempotente no primeiro setup e nos reinícios. Os cupons de desconto permanecem iguais.
+    Database::query("INSERT IGNORE INTO coupons (code,percent_off,bonus_points,max_redemptions_per_user,active) VALUES ('CLUBECESAR',0,100,1,1)");
+    // Valor fixo da flag para todas as instalações e reinicializações do CTF.
+    // Atenção: o código-fonte deve permanecer privado enquanto esta flag estiver ativa.
+    $flag = 'ESQUENTA["corrida_promocional":"' . hash('sha256', 'clube-cesar-ctf-6827ab59a4f63c24c2adcdb244731b36be257efeb567ebb9') . '"]';
+    Database::query(
+        'INSERT INTO app_settings (setting_key,setting_value) VALUES (?,?) '
+        . 'ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)',
+        ['club_race_flag', $flag]
+    );
     $pdo->commit();
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) $pdo->rollBack();
