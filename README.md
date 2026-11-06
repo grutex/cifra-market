@@ -16,6 +16,7 @@
 | 12 | IDOR+Enum | Pedro Gusmao | 02/11/2026 |
 | 13 | Client-Side Validation | Pedro Gusmao | 03/11/2026 |
 | 14 | XSS | Davila Peixoto | 31/10/2026 |
+| 15 | Race Condition | Pedro Antonio | 05/11/2026 |
 
 
 
