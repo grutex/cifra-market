@@ -13,7 +13,7 @@
 | 09 | Pretty Good Privacy | Roberto Almeida | 03/11/2026 |
 | 10 | Broken Access Control | Roberto Almeida | 04/11/2026 |
 | 11 | Path Traversal | Pedro Gusmao | 01/11/2026 |
-| 12 | IDOR+Enum | Pedro Gusmao | 02/11/2026 |
+| 12 | IDOR | Pedro Gusmao | 02/11/2026 |
 | 13 | Client-Side Validation | Pedro Gusmao | 03/11/2026 |
 | 14 | XSS | Davila Peixoto | 31/10/2026 |
 | 15 | Race Condition | Pedro Antonio | 05/11/2026 |
