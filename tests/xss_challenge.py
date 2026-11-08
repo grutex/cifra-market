@@ -1,5 +1,8 @@
 """Non-destructive XSS verifier checks against the running app (default :8081)."""
+from concurrent.futures import ThreadPoolExecutor
 import os
+import re
+import threading
 import time
 import urllib.parse
 import integration
@@ -15,17 +18,67 @@ first.call('/api/challenges/xss', 'POST', {'path': '/produtos'}, expected=419, t
 first.call('/api/challenges/xss', 'POST', {'path': '/produtos', 'solved': True}, expected=422)
 for path in ['https://example.com/produtos', '//example.com/produtos', '/api/bootstrap', '/produtos/../api/bootstrap']:
     first.call('/api/challenges/xss', 'POST', {'path': path}, expected=422)
+
+def submit(client, path):
+    started = time.monotonic()
+    job = client.call('/api/challenges/xss', 'POST', {'path': path}, expected=202)
+    return job, time.monotonic() - started
+
+def wait_for_job(client, job, timeout=15):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        result = client.call('/api/challenges/xss/status', 'POST', {'job_id': job['job_id']})
+        if result['state'] not in ('queued', 'running'):
+            return result
+        time.sleep(.2)
+    raise AssertionError(f"XSS job {job['job_id']} did not finish within {timeout}s")
+
 fixed = '/produtos?' + urllib.parse.urlencode({'q': '<img src=x onerror=alert(1)>'})
-assert first.call('/api/challenges/xss', 'POST', {'path': fixed}) == {'solved': False, 'flag': None}
+fixed_job, submit_time = submit(first, fixed)
+assert re.fullmatch(r'[a-f0-9-]{36}', fixed_job['job_id']) and submit_time < 1.0
 first.call('/api/challenges/xss', 'POST', {'path': '/produtos'}, expected=429)
-time.sleep(2)
+first.call('/api/challenges/xss/status', 'POST', {'job_id': fixed_job['job_id']}, expected=419, token=False)
+failed = wait_for_job(first, fixed_job)
+assert failed['state'] == 'complete' and not failed['solved'] and failed['flag'] is None
+
+# Saturate all Chromium slots with non-solving attempts. PHP must still serve
+# unrelated API traffic while those browser checks wait for their deadline.
+slow_clients = [integration.Client() for _ in range(6)]
+for client in slow_clients:
+    client.bootstrap()
+barrier = threading.Barrier(7)
+slow_path = '/produtos?' + urllib.parse.urlencode({'q': '<img src=x>'})
+
+def start_slow(client):
+    barrier.wait()
+    return submit(client, slow_path)
+
+with ThreadPoolExecutor(max_workers=6) as pool:
+    futures = [pool.submit(start_slow, client) for client in slow_clients]
+    barrier.wait()
+    time.sleep(.3)
+    started = time.monotonic()
+    other.bootstrap()
+    unrelated_api_time = time.monotonic() - started
+    assert unrelated_api_time < 2.0, f'Bootstrap blocked for {unrelated_api_time:.2f}s during XSS checks'
+    slow_jobs = [future.result(timeout=3)[0] for future in futures]
+    assert all(job['state'] in ('queued', 'running') for job in slow_jobs)
+
+for client, job in zip(slow_clients, slow_jobs):
+    result = wait_for_job(client, job)
+    assert result['state'] == 'complete' and not result['solved']
+
 payload = '/produtos?' + urllib.parse.urlencode({'q': '<img src=x onerror=alert(document.cookie)>'})
-solved = first.call('/api/challenges/xss', 'POST', {'path': payload})
+solving_job, submit_time = submit(first, payload)
+assert submit_time < 1.0, f'XSS enqueue took {submit_time:.2f}s'
+solved = wait_for_job(first, solving_job)
 assert solved['solved'] and solved['flag']
 assert first.call('/api/challenges/xss') == {'solved': False, 'flag': None}
-assert other.call('/api/challenges/xss') == {'solved': False, 'flag': None}
+other.call('/api/challenges/xss/status', 'POST', {'job_id': solving_job['job_id']}, expected=404)
+other.call('/api/challenges/xss')
 assert solved['flag'] not in str(other.bootstrap())
-assert other.call('/api/challenges/xss', 'POST', {'path': payload}) == solved
+other_job, _ = submit(other, payload)
+assert wait_for_job(other, other_job)['flag'] == solved['flag']
 first.call('/api/auth/logout', 'POST', {})
 assert first.call('/api/challenges/xss') == {'solved': False, 'flag': None}
-print('PASS: native cookie alert, invalid alerts/URLs, CSRF, cooldown, fixed flag per successful POST only, no stored flag or flag cookie')
+print(f'PASS: async native-cookie XSS checks, bounded Chromium jobs, session-bound flag, and unrelated bootstrap stayed responsive ({unrelated_api_time:.3f}s)')

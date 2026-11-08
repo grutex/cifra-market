@@ -1,5 +1,5 @@
 {
   "private": true,
-  "scripts": { "start": "node server.cjs", "test": "node --test verifier.test.cjs" },
+  "scripts": { "start": "node server.cjs", "test": "node --test verifier.test.cjs jobs.test.cjs", "test:e2e": "node e2e.cjs" },
   "dependencies": { "playwright": "1.58.2" }
 }
