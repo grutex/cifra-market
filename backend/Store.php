@@ -163,6 +163,7 @@ final class Store
                 'account_label' => $user ? 'Minha conta' : 'Entrar / cadastrar',
             ],
             'current_user' => Auth::publicUser($user),
+            'assistant_hidden' => $user ? Auth::isSystemAdmin($user) : false,
             'delivery' => $seed['delivery'],
             'wallet' => ['name' => 'Carteira Cesar', 'balance' => Database::money((int)($user['wallet_cents'] ?? 0))],
             'categories' => self::categories(), 'products' => $products,

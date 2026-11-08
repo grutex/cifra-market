@@ -48,6 +48,21 @@ final class Auth
         return $user;
     }
 
+    public static function isSystemAdmin(array $user): bool
+    {
+        $configuredLogin = getenv('ADMIN_LOGIN') ?: (getenv('ADMIN_EMAIL') ?: 'administrador');
+        return strtolower(trim((string)($user['login'] ?? ''))) === strtolower(trim($configuredLogin));
+    }
+
+    public static function requireAssistantUser(array $roles = []): array
+    {
+        $user = self::requireUser($roles);
+        if (self::isSystemAdmin($user)) {
+            throw new ApiError(403, 'A conta de administrador do sistema não pode usar o Copiloto Cesar.');
+        }
+        return $user;
+    }
+
     public static function csrf(): void
     {
         $provided = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';

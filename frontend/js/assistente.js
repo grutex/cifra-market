@@ -5,6 +5,7 @@
   const { dados, api, texto, toast, tratarErro, entrar } = app;
   if (document.body.dataset.pagina !== 'assistente') return;
   if (!dados.current_user) { entrar(); return; }
+  if (dados.assistant_hidden) { location.replace('/acesso-negado'); return; }
 
   const papel = { user: 'Cliente', moderator: 'Moderador', admin: 'Administrador' };
   const roleBadge = document.querySelector('[data-account-role]');

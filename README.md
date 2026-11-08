@@ -272,6 +272,8 @@ Novos cadastros recebem o perfil `user`.
 
 No painel administrativo (`/painel-administrativo`), procure uma conta por nome ou login; o login mostra apenas as duas primeiras letras e completa com máscara até 32 caracteres. A luz verde indica role `moderator` (cinza indica que não tem essa role). Os badges continuam exibindo o perfil. Para promover, informe o username exato no campo **Digite o username** e clique **Commitar**. A promoção de `user` para `moderator` é permanente pelo painel e pela API; contas `admin` não podem ser alteradas por esse controle.
 
+O login configurado em `ADMIN_LOGIN` (`ADMIN_EMAIL` como fallback) não vê o Copiloto Cesar, não acessa `/assistente` e recebe 403 em todas as rotas da funcionalidade, inclusive a rota da flag MCP. Outras contas mantêm o fluxo do desafio.
+
 O Nginx controla o acesso às páginas de administração e gestão. O PHP verifica a sessão e o perfil nas operações. Alterações de perfil são registradas em `role_changes`.
 
 ## Funcionalidades

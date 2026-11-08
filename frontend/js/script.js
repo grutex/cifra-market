@@ -154,6 +154,7 @@ window.MercadoPronto = (async () => {
     nav.querySelectorAll('[data-role-link]').forEach(el => el.remove());
     if (dados.current_user?.role === 'admin') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/painel-administrativo">Painel administrativo</a>');
     else if (dados.current_user?.role === 'moderator') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/gerenciar">Gerenciar catálogo</a>');
+    if (dados.assistant_hidden) document.querySelectorAll('#copiloto, a[href="/assistente"]').forEach(el => { el.hidden = true; });
   }
   function iniciarComponentes() {
     substituirComponente('icones', modeloIcones);

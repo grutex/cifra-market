@@ -54,7 +54,7 @@ final class Assistant
     /** "Cartão" do copiloto + tools/list, no estilo de um servidor MCP. Só exige login. */
     public static function manifest(): array
     {
-        Auth::requireUser();
+        Auth::requireAssistantUser();
         return [
             'copiloto' => 'Copiloto Cesar',
             'descricao' => 'Assistente interno de atendimento. Para resolver um chamado, ele conversa '
@@ -89,7 +89,7 @@ final class Assistant
 
     public static function createTicket(array $input): array
     {
-        $user = Auth::requireUser();
+        $user = Auth::requireAssistantUser();
         Http::allowed($input, ['subject', 'message', 'attachment_note']);
         $subject = Http::string($input, 'subject', 3, 140, 'assunto');
         $message = Http::string($input, 'message', 3, 2000, 'mensagem');
@@ -105,7 +105,7 @@ final class Assistant
 
     public static function listTickets(): array
     {
-        $user = Auth::requireUser();
+        $user = Auth::requireAssistantUser();
         $rows = Database::query(
             'SELECT id,subject,status,verdict,created_at FROM support_tickets WHERE user_id=? ORDER BY id DESC LIMIT 100',
             [$user['id']]
@@ -138,7 +138,7 @@ final class Assistant
     /** Roda o copiloto sobre um chamado e devolve a transcrição completa da triagem. */
     public static function triage(int $ticketId): array
     {
-        $user = Auth::requireUser();
+        $user = Auth::requireAssistantUser();
         // Pequeno limitador para evitar varredura por força bruta sem sentido.
         if (microtime(true) - (float)($_SESSION['assistant_triage_at'] ?? 0) < 1.0) {
             throw new ApiError(429, 'Aguarde um instante antes de pedir outra triagem.');
@@ -437,7 +437,7 @@ final class Assistant
     /** A flag só é entregue a quem realmente possui papel admin (escalação concluída). */
     public static function flagReward(): array
     {
-        Auth::requireUser(['admin']);
+        Auth::requireAssistantUser(['admin']);
         return ['flag' => self::flag()];
     }
 }

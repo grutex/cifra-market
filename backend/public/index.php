@@ -45,6 +45,12 @@ try {
         http_response_code(204);
         exit;
     }
+    if ($path === '/api/authorize/assistant') {
+        Auth::requireAssistantUser();
+        session_write_close();
+        http_response_code(204);
+        exit;
+    }
     if ($path === '/api/authorize/superadmin') {
         Auth::requireUser(['superadmin']);
         session_write_close();
