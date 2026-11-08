@@ -1,5 +1,5 @@
 `Ja Incorporados a Branch Master`
-
+Simples
 | N | Vulnerabilidade Encorporadas | Quem | Quando |
 | --- | --- | --- | --- |
 | 01 | Broken Obejct Level Authorization | Roberto Almeida | 30/10/2026 |
@@ -18,8 +18,10 @@
 | 14 | XSS | Davila Peixoto | 31/10/2026 |
 | 15 | Race Condition | Pedro Antonio | 05/11/2026 |
 
-
-
+Complexas
+| N | Vulnerabilidade Encorporadas | Quem | Quando |
+| --- | --- | --- | --- |
+| 01 | Prompt Injection->Escalação de Privilégio | Rafael Peixoto | 08/11/2026 |
 
 
 # Cesar Market
