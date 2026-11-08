@@ -79,23 +79,43 @@ final class Admin
         $actor = Auth::requireUser(['admin']);
         Http::allowed($input, ['enabled']);
         if (!isset($input['enabled']) || !is_bool($input['enabled'])) throw new ApiError(422, 'Informe se a permissão de moderador está habilitada.');
+        if (!$input['enabled']) throw new ApiError(409, 'A promoção para moderador não pode ser desfeita.');
+        return self::promoteTarget($actor, 'id', $targetId);
+    }
+
+    public static function promoteModerator(array $input): array
+    {
+        $actor = Auth::requireUser(['admin']);
+        Http::allowed($input, ['login']);
+        $login = Http::login($input);
+        return self::promoteTarget($actor, 'login', $login);
+    }
+
+    private static function promoteTarget(array $actor, string $key, int|string $value): array
+    {
+        // A coluna vem somente dos dois pontos de chamada abaixo; o valor segue parametrizado.
+        $column = match ($key) {
+            'id' => 'id',
+            'login' => 'login',
+            default => throw new \LogicException('Chave de conta inválida.'),
+        };
         $pdo = Database::connection();
         $pdo->beginTransaction();
         try {
-            $target = Database::query('SELECT id,role FROM users WHERE id=? FOR UPDATE', [$targetId])->fetch();
+            $target = Database::query("SELECT id,role FROM users WHERE {$column}=? FOR UPDATE", [$value])->fetch();
             if (!$target) throw new ApiError(404, 'Conta não encontrada.');
             if ($target['role'] === 'admin') throw new ApiError(409, 'A conta de administrador não pode ser alterada por esse controle.');
-            $role = $input['enabled'] ? 'moderator' : 'user';
-            if ($target['role'] !== $role) {
-                Database::query('UPDATE users SET role=? WHERE id=?', [$role, $targetId]);
-                Database::query('INSERT INTO role_changes (actor_id,target_id,old_role,new_role) VALUES (?,?,?,?)', [$actor['id'], $targetId, $target['role'], $role]);
+            $changed = $target['role'] !== 'moderator';
+            if ($changed) {
+                Database::query("UPDATE users SET role='moderator' WHERE id=?", [$target['id']]);
+                Database::query('INSERT INTO role_changes (actor_id,target_id,old_role,new_role) VALUES (?,?,?,?)', [$actor['id'], $target['id'], $target['role'], 'moderator']);
             }
             $pdo->commit();
         } catch (\Throwable $error) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
-        return ['id' => $targetId, 'role' => $role];
+        return ['id' => (int)$target['id'], 'role' => 'moderator', 'changed' => $changed];
     }
 
     public static function createProduct(array $input): never

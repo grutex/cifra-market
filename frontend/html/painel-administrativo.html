@@ -152,11 +152,17 @@
                 <span class="role-badge">Admin</span>
               </div>
               <p class="muted panel-description">
-              Marque para permitir que uma conta cadastre produtos. Desmarque para voltar ao acesso comum.
+              A luz verde identifica moderadores. Informe um username abaixo para conceder esse perfil de forma permanente.
               </p>
               <label class="field">
                 <span>Buscar conta</span><input type="search" data-user-search placeholder="Nome ou login">
               </label>
+              <form class="moderator-promotion" data-moderator-form>
+                <label class="field" for="moderator-username">
+                  <span>Digite o username</span><input id="moderator-username" name="login" type="text" maxlength="190" autocomplete="off" required>
+                </label>
+                <button class="button" type="submit">Commitar</button>
+              </form>
               <p class="form-error" data-role-error role="alert" tabindex="-1" hidden>
               </p>
               <p class="muted users-total" data-users-total aria-live="polite">

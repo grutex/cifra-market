@@ -727,9 +727,10 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .management-table td:first-child, .management-table th:first-child { padding-left: 0; }
 .management-table small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
 .management-table strong { font-weight: 600; }
-.moderator-toggle { display: grid; place-items: center; min-height: 34px; }
-.moderator-toggle input { width: 19px; height: 19px; accent-color: var(--accent); cursor: pointer; }
-.moderator-toggle input:disabled { cursor: default; opacity: .3; }
+.moderator-promotion { display:flex; align-items:end; gap:10px; margin:14px 0 10px; }
+.moderator-promotion .field { flex:1; min-width:0; }
+.moderator-promotion .button { min-height:42px; white-space:nowrap; }
+.moderator-status { text-align:center !important; width:84px; }
 .recent-order { display: flex; justify-content: space-between; gap: 15px; padding: 17px 0; border-bottom: 1px solid #242424; font-size: 12px; }
 .recent-order:last-child { border-bottom: 0; }
 .recent-order small { display: block; color: var(--muted); font-size: 10px; margin-top: 6px; }
@@ -838,8 +839,9 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .profile-chat-contacts h2 { font-size:13px; margin:0 0 14px; }
 .profile-chat-contacts ul { list-style:none; padding:0; margin:0; }
 .profile-chat-contacts li { display:flex; align-items:center; gap:9px; padding:8px 0; font-size:12px; overflow-wrap:anywhere; }
-.chat-presence { flex:0 0 7px; width:7px; height:7px; border-radius:50%; background:#777; }
-.chat-presence.is-online { background:#55c878; box-shadow:0 0 0 3px #55c87812; }
+.chat-presence, .moderator-light { flex:0 0 7px; width:7px; height:7px; border-radius:50%; background:#777; }
+.moderator-light { display:inline-block; vertical-align:middle; }
+.chat-presence.is-online, .moderator-light.is-moderator { background:#55c878; box-shadow:0 0 0 3px #55c87812; }
 @media (max-width:600px) { .profile-chat { right:16px; bottom:12px; } .profile-chat-body { height:260px; grid-template-columns:minmax(0,1fr) minmax(130px,42%); } }
 
 /* Console administrativo e desafio BAC */

@@ -20,7 +20,7 @@ As telas agora dependem da API PHP e do MariaDB. Inicie o Docker Compose na past
 | `js/api.js` | Requisições HTTP, token CSRF e carregamento inicial da API. |
 | `js/script.js` | Componentes compartilhados, catálogo, sacola e checkout. |
 | `js/conta.js` | Login, cadastro e pedidos da conta. |
-| `js/painel.js` | Formulário de produtos, métricas e checkboxes de moderador. |
+| `js/painel.js` | Formulário de produtos, métricas e promoção irreversível de moderadores. |
 | `imagens/` | Fotos, favicon e créditos. |
 
 O antigo `dados.js` foi substituído pela API. Os dados iniciais foram preservados em `../infra/database/catalogo.json`; as mudanças posteriores são gravadas no banco.

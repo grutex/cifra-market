@@ -270,7 +270,7 @@ Os cadastros utilizam um login com pelo menos três caracteres, como `jogador01`
 
 Novos cadastros recebem o perfil `user`.
 
-No painel administrativo (`/painel-administrativo`), procure uma conta por nome ou login e marque **Moderador** para conceder essa permissão. Desmarque para retornar a `user`. A conta administrativa fica bloqueada nesse controle.
+No painel administrativo (`/painel-administrativo`), procure uma conta por nome ou login; o login mostra apenas as duas primeiras letras e completa com máscara até 32 caracteres. A luz verde indica role `moderator` (cinza indica que não tem essa role). Os badges continuam exibindo o perfil. Para promover, informe o username exato no campo **Digite o username** e clique **Commitar**. A promoção de `user` para `moderator` é permanente pelo painel e pela API; contas `admin` não podem ser alteradas por esse controle.
 
 O Nginx controla o acesso às páginas de administração e gestão. O PHP verifica a sessão e o perfil nas operações. Alterações de perfil são registradas em `role_changes`.
 

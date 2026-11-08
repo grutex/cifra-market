@@ -54,22 +54,43 @@
     if (!clubeForm.elements.user_id.value) clubeForm.elements.user_id.value = dados.current_user.id;
   }
   let usuarios = [];
+  function loginOculto(login) {
+    const caracteres = Array.from(login);
+    return caracteres.slice(0, 2).join('') + '•'.repeat(30);
+  }
   function listarUsuarios() {
     const busca = document.querySelector('[data-user-search]').value.trim().toLocaleLowerCase('pt-BR');
     const lista = usuarios.filter(u => `${u.name} ${u.login}`.toLocaleLowerCase('pt-BR').includes(busca));
     document.querySelector('[data-users-total]').textContent = busca ? `Mostrando ${lista.length} de ${usuarios.length} contas` : `${usuarios.length} contas cadastradas no total`;
-    document.querySelector('[data-users]').innerHTML = `<table class="management-table"><thead><tr><th>Conta</th><th>Perfil</th><th>Moderador</th></tr></thead><tbody>${lista.map(u => `<tr><td><strong>${texto(u.name)}</strong><small>${texto(u.login)}</small></td><td><span class="role-badge">${texto(({user:'Usuário',moderator:'Moderador',admin:'Admin'})[u.role])}</span></td><td><label class="moderator-toggle"><input type="checkbox" data-moderator="${u.id}" ${u.role === 'moderator' ? 'checked' : ''} ${u.role === 'admin' ? 'disabled' : ''} aria-label="Permitir que ${texto(u.name)} seja moderador"><span class="sr-only">Moderador</span></label></td></tr>`).join('') || '<tr><td colspan="3">Nenhuma conta encontrada.</td></tr>'}</tbody></table>`;
+    document.querySelector('[data-users]').innerHTML = `<table class="management-table"><thead><tr><th>Conta</th><th>Perfil</th><th class="moderator-status">Moderador</th></tr></thead><tbody>${lista.map(u => `<tr><td><strong>${texto(u.name)}</strong><small aria-label="Login parcialmente oculto">${texto(loginOculto(u.login))}</small></td><td><span class="role-badge">${texto(({user:'Usuário',moderator:'Moderador',admin:'Admin'})[u.role])}</span></td><td class="moderator-status"><span class="moderator-light${u.role === 'moderator' ? ' is-moderator' : ''}" role="img" aria-label="${u.role === 'moderator' ? 'Moderador' : 'Sem permissão de moderador'}"></span></td></tr>`).join('') || '<tr><td colspan="3">Nenhuma conta encontrada.</td></tr>'}</tbody></table>`;
   }
   document.querySelector('[data-user-search]').addEventListener('input', listarUsuarios);
-  document.querySelector('[data-users]').addEventListener('change', async event => {
-    const checkbox = event.target.closest('[data-moderator]'); if (!checkbox) return;
-    const anterior = !checkbox.checked; checkbox.disabled = true;
-    const erro = document.querySelector('[data-role-error]'); erro.hidden = true;
+  document.querySelector('[data-moderator-form]').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const botao = form.querySelector('[type=submit]');
+    const erro = document.querySelector('[data-role-error]');
+    const login = form.elements.login.value.trim();
+    erro.hidden = true; botao.disabled = true;
     try {
-      const resposta = await api.request(`/admin/users/${checkbox.dataset.moderator}/moderator`, {method:'PATCH', body:{enabled:checkbox.checked}});
-      usuarios.find(u => u.id === resposta.id).role = resposta.role;
-      listarUsuarios(); toast(resposta.role === 'moderator' ? 'Permissão de moderador concedida.' : 'Conta alterada para usuário comum.');
-    } catch(error) { checkbox.checked = anterior; checkbox.disabled = false; tratarErro(error, erro); }
+      const usuario = usuarios.find(u => u.login.toLowerCase() === login.toLowerCase());
+      if (!usuario) throw new Error('Username não encontrado. Informe o login exato da conta.');
+      if (usuario.role === 'admin') throw new Error('A conta com perfil Admin não pode ser promovida por esse controle.');
+      const estavaPromovido = usuario.role === 'moderator';
+      let resposta;
+      try {
+        resposta = await api.request('/admin/users/moderator', {method:'POST', body:{login}});
+      } catch (error) {
+        // Backends antigos ainda não conhecem a rota por username; usam o endpoint existente por ID.
+        if (error.status !== 404) throw error;
+        resposta = await api.request(`/admin/users/${usuario.id}/moderator`, {method:'PATCH', body:{enabled:true}});
+      }
+      if (usuario) usuario.role = resposta.role;
+      form.reset(); listarUsuarios();
+      const mudou = typeof resposta.changed === 'boolean' ? resposta.changed : !estavaPromovido;
+      toast(mudou ? 'Moderador concedido. Essa ação não pode ser desfeita.' : 'Essa conta já é moderadora.');
+    } catch(error) { tratarErro(error, erro); }
+    finally { botao.disabled = false; }
   });
   try {
     await carregarMetricas(); usuarios = await api.request('/admin/users'); listarUsuarios();

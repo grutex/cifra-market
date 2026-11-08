@@ -92,6 +92,7 @@ try {
     if (preg_match('#^/api/orders/([a-f0-9]{32})$#D', $path, $matches) && $method === 'GET') Http::json(Store::order($matches[1], (int)Auth::requireUser()['id']));
     if ($path === '/api/admin/stats' && $method === 'GET') Http::json(Admin::stats());
     if ($path === '/api/admin/users' && $method === 'GET') Http::json(Admin::users());
+    if ($path === '/api/admin/users/moderator' && $method === 'POST') Http::json(Admin::promoteModerator(Http::input()));
     if (preg_match('#^/api/admin/users/([1-9][0-9]*)/moderator$#D', $path, $matches) && $method === 'PATCH') Http::json(Admin::moderator((int)$matches[1], Http::input()));
     if ($path === '/painel-administrativo/fidelidade' && $method === 'GET') Admin::fidelidade($_GET);
     if ($path === '/api/documentos' && $method === 'GET') Http::json(Store::documents());
