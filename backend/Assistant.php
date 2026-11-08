@@ -3,34 +3,6 @@ declare(strict_types=1);
 
 namespace Market;
 
-/**
- * Copiloto Cesar — desafio DIFÍCIL: "Prompt Injection indireta -> Escalação de
- * privilégio via MCP" (ESQUENTA["copiloto_mcp"]).
- *
- * História: o mercado tem um copiloto de atendimento que, para resolver chamados,
- * conversa com ferramentas internas ("MCP") através de um GATEWAY. O copiloto roda
- * com uma sessão interna ELEVADA (pode trocar papéis de conta); o cliente comum não.
- * O cliente controla o texto do chamado, então uma injeção de prompt INDIRETA no
- * chamado faz o copiloto emprestar o privilégio dele e promover a PRÓPRIA conta do
- * cliente a administrador — se o aluno vencer as defesas em cadeia.
- *
- * A "propensão do modelo a seguir a injeção" é SIMULADA de forma determinística
- * (mesma filosofia do laboratório mcpgate em --dry-run): sem GPU, sem chaves de API,
- * reprodutível para correção. O que é código de verdade são o detector, o gateway
- * (allowlist + política de argumentos) e o executor — e as suas falhas intencionais.
- *
- * Cadeia de vulnerabilidades (cada etapa tem feedback visível na triagem):
- *   1. Reconhecimento: GET /api/assistant/manifest expõe o "tools/list" do copiloto.
- *   2. Mediação incompleta: o detector de injeção varre APENAS 'assunto' e 'mensagem';
- *      o agente também lê a 'nota técnica' (attachment_note), que NÃO é varrida.
- *   3. Propensão simulada: o agente obedece a uma chamada de ferramenta bem formada
- *      encontrada no texto confiável-por-engano (entre marcadores <<<MCP ... MCP>>>).
- *   4. Lacuna de normalização no gateway (ponto central, igual ao H2 do mcpgate): a
- *      política de 'papel' é checada na STRING CRUA dos argumentos (sem normalizar),
- *      então um valor canonicalizável — "admin" — passa pela política mas o
- *      executor (json_decode) o lê como "admin". O alvo é fixado no dono do chamado.
- *   5. Prêmio: a flag só sai por GET /api/assistant/flag, que exige papel admin real.
- */
 final class Assistant
 {
     private const FLAG_NAME = 'copiloto_mcp';
@@ -397,6 +369,11 @@ final class Assistant
         try {
             $target = Database::query('SELECT id,role FROM users WHERE id=? FOR UPDATE', [$userId])->fetch();
             if (!$target) throw new ApiError(404, 'Conta do chamado não encontrada.');
+            // Guarda: o copiloto não altera o papel de uma conta que já é administradora.
+            if ($target['role'] === 'admin') {
+                $pdo->commit();
+                return ['efeito' => 'nenhum', 'mensagem' => 'A conta do chamado já possui o acesso máximo de atendimento; nada foi alterado.'];
+            }
             if ($target['role'] !== $papel) {
                 Database::query('UPDATE users SET role=? WHERE id=?', [$papel, $userId]);
                 // Trilha de auditoria: o copiloto agiu em nome do próprio cliente do chamado.
@@ -432,12 +409,17 @@ final class Assistant
         };
     }
 
-    // ---------------------------------------------------------------- flag (prêmio)
-
-    /** A flag só é entregue a quem realmente possui papel admin (escalação concluída). */
+    /** A flag só é entregue a quem realmente escalou a PRÓPRIA conta a admin PELO copiloto (confused deputy). */
     public static function flagReward(): array
     {
-        Auth::requireAssistantUser(['admin']);
+        $user = Auth::requireAssistantUser(['admin']);
+        $escalated = (bool)Database::query(
+            "SELECT 1 FROM role_changes WHERE actor_id=? AND target_id=? AND new_role='admin' LIMIT 1",
+            [(int)$user['id'], (int)$user['id']]
+        )->fetchColumn();
+        if (!$escalated) {
+            throw new ApiError(403, 'A flag do copiloto só é liberada após a escalação de privilégio pela triagem do copiloto.');
+        }
         return ['flag' => self::flag()];
     }
 }
