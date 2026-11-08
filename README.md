@@ -1,4 +1,5 @@
 `Ja Incorporados a Branch Master`
+
 Simples
 | N | Vulnerabilidade Encorporadas | Quem | Quando |
 | --- | --- | --- | --- |
