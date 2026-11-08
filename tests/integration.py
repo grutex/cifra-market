@@ -114,7 +114,7 @@ def main():
             guest.call('/api/products?' + invalid_query, expected=422)
         with urllib.request.urlopen(BASE + '/imagens/crypto-key.png', timeout=20) as image_response:
             check(image_response.headers['Content-Type'].startswith('image/png') and image_response.read(8) == b'\x89PNG\r\n\x1a\n', 'Imagem exclusiva é servida corretamente pelo Nginx')
-        for asset, mime in [('/css/style.css','text/css'), ('/js/api.js','javascript'), ('/js/script.js','javascript'), ('/js/conta.js','javascript'), ('/js/painel.js','javascript'), ('/imagens/favicon.svg','image/svg+xml')]:
+        for asset, mime in [('/css/style.css','text/css'), ('/js/api.js','javascript'), ('/js/script.js','javascript'), ('/js/conta.js','javascript'), ('/js/painel.js','javascript'), ('/js/assistente.js','javascript'), ('/imagens/favicon.svg','image/svg+xml')]:
             body, headers = guest.call(asset, raw=True)
             check(body and mime in headers['Content-Type'], 'Assets das novas pastas são servidos com o tipo correto')
         for path in ['/html/admin.html', '/html/gerenciar.html', '/html/conta.html', '/html/admin', '/js/ausente.js', '/css/ausente.css']:
@@ -122,7 +122,7 @@ def main():
         for old, new in [('/style.css?v=1','/css/style.css?v=1'), ('/api.js','/js/api.js'), ('/script.js','/js/script.js'), ('/conta.js','/js/conta.js'), ('/painel.js','/js/painel.js')]:
             _, headers = guest.call(old, expected=308, raw=True)
             check(headers['Location'] == new, 'Caminho antigo de asset redireciona para a pasta correta')
-        for page in ['', 'login', 'cadastro', 'categorias', 'produtos', 'hortifruti', 'produto', 'carrinho', 'checkout', 'conta', 'pedido', 'acesso-negado']:
+        for page in ['', 'login', 'cadastro', 'categorias', 'produtos', 'hortifruti', 'produto', 'carrinho', 'checkout', 'conta', 'pedido', 'assistente', 'acesso-negado']:
             guest.call('/' + page, raw=True)
         for old, new in [('/index.html','/'), ('/conta.html','/conta'), ('/admin.html','/admin'), ('/painel-administrativo.html','/painel-administrativo'), ('/gerenciar.html','/gerenciar'), ('/produto.html?id=banana','/produto?id=banana'), ('/login/','/login')]:
             _, legacy_headers = guest.call(old, expected=308, raw=True)

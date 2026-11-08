@@ -10,6 +10,7 @@ use Market\Database;
 use Market\Http;
 use Market\Store;
 use Market\XssChallenge;
+use Market\Assistant;
 use Market\Profile;
 use Market\SuperadminCall;
 use Market\SuperadminDashboard;
@@ -95,6 +96,11 @@ try {
     if ($path === '/painel-administrativo/fidelidade' && $method === 'GET') Admin::fidelidade($_GET);
     if ($path === '/api/documentos' && $method === 'GET') Http::json(Store::documents());
     if ($path === '/api/documentos/abrir' && $method === 'GET') Http::json(Store::openDocument($_GET));
+    if ($path === '/api/assistant/manifest' && $method === 'GET') Http::json(Assistant::manifest());
+    if ($path === '/api/assistant/flag' && $method === 'GET') Http::json(Assistant::flagReward());
+    if ($path === '/api/assistant/tickets' && $method === 'GET') Http::json(Assistant::listTickets());
+    if ($path === '/api/assistant/tickets' && $method === 'POST') Http::json(Assistant::createTicket(Http::input()), 201);
+    if (preg_match('#^/api/assistant/tickets/([1-9][0-9]{0,9})/triagem$#D', $path, $matches) && $method === 'POST') Http::json(Assistant::triage((int)$matches[1]));
     throw new ApiError(404, 'Recurso não encontrado.');
 } catch (ApiError $error) {
     Http::error($error);

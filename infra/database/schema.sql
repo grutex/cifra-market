@@ -152,3 +152,18 @@ CREATE TABLE IF NOT EXISTS login_attempts (
     attempts INT UNSIGNED NOT NULL DEFAULT 0,
     started_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Atendimento do "Copiloto Cesar" (desafio difícil: prompt injection indireta -> escalação de privilégio via MCP).
+-- O campo attachment_note é a "nota técnica" anexa que o agente lê mas o detector de injeção NÃO inspeciona.
+CREATE TABLE IF NOT EXISTS support_tickets (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    subject VARCHAR(140) NOT NULL,
+    message VARCHAR(2000) NOT NULL,
+    attachment_note VARCHAR(4000) NOT NULL DEFAULT '',
+    status ENUM('aberto','triado') NOT NULL DEFAULT 'aberto',
+    verdict VARCHAR(40) NOT NULL DEFAULT '',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_ticket_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_tickets_user (user_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

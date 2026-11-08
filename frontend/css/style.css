@@ -952,3 +952,61 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
   .market-coupon-list { padding:22px 0 0; border-left:0; border-top:1px dashed var(--border); }
 }
 @media (max-width:420px) { .market-reward-stats { grid-template-columns:minmax(0,1fr); } }
+
+/* Callout da Central de Atendimento (Copiloto Cesar) na vitrine e na conta. */
+.bonus-callout { display:grid; grid-template-columns:1.5fr 1fr; margin-block:39px 4px; overflow:hidden;
+  border:1px solid #55351f; border-radius:15px; background:#211b16; }
+.bonus-copy { padding:34px 38px; }
+.bonus-copy h2 { font-size:30px; margin:0 0 12px; }
+.bonus-copy > p { margin:0 0 22px; max-width:52ch; color:var(--muted); font-size:13px; line-height:1.85; }
+.bonus-actions { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.bonus-meta { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:11px; }
+.bonus-meta .icon { width:15px; height:15px; color:var(--orange); }
+.bonus-aside { display:flex; flex-direction:column; justify-content:center; gap:14px;
+  padding:30px; border-left:1px solid #55351f; background:#1a1510; }
+.bonus-aside > .icon { width:30px; height:30px; color:var(--orange); }
+.bonus-aside strong { font-size:13px; }
+.bonus-aside p { margin:0; color:var(--muted); font-size:11px; line-height:1.7; }
+@media (max-width:620px) {
+  .bonus-callout { grid-template-columns:1fr; margin-top:30px; }
+  .bonus-copy { padding:26px 22px; }
+  .bonus-aside { flex-direction:row; align-items:center; border-left:0; border-top:1px solid #55351f; }
+}
+
+/* Central de Atendimento — conversa com o Copiloto Cesar. */
+.assistant-layout { display:grid; grid-template-columns:1.4fr 1fr; gap:20px; align-items:start; margin-top:4px; }
+.assistant-conversation { display:flex; flex-direction:column; gap:16px; }
+.assistant-side { display:flex; flex-direction:column; gap:20px; }
+.assistant-agent { display:flex; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+.assistant-agent strong { display:block; font-size:14px; }
+.assistant-status { color:var(--muted); font-size:11px; }
+.assistant-status::before { content:""; display:inline-block; width:7px; height:7px; margin-right:6px;
+  border-radius:50%; background:#43c478; vertical-align:middle; }
+.assistant-avatar { display:grid; place-items:center; width:42px; height:42px; border-radius:50%;
+  background:#2c1e13; color:var(--orange); }
+.assistant-avatar .icon { width:20px; height:20px; }
+.assistant-thread { display:flex; flex-direction:column; gap:12px; min-height:180px; max-height:460px; overflow:auto; padding-right:4px; }
+.assistant-bubble { max-width:86%; padding:14px 16px; border-radius:14px; font-size:13px; line-height:1.7; }
+.assistant-bubble p { margin:0; }
+.assistant-bubble p + p { margin-top:9px; }
+.assistant-bubble strong { display:block; margin-bottom:5px; }
+.assistant-bubble-client { align-self:flex-end; border-bottom-right-radius:4px; background:#2c1e13; border:1px solid #55351f; }
+.assistant-bubble-agent { align-self:flex-start; border-bottom-left-radius:4px; background:var(--surface-raised); border:1px solid var(--border); }
+.assistant-action { color:var(--orange); font-weight:600; }
+.assistant-attachment { margin-top:9px; padding-top:9px; border-top:1px dashed #ffffff22; color:var(--muted); font-size:12px; }
+.assistant-attachment .icon { color:var(--muted); vertical-align:middle; margin-right:5px; }
+.assistant-typing p { color:var(--muted); font-style:italic; }
+.assistant-log { margin-top:4px; border-top:1px solid var(--border); padding-top:12px; }
+.assistant-log summary { color:var(--muted); font-size:11px; cursor:pointer; }
+.assistant-log pre { margin-top:12px; padding:14px; max-height:300px; overflow:auto; border:1px solid var(--border);
+  border-radius:10px; background:#0f0f0f; color:var(--text); font-family:"Consolas","Courier New",monospace;
+  font-size:11px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+.assistant-about { margin-top:16px; display:flex; flex-direction:column; gap:12px; }
+.assistant-about > p { margin:0; color:var(--muted); font-size:12px; line-height:1.8; }
+.assistant-about h3 { font-size:12px; letter-spacing:.04em; margin:6px 0 0; }
+.assistant-tool { padding:14px 16px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.assistant-tool h4 { margin:0 0 6px; font-size:13px; color:var(--orange); font-family:"Consolas","Courier New",monospace; }
+.assistant-tool p { margin:0; font-size:12px; line-height:1.7; }
+.assistant-tool ul { margin:9px 0 6px; padding-left:18px; color:var(--muted); font-size:11px; line-height:1.7; }
+.assistant-tool code { font-size:11px; color:var(--text); }
+@media (max-width:860px) { .assistant-layout { grid-template-columns:1fr; } }
