@@ -40,7 +40,7 @@ try {
     }
     // CTF Information Disclosure: qualquer visitante pode solicitar essa flag.
     if ($path === '/api/challenges/arquivo-key' && $method === 'GET') {
-        Http::json(['flag' => 'ESQUENTA["key":"773abc096e6edb995c0906b0333a7d12fc0afa7bba0d469ce8ffc28087a43f4b"]']);
+        Http::json(['flag' => 'ESQUENTA["key":"8dcc328cb3e6254c61caa68dca95107096612cac1c6def671bdbd06ddf154955"]']);
     }
     Auth::start();
     // Remove the legacy flag cookie from browsers that visited an older version.
