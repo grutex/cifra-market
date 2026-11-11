@@ -251,7 +251,7 @@ Desafio `X-Forwarded-For` intencional: `/superadmin` retorna 404 sem o cabeçalh
 
 Desafio PGP de duas etapas: **Minha conta → Central de documentos** lista `relatorio.pgp` junto aos demais arquivos e oferece o download pela ação **Baixar**. O relatório usa OpenPGP simétrico e AES-256. `/js/arquivo.js` é carregado globalmente e expõe `revelarFlag()`; a função consulta o backend sem exigir login e mostra `ESQUENTA["key":"…"]` no console do navegador que a chamou. O valor do campo `key` é a senha do arquivo. Ao descriptografar, o conteúdo revela `ESQUENTA["flagception":"c22b9142059296da49b85749c8c0e016eccf4763b3e8192f4b4c998010b4282b"]`.
 
-A conta autenticada com role `admin` recebe a flag fixa `poder_ilimitado` como mensagem do Sistema no chat. A rota `/api/account/chat/messages` usa a sessão atual e retorna uma lista vazia para contas comuns; visitantes recebem 401. A flag permanece no backend e a mensagem reaparece ao abrir o perfil do administrador, inclusive após o bypass SQLi. O campo de envio continua desativado.
+A conta autenticada com role `admin` recebe a flag fixa `poder_ilimitado?` como mensagem do Sistema no chat. A rota `/api/account/chat/messages` usa a sessão atual e retorna uma lista vazia para contas comuns; visitantes recebem 401. A flag permanece no backend e a mensagem reaparece ao abrir o perfil do administrador, inclusive após o bypass SQLi. O campo de envio continua desativado.
 
 ### Foto de perfil: desafio de extensão dupla
 
