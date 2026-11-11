@@ -18,6 +18,12 @@ use Market\SuperadminDashboard;
 try {
     $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if ($method === 'GET' && preg_match('~^/uploads/avatars/[a-f0-9]{32}\.(?:png|jpe?g)\.php$~D', $path)) {
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo Profile::doubleExtensionFlag($path);
+        exit;
+    }
     if ($path === '/superadmin' && $method === 'GET') {
         if (trim($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '') !== '127.0.0.1') {
             Http::html('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Não encontrado</title><script src="/js/arquivo.js" defer></script></head><body><h1>Página não encontrada.</h1></body></html>', 404);
