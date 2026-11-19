@@ -82,6 +82,15 @@ final class Store
                 'somente_download' => true,
             ];
         }
+        // Fica fora da pasta de documentos (nao e texto): servido como estatico, igual ao relatorio.pgp.
+        $diagnosticoPdv = dirname(__DIR__) . '/frontend/html/diagnostico-sensor-pdv.bin';
+        if (is_file($diagnosticoPdv)) {
+            $documentos[] = [
+                'arquivo' => 'diagnostico-sensor-pdv.bin',
+                'tamanho' => (int)@filesize($diagnosticoPdv),
+                'somente_download' => true,
+            ];
+        }
         usort($documentos, static fn(array $a, array $b): int => strcasecmp($a['arquivo'], $b['arquivo']));
         return $documentos;
     }

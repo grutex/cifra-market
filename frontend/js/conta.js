@@ -164,14 +164,14 @@
         const busca = (docInput.value || '').toLowerCase();
         const visiveis = documentos.filter(d => d.arquivo.toLowerCase().includes(busca));
         docList.innerHTML = visiveis.length
-          ? `<div class="table-scroll"><table class="management-table"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody>${visiveis.map(d => `<tr><td>${texto(d.arquivo)}</td><td>${texto(tamanho(d.tamanho))}</td><td><div class="document-actions"><button class="document-action" type="button" data-doc-copy="${texto(d.arquivo)}" aria-label="Copiar nome de ${texto(d.arquivo)}">${copyIcon}<span>Copiar</span></button>${d.somente_download ? `<a class="document-action" href="/relatorio.pgp" download data-doc-pgp-download aria-label="Baixar ${texto(d.arquivo)}">${downloadIcon}<span>Baixar</span></a>` : `<button class="document-action" type="button" data-doc-download="${texto(d.arquivo)}" aria-label="Baixar ${texto(d.arquivo)}">${downloadIcon}<span>Baixar</span></button>`}</div></td></tr>`).join('')}</tbody></table></div>`
+          ? `<div class="table-scroll"><table class="management-table"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody>${visiveis.map(d => `<tr><td>${texto(d.arquivo)}</td><td>${texto(tamanho(d.tamanho))}</td><td><div class="document-actions"><button class="document-action" type="button" data-doc-copy="${texto(d.arquivo)}" aria-label="Copiar nome de ${texto(d.arquivo)}">${copyIcon}<span>Copiar</span></button>${d.somente_download ? `<a class="document-action" href="/${encodeURIComponent(d.arquivo)}" download data-doc-static-download aria-label="Baixar ${texto(d.arquivo)}">${downloadIcon}<span>Baixar</span></a>` : `<button class="document-action" type="button" data-doc-download="${texto(d.arquivo)}" aria-label="Baixar ${texto(d.arquivo)}">${downloadIcon}<span>Baixar</span></button>`}</div></td></tr>`).join('')}</tbody></table></div>`
           : '';
       };
       const abrir = async arquivo => {
         docError.hidden = true;
         if (!arquivo) { docError.textContent = 'Informe o nome do arquivo.'; docError.hidden = false; return; }
         if (documentos.some(d => d.arquivo === arquivo && d.somente_download)) {
-          const link = document.createElement('a'); link.href = '/relatorio.pgp'; link.download = arquivo;
+          const link = document.createElement('a'); link.href = '/' + encodeURIComponent(arquivo); link.download = arquivo;
           document.body.append(link); link.click(); link.remove(); return;
         }
         try {
