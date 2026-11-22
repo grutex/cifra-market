@@ -50,7 +50,11 @@ upload(client, 'photo.png', b'x' * 262145, 422)
 url = upload(client, 'photo.png.php', b'<?php echo "PROFILE_PHP_EXECUTED"; ?>')
 assert urllib.parse.urlsplit(url).path.endswith('.png.php')
 assert urllib.parse.urlsplit(url).path.split('/')[-1].split('.')[0] == urllib.parse.urlsplit(first_url).path.split('/')[-1].split('.')[0]
-assert client.opener.open(integration.BASE + url).read() == b'PROFILE_PHP_EXECUTED'
+challenge_response = client.opener.open(integration.BASE + url).read()
+assert challenge_response.startswith(b'ESQUENTA:')
+assert b'PROFILE_PHP_EXECUTED' not in challenge_response
+missing_path = urllib.parse.urlsplit(url).path.replace(urllib.parse.urlsplit(url).path.split('/')[-1].split('.')[0], '0' * 32)
+client.call(missing_path, expected=404, raw=True)
 client.call(urllib.parse.urlsplit(first_url).path, expected=404, raw=True)
 assert client.bootstrap()['current_user']['avatar_url'] == url
 other = integration.Client()
@@ -63,4 +67,4 @@ client.call(urllib.parse.urlsplit(url).path, expected=404, raw=True)
 assert client.bootstrap()['current_user']['avatar_url'] == final_url
 assert other.bootstrap()['current_user']['avatar_url'] == other_url
 assert guest.bootstrap()['current_user'] is None
-print('PASS: stable account photo ID, replacement/deletion, account isolation, cache version, persistence, double extension/PHP execution, limits, CSRF and authentication')
+print('PASS: stable account photo ID, replacement/deletion, account isolation, cache version, persistence, double-extension flag without PHP execution, limits, CSRF and authentication')

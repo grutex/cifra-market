@@ -5,6 +5,19 @@ namespace Market;
 
 final class Profile
 {
+    public static function doubleExtensionFlag(string $path): string
+    {
+        if (!preg_match('~^/uploads/avatars/[a-f0-9]{32}\.(?:png|jpe?g)\.php$~D', $path)) {
+            throw new ApiError(404, 'Recurso não encontrado.');
+        }
+        $filename = basename($path);
+        $directory = rtrim(getenv('UPLOAD_DIRECTORY') ?: '/var/www/uploads', '/') . '/avatars';
+        if (!is_file($directory . '/' . $filename)) {
+            throw new ApiError(404, 'Recurso não encontrado.');
+        }
+        return require __DIR__ . '/ctf/profile_upload_flag.php';
+    }
+
     public static function uploadPhoto(): array
     {
         $user = Auth::requireUser();
