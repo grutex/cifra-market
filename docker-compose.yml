@@ -22,6 +22,33 @@ services:
       retries: 5
     logging: *logging
 
+  flag-server:
+    build:
+      context: .
+      dockerfile: infra/flag-server/Dockerfile
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp
+    mem_limit: 128m
+    pids_limit: 32
+    environment:
+      FLAG: ${FUNDO_DE_CAIXA_FLAG:?Preencha FUNDO_DE_CAIXA_FLAG no arquivo .env}
+      FLAG_TOKEN: ${FLAG_SERVER_TOKEN:?Preencha FLAG_SERVER_TOKEN no arquivo .env}
+    # Publicada no host: o binário diagnostico-sensor-pdv.bin roda na máquina
+    # do jogador, fora do Docker, e precisa alcançar esta porta pela rede.
+    ports: ["${FLAG_SERVER_PORT:-8082}:8082"]
+    networks: [flagserver]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as u,sys; sys.exit(0 if u.urlopen('http://127.0.0.1:8082/health',timeout=3).status==200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    logging: *logging
+
   database:
     image: mariadb:11.4
     restart: unless-stopped
@@ -108,6 +135,7 @@ services:
 networks:
   web:
   database: {internal: true}
+  flagserver:
 
 volumes:
   database_data:
