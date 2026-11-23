@@ -24,7 +24,6 @@ $content = [System.IO.File]::ReadAllText($templatePath)
 $content = $content -replace '(?m)^DB_PASSWORD=[^\r\n]*', ('DB_PASSWORD=' + (New-RandomHex 24))
 $content = $content -replace '(?m)^DB_ROOT_PASSWORD=[^\r\n]*', ('DB_ROOT_PASSWORD=' + (New-RandomHex 32))
 $content = $content -replace '(?m)^ADMIN_PASSWORD=[^\r\n]*', ('ADMIN_PASSWORD=' + (New-RandomHex 20))
-$content = $content -replace '(?m)^FLAG_SERVER_TOKEN=[^\r\n]*', ('FLAG_SERVER_TOKEN=' + (New-RandomHex 32))
 
 $bytes = [System.Text.UTF8Encoding]::new($false).GetBytes($content)
 $stream = [System.IO.File]::Open($envPath, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)

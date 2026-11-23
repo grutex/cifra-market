@@ -22,30 +22,30 @@ services:
       retries: 5
     logging: *logging
 
-  flag-server:
+  diagnostico-pdv:
     build:
       context: .
-      dockerfile: infra/flag-server/Dockerfile
+      dockerfile: infra/documentos-src/diagnostico-pdv/Dockerfile
     restart: unless-stopped
     init: true
-    read_only: true
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    tmpfs:
-      - /tmp
+    # personality(ADDR_NO_RANDOMIZE), usado pelo desafio pra desligar o ASLR,
+    # e bloqueado pelo perfil seccomp padrao do Docker (o binario entra num
+    # loop infinito de execve tentando de novo sem isso). Ver NOTES.md do
+    # desafio em infra/documentos-src/diagnostico-pdv/.
+    security_opt: ["seccomp=unconfined"]
     mem_limit: 128m
-    pids_limit: 32
+    pids_limit: 64
     environment:
       FLAG: ${FUNDO_DE_CAIXA_FLAG:?Preencha FUNDO_DE_CAIXA_FLAG no arquivo .env}
-      FLAG_TOKEN: ${FLAG_SERVER_TOKEN:?Preencha FLAG_SERVER_TOKEN no arquivo .env}
-    # Publicada no host: o binário diagnostico-sensor-pdv.bin roda na máquina
-    # do jogador, fora do Docker, e precisa alcançar esta porta pela rede.
-    ports: ["${FLAG_SERVER_PORT:-8082}:8082"]
-    networks: [flagserver]
+    # Porta publicada no host: e o ponto de entrada do desafio (nc <host> <porta>).
+    # O nome do binario baixavel (diagnostico-sensor-pdv9999.bin) ja da a dica
+    # de qual porta usar — mantenha o padrao 9999 em sincronia com o nome do arquivo.
+    ports: ["${DIAGNOSTICO_PORT:-9999}:9999"]
+    networks: [diagnostico]
     healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request as u,sys; sys.exit(0 if u.urlopen('http://127.0.0.1:8082/health',timeout=3).status==200 else 1)"]
+      test: ["CMD-SHELL", "timeout 3 bash -c '</dev/tcp/127.0.0.1/9999' || exit 1"]
       interval: 15s
-      timeout: 3s
+      timeout: 5s
       retries: 5
     logging: *logging
 
@@ -135,7 +135,7 @@ services:
 networks:
   web:
   database: {internal: true}
-  flagserver:
+  diagnostico:
 
 volumes:
   database_data:
