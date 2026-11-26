@@ -152,7 +152,7 @@ window.MercadoPronto = (async () => {
     document.querySelector('.basket-items').innerHTML = itensDaSacola();
     const nav = document.querySelector('.utility-links');
     nav.querySelectorAll('[data-role-link]').forEach(el => el.remove());
-    if (dados.current_user?.role === 'admin') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/painel-administrativo">Painel administrativo</a>');
+    if (dados.current_user?.role === 'admin') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/painel-administrativo">Painel administrativo</a><a data-role-link href="/painel-administrativo/diagnostico">Terminal de diagnóstico</a>');
     else if (dados.current_user?.role === 'moderator') nav.insertAdjacentHTML('afterbegin', '<a data-role-link href="/gerenciar">Gerenciar catálogo</a>');
     if (dados.assistant_hidden) document.querySelectorAll('#copiloto, a[href="/assistente"]').forEach(el => { el.hidden = true; });
   }

@@ -28,19 +28,12 @@ services:
       dockerfile: infra/documentos-src/diagnostico-pdv/Dockerfile
     restart: unless-stopped
     init: true
-    # personality(ADDR_NO_RANDOMIZE), usado pelo desafio pra desligar o ASLR,
-    # e bloqueado pelo perfil seccomp padrao do Docker (o binario entra num
-    # loop infinito de execve tentando de novo sem isso). Ver NOTES.md do
-    # desafio em infra/documentos-src/diagnostico-pdv/.
     security_opt: ["seccomp=unconfined"]
     mem_limit: 128m
     pids_limit: 64
     environment:
       FLAG: ${FUNDO_DE_CAIXA_FLAG:?Preencha FUNDO_DE_CAIXA_FLAG no arquivo .env}
-    # Porta publicada no host: e o ponto de entrada do desafio (nc <host> <porta>).
-    # O nome do binario baixavel (diagnostico-sensor-pdv9999.bin) ja da a dica
-    # de qual porta usar — mantenha o padrao 9999 em sincronia com o nome do arquivo.
-    ports: ["${DIAGNOSTICO_PORT:-9999}:9999"]
+    expose: ["9999"]
     networks: [diagnostico]
     healthcheck:
       test: ["CMD-SHELL", "timeout 3 bash -c '</dev/tcp/127.0.0.1/9999' || exit 1"]
@@ -103,9 +96,8 @@ services:
       - uploads_data:/var/www/uploads
       - sessions_data:/var/lib/php/sessions
       - ./infra/documentos:/var/www/documentos:ro
-      # Somente leitura: o PHP lê painel-administrativo.html para renderizar a página do desafio Clube Cesar.
       - ./frontend:/var/www/frontend:ro
-    networks: [web, database]
+    networks: [web, database, diagnostico]
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
       start_period: 30s

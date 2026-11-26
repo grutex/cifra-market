@@ -26,6 +26,13 @@ void flag(void)
   FILE *f = fopen(path, "r");
   if (!f)
   {
+    /* Sem FLAG_FILE: estamos numa copia offline (a maquina do jogador), nao no
+       terminal em producao. Como flag() so roda com target!=0, chegar aqui
+       significa que o procedimento foi acionado corretamente — entao confirmamos
+       isso e orientamos a repetir contra o terminal ativo. */
+    puts("[diagnostico-pdv] rotina privilegiada liberada neste terminal.");
+    puts("[diagnostico-pdv] porem o registro protegido nao existe nesta copia offline.");
+    puts("[diagnostico-pdv] repita o procedimento conectado ao PDV em producao.");
     return;
   }
 

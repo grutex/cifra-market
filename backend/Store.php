@@ -82,15 +82,9 @@ final class Store
                 'somente_download' => true,
             ];
         }
-        // Fica fora da pasta de documentos (nao e texto): servido como estatico, igual ao relatorio.pgp.
-        $diagnosticoPdv = dirname(__DIR__) . '/frontend/html/diagnostico-sensor-pdv9999.bin';
-        if (is_file($diagnosticoPdv)) {
-            $documentos[] = [
-                'arquivo' => 'diagnostico-sensor-pdv9999.bin',
-                'tamanho' => (int)@filesize($diagnosticoPdv),
-                'somente_download' => true,
-            ];
-        }
+        // O binario do sensor PDV deixou a Central de Documentos: o download passou
+        // para a pagina Terminal de Diagnostico (/painel-administrativo/diagnostico),
+        // continuando servido como estatico pelo nginx em /diagnostico-sensor-pdv9999.bin.
         usort($documentos, static fn(array $a, array $b): int => strcasecmp($a['arquivo'], $b['arquivo']));
         return $documentos;
     }

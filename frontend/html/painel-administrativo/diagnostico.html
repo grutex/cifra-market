@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a1a1a">
+    <title>Terminal de diagnóstico | Cesar Market</title>
+    <link rel="icon" href="/imagens/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/script.js" defer></script>
+    <script src="/js/diagnostico.js" defer></script>
+  </head>
+  <body data-pagina="diagnostico">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <div id="icones"></div>
+    <div id="cabecalho"></div>
+    <noscript>
+      <p class="container">Ative o JavaScript para usar o terminal de diagnóstico.</p>
+    </noscript>
+    <main id="conteudo" class="main-content" tabindex="-1">
+      <div class="container page-top">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Cesar Market · Manutenção</p>
+            <h1>Terminal de diagnóstico<span class="accent">.</span></h1>
+            <p>Envie um quadro de diagnóstico ao sensor do PDV nº 9999 e inspecione a resposta do aparelho.</p>
+          </div>
+        </div>
+        <section class="management-panel section diag-card" aria-label="Terminal de diagnóstico">
+          <div class="diag-terminal">
+            <pre class="diag-output" data-term-output role="log" aria-live="polite" aria-label="Saída do sensor"><span class="diag-muted">[diagnostico-pdv] ponte serial pronta.</span>
+</pre>
+            <form class="diag-promptline" data-term-form autocomplete="off">
+              <span class="diag-sigil" aria-hidden="true">$</span>
+              <input class="diag-prompt-input" data-term-input name="payload" type="text" spellcheck="false"
+                     autocapitalize="off" autocomplete="off" aria-label="Entrada do terminal de diagnóstico">
+            </form>
+          </div>
+          <label class="diag-toggle">
+            <input type="checkbox" data-term-hex>
+            <span class="diag-toggle-track" aria-hidden="true"><span class="diag-toggle-thumb"></span></span>
+            <span class="diag-toggle-text">Interpretar entrada como hexadecimal</span>
+          </label>
+          <p class="diag-status" data-term-status>Pressione <strong>Enter</strong> para enviar ao sensor. Com a opção acima marcada, digite os bytes em hexadecimal (ex.: pares <code>41 42</code>); desmarcada, o texto é enviado como está.</p>
+        </section>
+        <section class="diag-firmware" aria-label="Imagem do sensor">
+          <p class="diag-firmware-note">Nota de manutenção · unidade em bancada: o diagnóstico completo do sensor só é liberado quando o alvo interno é atingido — e, de fábrica, ele nunca está. Quem precisa de certeza costuma abrir o aparelho e procurar onde esse alvo mora.</p>
+          <a class="button button-secondary" href="/diagnostico-sensor-pdv9999.bin" download>Baixar imagem do sensor (.bin) ↓</a>
+        </section>
+      </div>
+    </main>
+    <div id="rodape"></div>
+  </body>
+</html>

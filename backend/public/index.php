@@ -14,6 +14,7 @@ use Market\Assistant;
 use Market\Profile;
 use Market\SuperadminCall;
 use Market\SuperadminDashboard;
+use Market\Diagnostico;
 
 try {
     $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
@@ -71,6 +72,7 @@ try {
     if ($path === '/api/catalog/superadmin-call/token' && $method === 'POST') Http::json(SuperadminCall::token());
     if ($path === '/api/catalog/superadmin-call' && $method === 'POST') Http::json(SuperadminCall::create(Http::input()));
     if ($path === '/api/admin/superadmin-calls' && $method === 'GET') Http::json(SuperadminCall::list());
+    if ($path === '/api/diagnostico/exec' && $method === 'POST') Http::json(Diagnostico::exec(Http::input()));
     if ($path === '/api/challenges/xss' && $method === 'GET') Http::json(XssChallenge::status());
     if ($path === '/api/challenges/xss' && $method === 'POST') Http::json(XssChallenge::submit(Http::input()), 202);
     if ($path === '/api/challenges/xss/status' && $method === 'POST') Http::json(XssChallenge::poll(Http::input()));

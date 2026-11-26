@@ -11,5 +11,6 @@ require_once __DIR__ . '/SuperadminCall.php';
 require_once __DIR__ . '/SuperadminDashboard.php';
 require_once __DIR__ . '/XssChallenge.php';
 require_once __DIR__ . '/Assistant.php';
+require_once __DIR__ . '/Diagnostico.php';
 
 date_default_timezone_set('UTC');

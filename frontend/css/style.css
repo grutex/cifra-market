@@ -884,6 +884,33 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .bac-footer { display:flex; flex-wrap:wrap; align-items:center; gap:8px 15px; padding:4px 2px 2px; }
 .bac-flag-label { color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
 .bac-footer code { color:#ff9145; font:600 12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
+/* Terminal de diagnóstico (desafio format string) */
+.diag-card { display:grid; gap:14px; }
+.diag-terminal { border:1px solid #373737; border-radius:10px; background:#0b0f0d; overflow:hidden; }
+.diag-terminal:focus-within { border-color:var(--orange); box-shadow:0 0 0 2px #ff7a1a1f; }
+.diag-output { margin:0; max-height:300px; overflow:auto; padding:16px 18px 6px; color:#c8d2cb; font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.diag-promptline { display:flex; align-items:center; gap:9px; padding:8px 18px 14px; }
+.diag-sigil { flex:0 0 auto; color:#82cf9a; font:600 13px/1 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.diag-prompt-input { flex:1; min-width:0; border:0; background:transparent; color:#eef5ef; font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; padding:4px 0; }
+.diag-prompt-input:focus { outline:none; }
+.diag-status { margin:0; color:var(--subtle); font-size:11px; line-height:1.6; }
+.diag-status code, .diag-output code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; color:#ff9145; }
+.diag-sent { color:#82cf9a; }
+.diag-out { color:#ffb37a; }
+.diag-err { color:#e4736b; }
+.diag-muted { color:#737f76; }
+/* toggle hexadecimal */
+.diag-toggle { display:inline-flex; align-items:center; gap:11px; cursor:pointer; color:#c4c4c4; font-size:12px; user-select:none; }
+.diag-toggle input { position:absolute; width:1px; height:1px; opacity:0; }
+.diag-toggle-track { position:relative; flex:0 0 auto; width:38px; height:21px; border-radius:999px; background:#242424; border:1px solid #3a3a3a; transition:background .18s ease, border-color .18s ease; }
+.diag-toggle-thumb { position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:#8a8a8a; transition:transform .18s ease, background .18s ease; }
+.diag-toggle input:checked + .diag-toggle-track { background:#3a2a1a; border-color:var(--orange); }
+.diag-toggle input:checked + .diag-toggle-track .diag-toggle-thumb { transform:translateX(17px); background:var(--orange); }
+.diag-toggle input:focus-visible + .diag-toggle-track { box-shadow:0 0 0 2px #ff7a1a40; }
+.diag-firmware { display:grid; gap:12px; margin-top:20px; padding-top:18px; border-top:1px solid var(--border); }
+.diag-firmware-note { margin:0; color:var(--muted); font-size:12px; line-height:1.7; }
+.diag-firmware-note code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; color:#ff9145; }
+.diag-firmware .button { justify-self:start; }
 @media (min-width:1500px) { .bac-layout { grid-template-columns:250px minmax(0,1fr); gap:22px; padding:22px; } .bac-log-content pre { font-size:13px; } }
 @media (max-width:700px) {
   .bac-console { grid-template-rows:58px 1fr; }
