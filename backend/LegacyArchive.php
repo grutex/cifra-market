@@ -29,6 +29,32 @@ final class LegacyArchive
                 'message' => 'Integração desativada. Não há credenciais, recompensa ou procedimento de recuperação neste arquivo.',
                 'next' => null,
             ],
+            '/api/legacy/tree' => [
+                'archive' => 'CM-2019-04',
+                'branches' => ['/api/legacy/tree/financeiro', '/api/legacy/tree/inventario', '/api/legacy/tree/telemetria'],
+                'page' => '/arquivo-legado/indice',
+            ],
+            '/api/legacy/tree/financeiro' => [
+                'branch' => 'financeiro',
+                'records' => ['/api/legacy/tree/financeiro/conciliacao', '/api/legacy/tree/financeiro/retorno'],
+                'page' => '/arquivo-legado/financeiro',
+            ],
+            '/api/legacy/tree/inventario' => [
+                'branch' => 'inventario',
+                'records' => ['/api/legacy/tree/inventario/lote', '/api/legacy/tree/inventario/espelho'],
+                'page' => '/arquivo-legado/inventario',
+            ],
+            '/api/legacy/tree/telemetria' => [
+                'branch' => 'telemetria',
+                'records' => ['/api/legacy/tree/telemetria/sonda', '/api/legacy/tree/telemetria/encerramento'],
+                'page' => '/arquivo-legado/telemetria',
+            ],
+            '/api/legacy/tree/financeiro/conciliacao' => ['state' => 'archived', 'ref' => 'FX-031', 'next' => null],
+            '/api/legacy/tree/financeiro/retorno' => ['state' => 'unavailable', 'ref' => 'FX-032', 'next' => null],
+            '/api/legacy/tree/inventario/lote' => ['state' => 'archived', 'ref' => 'IV-008', 'next' => null],
+            '/api/legacy/tree/inventario/espelho' => ['state' => 'unavailable', 'ref' => 'IV-009', 'next' => null],
+            '/api/legacy/tree/telemetria/sonda' => ['state' => 'retired', 'ref' => 'TM-014', 'next' => null],
+            '/api/legacy/tree/telemetria/encerramento' => ['state' => 'retired', 'ref' => 'TM-015', 'next' => null],
             default => null,
         };
     }

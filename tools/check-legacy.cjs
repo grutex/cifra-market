@@ -3,7 +3,14 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const pages = ['operacoes-legadas', 'arquivo-operacional', 'validacao-historica'];
+const pages = [
+  'operacoes-legadas', 'arquivo-operacional', 'validacao-historica',
+  'arquivo-legado/indice',
+  'arquivo-legado/financeiro', 'arquivo-legado/inventario', 'arquivo-legado/telemetria',
+  'arquivo-legado/financeiro/conciliacao', 'arquivo-legado/financeiro/retorno',
+  'arquivo-legado/inventario/lote', 'arquivo-legado/inventario/espelho',
+  'arquivo-legado/telemetria/sonda', 'arquivo-legado/telemetria/encerramento',
+];
 for (const [index, name] of pages.entries()) {
   const original = fs.readFileSync(path.join(root, 'frontend-src/html', `${name}.html`), 'utf8');
   const distributed = fs.readFileSync(path.join(root, 'frontend/html', `${name}.html`), 'utf8');

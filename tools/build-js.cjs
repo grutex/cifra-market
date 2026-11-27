@@ -59,8 +59,16 @@ const outputs = files.map((name, index) => {
   return obfuscate(name, input, `XA${index}`);
 });
 
-// Only these three decoy pages use client-side HTML rendering.
-const pages = ['operacoes-legadas', 'arquivo-operacional', 'validacao-historica'].map((name, index) => {
+// Finite decoy tree pages are rendered from templates by obfuscated scripts.
+const pages = [
+  'operacoes-legadas', 'arquivo-operacional', 'validacao-historica',
+  'arquivo-legado/indice',
+  'arquivo-legado/financeiro', 'arquivo-legado/inventario',
+  'arquivo-legado/telemetria',
+  'arquivo-legado/financeiro/conciliacao', 'arquivo-legado/financeiro/retorno',
+  'arquivo-legado/inventario/lote', 'arquivo-legado/inventario/espelho',
+  'arquivo-legado/telemetria/sonda', 'arquivo-legado/telemetria/encerramento',
+].map((name, index) => {
   const html = fs.readFileSync(path.join(root, 'frontend-src/html', `${name}.html`), 'utf8');
   const body = html.match(/<body>([\s\S]*?)<\/body>/i)?.[1];
   const title = html.match(/<title>([^<]*)<\/title>/i)?.[1];
@@ -70,6 +78,7 @@ const pages = ['operacoes-legadas', 'arquivo-operacional', 'validacao-historica'
   outputs.push(obfuscate(script, code, `XPTO${index}`));
   return {
     name,
+    script,
     html: html.replace(/<title>[^<]*<\/title>/i, '<title>Cesar Market</title>')
       .replace('</head>', `<script src="/js/${script}" defer></script></head>`)
       .replace(/<body>[\s\S]*?<\/body>/i, '<body><noscript>Ative o JavaScript para visualizar esta página.</noscript></body>'),
@@ -83,5 +92,7 @@ for (const { name, output } of outputs) {
   console.log(`${name}: ${Buffer.byteLength(output)} bytes`);
 }
 for (const { name, html } of pages) {
-  fs.writeFileSync(path.join(root, 'frontend/html', `${name}.html`), html);
+  const destinationPath = path.join(root, 'frontend/html', `${name}.html`);
+  fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
+  fs.writeFileSync(destinationPath, html);
 }
