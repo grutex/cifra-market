@@ -68,6 +68,7 @@ const pages = [
   'arquivo-legado/financeiro/conciliacao', 'arquivo-legado/financeiro/retorno',
   'arquivo-legado/inventario/lote', 'arquivo-legado/inventario/espelho',
   'arquivo-legado/telemetria/sonda', 'arquivo-legado/telemetria/encerramento',
+  'arquivo-legado/acervo', 'arquivo-legado/acervo/poemas', 'arquivo-legado/acervo/receitas', 'arquivo-legado/acervo/diorama',
 ].map((name, index) => {
   const html = fs.readFileSync(path.join(root, 'frontend-src/html', `${name}.html`), 'utf8');
   const body = html.match(/<body>([\s\S]*?)<\/body>/i)?.[1];

@@ -31,7 +31,7 @@ final class LegacyArchive
             ],
             '/api/legacy/tree' => [
                 'archive' => 'CM-2019-04',
-                'branches' => ['/api/legacy/tree/financeiro', '/api/legacy/tree/inventario', '/api/legacy/tree/telemetria'],
+                'branches' => ['/api/legacy/tree/financeiro', '/api/legacy/tree/inventario', '/api/legacy/tree/telemetria', '/api/legacy/tree/acervo'],
                 'page' => '/arquivo-legado/indice',
             ],
             '/api/legacy/tree/financeiro' => [
@@ -55,6 +55,14 @@ final class LegacyArchive
             '/api/legacy/tree/inventario/espelho' => ['state' => 'unavailable', 'ref' => 'IV-009', 'next' => null],
             '/api/legacy/tree/telemetria/sonda' => ['state' => 'retired', 'ref' => 'TM-014', 'next' => null],
             '/api/legacy/tree/telemetria/encerramento' => ['state' => 'retired', 'ref' => 'TM-015', 'next' => null],
+            '/api/legacy/tree/acervo' => [
+                'branch' => 'acervo-editorial',
+                'records' => ['/api/legacy/tree/acervo/poemas', '/api/legacy/tree/acervo/receitas', '/api/legacy/tree/acervo/diorama'],
+                'page' => '/arquivo-legado/acervo',
+            ],
+            '/api/legacy/tree/acervo/poemas' => ['state' => 'archived', 'ref' => 'ED-021', 'next' => null],
+            '/api/legacy/tree/acervo/receitas' => ['state' => 'archived', 'ref' => 'ED-022', 'next' => null],
+            '/api/legacy/tree/acervo/diorama' => ['state' => 'archived', 'ref' => 'ED-023', 'next' => null],
             default => null,
         };
     }

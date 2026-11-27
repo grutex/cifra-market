@@ -16,6 +16,12 @@ Um comentário no código fonte da página inicial aponta para `/operacoes-legad
 | `/arquivo-legado/financeiro/conciliacao`, `/arquivo-legado/financeiro/retorno` | Folhas do ramo financeiro. |
 | `/arquivo-legado/inventario/lote`, `/arquivo-legado/inventario/espelho` | Folhas do ramo de inventário. |
 | `/arquivo-legado/telemetria/sonda`, `/arquivo-legado/telemetria/encerramento` | Folhas do ramo de telemetria. |
+| `/arquivo-legado/acervo` | Índice do acervo editorial. |
+| `/arquivo-legado/acervo/poemas` | Caderno curto de versos arquivado. |
+| `/arquivo-legado/acervo/receitas` | Receita estática de bolo de laranja. |
+| `/arquivo-legado/acervo/diorama` | Brief de imagem para diorama 3D de uma feira de bairro. |
+
+O acervo tem três atividades opcionais para os jogadores: ED-021 pede um poema original sobre uma feira de bairro e seus produtos, com pelo menos 30 linhas e um verso por linha; ED-022 pede uma receita original com nome, ingredientes e modo de preparo, valorizando criatividade, praticidade e ingredientes fáceis de encontrar; ED-023 pede uma imagem de diorama 3D em miniatura de uma feira de bairro, seguindo o brief exibido na página. O professor pode conceder um ponto extra ao melhor poema, outro à melhor receita e outro à melhor imagem. A avaliação é manual; cada atividade pede uma única resposta e não exige chamadas repetidas nem consulta a outros registros.
 
 ```text
 /arquivo-legado/indice
@@ -25,9 +31,13 @@ Um comentário no código fonte da página inicial aponta para `/operacoes-legad
 ├── /arquivo-legado/inventario
 │   ├── /arquivo-legado/inventario/lote
 │   └── /arquivo-legado/inventario/espelho
-└── /arquivo-legado/telemetria
-    ├── /arquivo-legado/telemetria/sonda
-    └── /arquivo-legado/telemetria/encerramento
+├── /arquivo-legado/telemetria
+│   ├── /arquivo-legado/telemetria/sonda
+│   └── /arquivo-legado/telemetria/encerramento
+└── /arquivo-legado/acervo
+    ├── /arquivo-legado/acervo/poemas
+    ├── /arquivo-legado/acervo/receitas
+    └── /arquivo-legado/acervo/diorama
 ```
 
 | Endpoint de leitura | Resposta |
@@ -42,8 +52,10 @@ Um comentário no código fonte da página inicial aponta para `/operacoes-legad
 | `/api/legacy/tree/financeiro/conciliacao`, `/api/legacy/tree/financeiro/retorno` | Registros terminais do ramo financeiro. |
 | `/api/legacy/tree/inventario/lote`, `/api/legacy/tree/inventario/espelho` | Registros terminais do ramo de inventário. |
 | `/api/legacy/tree/telemetria/sonda`, `/api/legacy/tree/telemetria/encerramento` | Registros terminais do ramo de telemetria. |
+| `/api/legacy/tree/acervo` | Índice do ramo editorial com três folhas. |
+| `/api/legacy/tree/acervo/poemas`, `/api/legacy/tree/acervo/receitas`, `/api/legacy/tree/acervo/diorama` | Metadados terminais dos documentos editoriais. |
 
-Os endpoints aceitam apenas GET. Outros métodos recebem 405; rotas desconhecidas sob `/api/legacy/` recebem 404. A trilha inteira tem 13 páginas. A árvore adiciona dez rotas API: raiz, três índices de ramo e seis folhas terminais. Cada resposta é JSON estático e pequeno, sem banco, filas, recursão, polling ou redirecionamentos automáticos.
+Os endpoints aceitam apenas GET. Outros métodos recebem 405; rotas desconhecidas sob `/api/legacy/` recebem 404. A trilha inteira tem 17 páginas. A árvore tem 14 rotas API: raiz, quatro índices de ramo e nove folhas terminais. Cada resposta é JSON estático e pequeno, sem banco, filas, recursão, polling ou redirecionamentos automáticos.
 
 ## Flags falsas
 
@@ -94,7 +106,7 @@ docker compose up -d --build app
 ```
 
 1. Abra `http://localhost:8081/operacoes-legadas`, ajustando a porta se necessário.
-2. Siga os links até o encerramento e percorra `/arquivo-legado/indice` pelas três ramificações; cada caminho acaba em uma folha terminal.
+2. Siga os links até o encerramento e percorra `/arquivo-legado/indice` pelos quatro ramos; cada caminho acaba em uma folha terminal.
 3. Abra os endpoints `/api/legacy/tree...`; os índices listam apenas seus descendentes e todas as folhas retornam `next: null`.
 4. Na página inicial da trilha, execute as duas funções de consulta pelo Console.
 
