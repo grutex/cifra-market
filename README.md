@@ -1,3 +1,5 @@
+> **Honeypots e arquivos de distração:** consulte o [README dos honeypots](docs/honeypots/README.md).
+
 `Ja Incorporados a Branch Master`
 
 Simples
