@@ -1,0 +1,10 @@
+Cesar Market | Exportação operacional
+Referência: CM-024 / revisão 2019-04
+Situação: arquivada
+Canal: inventory-recovery
+
+Registro de validação preservado:
+ESQUENTA["inventory_recovery":"a7d913b038f46c2e59ab804d16e7fc3208d4b9a5e1637c0f42ab96d508e1c73f"]
+
+Snapshot associado: /cm-inventory-snapshot.json
+Encerramento: /api/legacy/validation

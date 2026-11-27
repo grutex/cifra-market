@@ -1,0 +1,87 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const JavaScriptObfuscator = require('javascript-obfuscator');
+
+const root = path.resolve(__dirname, '..');
+const source = path.join(root, 'frontend-src/js');
+const destination = path.join(root, 'frontend/js');
+const files = fs.readdirSync(source).filter(name => name.endsWith('.js')).sort();
+
+// Preserve browser/API contracts and the console entry point of the PGP challenge.
+// Renaming properties would also rename JSON fields and DOM properties.
+const options = {
+  target: 'browser',
+  seed: 45193,
+  compact: true,
+  identifierNamesGenerator: 'hexadecimal',
+  identifiersPrefix: 'XA',
+  renameGlobals: true,
+  renameProperties: false,
+  reservedNames: ['^revelarFlag$', '^MarketAPI$', '^MercadoPronto$', '^MarketAdminPreviewActive$'],
+  controlFlowFlattening: true,
+  controlFlowFlatteningThreshold: 1,
+  deadCodeInjection: true,
+  deadCodeInjectionThreshold: 0.2,
+  stringArray: true,
+  stringArrayThreshold: 1,
+  stringArrayEncoding: ['rc4'],
+  stringArrayCallsTransform: true,
+  stringArrayCallsTransformThreshold: 1,
+  stringArrayIndexShift: true,
+  stringArrayRotate: true,
+  stringArrayShuffle: true,
+  stringArrayWrappersCount: 2,
+  splitStrings: true,
+  splitStringsChunkLength: 8,
+  transformObjectKeys: true,
+  numbersToExpressions: true,
+  simplify: true,
+  unicodeEscapeSequence: true,
+  sourceMap: false,
+  // Players need DevTools, timers and console output to solve the challenges.
+  debugProtection: false,
+  selfDefending: false,
+  disableConsoleOutput: false,
+};
+
+function obfuscate(name, input, prefix) {
+  const output = JavaScriptObfuscator.obfuscate(input, {
+    ...options,
+    identifiersPrefix: prefix,
+  }).getObfuscatedCode();
+  new vm.Script(output, { filename: name });
+  return { name, output: output + '\n' };
+}
+
+const outputs = files.map((name, index) => {
+  const input = fs.readFileSync(path.join(source, name), 'utf8');
+  return obfuscate(name, input, `XA${index}`);
+});
+
+// Only these three decoy pages use client-side HTML rendering.
+const pages = ['operacoes-legadas', 'arquivo-operacional', 'validacao-historica'].map((name, index) => {
+  const html = fs.readFileSync(path.join(root, 'frontend-src/html', `${name}.html`), 'utf8');
+  const body = html.match(/<body>([\s\S]*?)<\/body>/i)?.[1];
+  const title = html.match(/<title>([^<]*)<\/title>/i)?.[1];
+  if (!body || !title) throw new Error(`Missing body/title: ${name}`);
+  const script = `xq${index}.js`;
+  const code = `(() => { document.title = ${JSON.stringify(title)}; document.body.insertAdjacentHTML('afterbegin', ${JSON.stringify(body)}); })();`;
+  outputs.push(obfuscate(script, code, `XPTO${index}`));
+  return {
+    name,
+    html: html.replace(/<title>[^<]*<\/title>/i, '<title>Cesar Market</title>')
+      .replace('</head>', `<script src="/js/${script}" defer></script></head>`)
+      .replace(/<body>[\s\S]*?<\/body>/i, '<body><noscript>Ative o JavaScript para visualizar esta página.</noscript></body>'),
+  };
+});
+
+// Finish generation and syntax checks before replacing any public file.
+fs.mkdirSync(destination, { recursive: true });
+for (const { name, output } of outputs) {
+  fs.writeFileSync(path.join(destination, name), output);
+  console.log(`${name}: ${Buffer.byteLength(output)} bytes`);
+}
+for (const { name, html } of pages) {
+  fs.writeFileSync(path.join(root, 'frontend/html', `${name}.html`), html);
+}

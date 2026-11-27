@@ -43,6 +43,24 @@ O `docker-compose.yml` deste repositório inicia os quatro serviços necessário
 
 Não é necessário instalar PHP, MariaDB, Composer ou Node para executar a aplicação com Docker. Os pagamentos e valores da carteira são simulados.
 
+## JavaScript distribuído no CTF
+
+As três páginas do arquivo legado também têm conteúdo distribuído por scripts ofuscados (`xq0.js`, `xq1.js`, `xq2.js`). Os templates editáveis ficam em `frontend-src/html`; `build:js` gera os scripts e o HTML público dessas páginas. Seus textos e links aparecem normalmente após a execução do JavaScript e continuam inspecionáveis no DOM. Essas páginas exigem JavaScript.
+
+Os dez scripts públicos em `frontend/js` são artefatos ofuscados. Os fontes editáveis ficam em `frontend-src/js`, fora do diretório servido pelo Nginx. Edite os fontes e regenere antes de publicar alterações:
+
+```sh
+npm ci --ignore-scripts
+npm run build:js
+npm run check:js
+```
+
+Versione os fontes e os artefatos gerados juntos. A versão do ofuscador e suas dependências ficam fixadas no lockfile. Não são publicados source maps. A aplicação continua usando as mesmas URLs dos scripts; não precisa instalar Node no servidor para servir os artefatos já gerados.
+
+A ofuscação transforma identificadores internos, strings e fluxo de controle. Propriedades compartilhadas, seletores HTML, campos da API e `revelarFlag()` permanecem compatíveis com os desafios. Console e DevTools continuam disponíveis; a ofuscação dificulta a leitura, mas não protege segredos no navegador. Flags continuam sendo entregues pelo backend conforme os desafios existentes.
+
+`check:js` compara contratos dos fontes e artefatos usando respostas sintéticas: PGP, CSRF, prévia administrativa, recompensa dos logs e verificação XSS. Esse comando não substitui a validação completa da aplicação no Docker.
+
 ## Requisitos
 
 - Git.
@@ -281,6 +299,8 @@ O login configurado em `ADMIN_LOGIN` (`ADMIN_EMAIL` como fallback) não vê o Co
 O Nginx controla o acesso às páginas de administração e gestão. O PHP verifica a sessão e o perfil nas operações. Alterações de perfil são registradas em `role_changes`.
 
 ## Funcionalidades
+
+As pistas falsas do arquivo legado estão documentadas em [Honeypots — guia da organização](docs/honeypots/README.md), com páginas, endpoints, flags falsas, arquivos de implementação e instruções de verificação.
 
 O formulário de contato contém um desafio de bypass de controle no cliente: selecionar parceria desabilita e deixa cinzas os campos de e-mail, mensagem e o botão, mostrando a mensagem de indisponibilidade ao lado dele apenas no frontend. O seletor de motivo continua disponível para trocar de opção. Reabilitar os campos e o botão pelo DevTools permite enviar a solicitação; a API continua aceitando `parceria` e retornando a flag `sac_premium` com e-mail e mensagem válidos. Ao trocar de motivo, o estado do botão é atualizado. Após um envio, a restrição visual de parceria é reaplicada.
 

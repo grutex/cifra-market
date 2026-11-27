@@ -1,0 +1,10 @@
+{
+  "revision": "CM-2019-04",
+  "state": "archived",
+  "modules": [
+    {"name": "inventory-recovery", "state": "retired", "receipt": "/cm-export-receipt.txt"},
+    {"name": "settlement-bridge", "state": "disabled", "validation": "/api/legacy/validation"}
+  ],
+  "recovery_reference": "ESQUENTA[\"settlement_bridge\":\"c34e9f701b8a625d03f49c87a6d1205e8f73b94c2160ad58f947e3216cb805da\"]",
+  "next_page": null
+}

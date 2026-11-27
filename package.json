@@ -1,0 +1,11 @@
+{
+  "name": "cesar-market-assets",
+  "private": true,
+  "scripts": {
+    "build:js": "node tools/build-js.cjs",
+    "check:js": "node tools/check-js.cjs"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "4.1.1"
+  }
+}

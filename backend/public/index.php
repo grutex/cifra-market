@@ -19,6 +19,18 @@ use Market\Diagnostico;
 try {
     $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    // Finite, read-only archive decoys: no database, session or queued work.
+    if (str_starts_with($path, '/api/legacy/')) {
+        $archive = \Market\LegacyArchive::response($path);
+        if ($archive !== null) {
+            if ($method !== 'GET') {
+                header('Allow: GET');
+                throw new ApiError(405, 'Somente leitura.');
+            }
+            Http::json($archive);
+        }
+        throw new ApiError(404, 'Registro não encontrado.');
+    }
     if ($method === 'GET' && preg_match('~^/uploads/avatars/[a-f0-9]{32}\.(?:png|jpe?g)\.php$~D', $path)) {
         header('Content-Type: text/plain; charset=utf-8');
         header('Cache-Control: no-store');
