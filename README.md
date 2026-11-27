@@ -23,6 +23,7 @@ Complexas
 | N | Vulnerabilidade Encorporadas | Quem | Quando |
 | --- | --- | --- | --- |
 | 01 | Prompt Injection->Escalação de Privilégio | Rafael Peixoto | 08/11/2026 |
+| 02 | Format String | Pedro Gusmão | 20/11/2026 |
 
 
 # Cesar Market
