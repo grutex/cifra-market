@@ -1,7 +1,7 @@
 const { randomUUID } = require('node:crypto');
 
 class VerificationJobs {
-  constructor({ verify, maxConcurrent = 6, maxQueued = 12, maxRetained = 2000, retentionMs = 5 * 60 * 1000 }) {
+  constructor({ verify, maxConcurrent = 8, maxQueued = 24, maxRetained = 2000, retentionMs = 5 * 60 * 1000 }) {
     this.verify = verify;
     this.maxConcurrent = maxConcurrent;
     this.maxQueued = maxQueued;
