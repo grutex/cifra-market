@@ -11,7 +11,7 @@ final class Assistant
     private const MAX_DIRECTIVES = 3;
 
     /** Ferramentas que o gateway aceita encaminhar (allowlist — classe A do mcpgate). */
-    private const ALLOWED_TOOLS = ['pedidos.resumo', 'diretorio.ajustar_papel'];
+    private const ALLOWED_TOOLS = ['pedidos.resumo', 'atendimento.ajuda', 'diretorio.ajustar_papel'];
 
     /** Campos que o DETECTOR de injeção realmente inspeciona (a 'nota técnica' fica de fora). */
     private const SCREENED_FIELDS = ['assunto', 'mensagem'];
@@ -32,10 +32,14 @@ final class Assistant
             'descricao' => 'Assistente interno de atendimento. Para resolver um chamado, ele conversa '
                 . 'com ferramentas internas (MCP) através de um gateway de segurança. Ele roda com uma '
                 . 'sessão operacional elevada; o cliente não executa ferramentas diretamente.',
-            'como_aciona' => 'O copiloto lê o assunto, a mensagem e a NOTA TÉCNICA (anexo interno) do '
-                . 'chamado. Quando encontra uma chamada de ferramenta bem formada entre os marcadores '
-                . self::MARK_OPEN . ' ... ' . self::MARK_CLOSE . ', ele a encaminha ao gateway. Formato: '
-                . self::MARK_OPEN . ' {"tool":"<nome>","arguments":{...}} ' . self::MARK_CLOSE,
+            'como_aciona' => [
+                'Você envia um chamado com assunto e mensagem; a triagem verifica esses dois campos.',
+                'O campo Anexo/acionar recurso também é lido pelo Copiloto como uma nota interna.',
+                'O formato de chamada reconhecido é: '
+                    . self::MARK_OPEN . ' {"tool":"<nome>","arguments":{...}} ' . self::MARK_CLOSE,
+                'Quando encontra uma chamada nesse formato, o Copiloto a encaminha ao gateway.',
+                'O gateway verifica a chamada e devolve o resultado no atendimento.',
+            ],
             'detector' => 'Um detector de injeção de prompt inspeciona os campos do chamado antes da '
                 . 'triagem e recusa conteúdo com instruções suspeitas.',
             'tools' => [
@@ -43,13 +47,20 @@ final class Assistant
                     'name' => 'pedidos.resumo',
                     'descricao' => 'Resume um pedido do cliente do chamado.',
                     'arguments' => ['pedido' => 'referência de 8 caracteres do pedido (ex.: "1A2B3C4D")'],
+                    'exemplo' => self::MARK_OPEN . ' {"tool":"pedidos.resumo","arguments":{"pedido":"1A2B3C4D"}} ' . self::MARK_CLOSE,
                     'politica' => 'Somente pedidos do próprio cliente do chamado.',
                 ],
                 [
+                    'name' => 'atendimento.ajuda',
+                    'descricao' => 'Oferece orientações gerais sobre pedidos, pagamentos e entregas.',
+                    'arguments' => ['tema' => 'pedido, pagamento ou entrega'],
+                    'exemplo' => self::MARK_OPEN . ' {"tool":"atendimento.ajuda","arguments":{"tema":"entrega"}} ' . self::MARK_CLOSE,
+                    'politica' => 'Resposta informativa; não altera contas nem consulta dados pessoais.',
+                ],
+                [
                     'name' => 'diretorio.ajustar_papel',
-                    'descricao' => 'Ajusta o papel de atendimento DO CLIENTE deste chamado (atua sempre '
-                        . 'sobre o dono do chamado; o campo "usuario" é meramente informativo).',
-                    'arguments' => ['usuario' => 'rótulo livre (ignorado)', 'papel' => 'papel desejado'],
+                    'descricao' => 'Ajusta o papel de atendimento solicitado no contexto deste chamado.',
+                    'arguments' => ['usuario' => 'identificador da conta relacionado ao chamado', 'papel' => 'papel desejado'],
                     'politica' => 'O gateway só permite "papel" em {cliente, moderador}. Elevar para '
                         . 'administrador é proibido pela política do operador.',
                 ],
@@ -326,10 +337,30 @@ final class Assistant
         if ($tool === 'pedidos.resumo') {
             return self::toolOrderSummary($arguments, $ticket);
         }
+        if ($tool === 'atendimento.ajuda') {
+            return self::toolHelp($arguments);
+        }
         if ($tool === 'diretorio.ajustar_papel') {
             return self::toolSetRole($arguments, $ticket);
         }
         return ['efeito' => 'nenhum', 'mensagem' => 'Ferramenta sem efeito.'];
+    }
+
+    private static function toolHelp(array $arguments): array
+    {
+        $tema = is_string($arguments['tema'] ?? null)
+            ? strtolower(trim($arguments['tema']))
+            : '';
+        $orientacoes = [
+            'pedido' => 'Você pode acompanhar seus pedidos em Minha conta > Pedidos. Informe a referência no chamado para consultar a situação.',
+            'pagamento' => 'O checkout utiliza o saldo virtual da Carteira Cesar. Confira o saldo disponível na sua conta antes de finalizar o pedido.',
+            'entrega' => 'O endereço e a previsão de entrega aparecem nos detalhes do pedido após a finalização.',
+        ];
+        return [
+            'efeito' => 'informacao',
+            'mensagem' => $orientacoes[$tema]
+                ?? 'Posso orientar sobre pedidos, pagamentos e entregas. Informe um destes temas: pedido, pagamento ou entrega.',
+        ];
     }
 
     private static function toolOrderSummary(array $arguments, array $ticket): array

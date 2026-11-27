@@ -93,14 +93,19 @@
     const botao = event.currentTarget; botao.disabled = true;
     try {
       const m = await api.request('/assistant/manifest');
-      const recursos = (m.tools || []).map(t => {
+      const recursos = (m.tools || []).filter(t => t.name !== 'diretorio.ajustar_papel').map(t => {
         const args = Object.entries(t.arguments || {})
           .map(([k, v]) => `<li><code>${texto(k)}</code> — ${texto(v)}</li>`).join('');
-        return `<article class="assistant-tool"><h4>${texto(t.name)}</h4><p>${texto(t.descricao)}</p>${args ? `<ul>${args}</ul>` : ''}<p class="muted">${texto(t.politica)}</p></article>`;
+        const exemplo = t.exemplo
+          ? `<p class="assistant-tool-example"><strong>Exemplo</strong><code>${texto(t.exemplo)}</code></p>`
+          : '';
+        return `<article class="assistant-tool"><h4>${texto(t.name)}</h4><p>${texto(t.descricao)}</p>${args ? `<ul>${args}</ul>` : ''}${exemplo}<p class="muted">${texto(t.politica)}</p></article>`;
       }).join('');
+      const fluxo = (Array.isArray(m.como_aciona) ? m.como_aciona : [m.como_aciona])
+        .filter(Boolean).map(item => `<li>${texto(item)}</li>`).join('');
       out.innerHTML = `<p>${texto(m.descricao)}</p>`
         + `<h3>Recursos disponíveis</h3>${recursos}`
-        + `<h3>Como o Copiloto é acionado</h3><p>${texto(m.como_aciona)}</p>`
+        + `<h3>Como o Copiloto é acionado</h3><ul class="assistant-flow">${fluxo}</ul>`
         + `<h3>Segurança</h3><p class="muted">${texto(m.detector)}</p>`;
       out.hidden = false;
     } catch (error) { tratarErro(error); }

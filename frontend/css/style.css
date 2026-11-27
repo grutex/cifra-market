@@ -1033,9 +1033,15 @@ input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; margin:
 .assistant-about { margin-top:16px; display:flex; flex-direction:column; gap:12px; }
 .assistant-about > p { margin:0; color:var(--muted); font-size:12px; line-height:1.8; }
 .assistant-about h3 { font-size:12px; letter-spacing:.04em; margin:6px 0 0; }
+.assistant-flow { margin:0; padding:13px 16px 13px 35px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--muted); font-size:12px; line-height:1.8; }
+.assistant-flow li::marker { color:var(--orange); }
+.assistant-flow li + li { margin-top:6px; }
 .assistant-tool { padding:14px 16px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
 .assistant-tool h4 { margin:0 0 6px; font-size:13px; color:var(--orange); font-family:"Consolas","Courier New",monospace; }
 .assistant-tool p { margin:0; font-size:12px; line-height:1.7; }
 .assistant-tool ul { margin:9px 0 6px; padding-left:18px; color:var(--muted); font-size:11px; line-height:1.7; }
 .assistant-tool code { font-size:11px; color:var(--text); }
+.assistant-tool .assistant-tool-example { margin-top:9px; }
+.assistant-tool-example strong { display:block; margin-bottom:4px; color:var(--text); }
+.assistant-tool-example code { display:block; padding:8px 9px; border:1px solid var(--border); border-radius:6px; background:rgba(255,255,255,.025); color:var(--orange); white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (max-width:860px) { .assistant-layout { grid-template-columns:1fr; } }
