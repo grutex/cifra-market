@@ -21,8 +21,8 @@ async function readBody(req) {
   browser.on('disconnected', () => process.exit(1));
   const jobs = new VerificationJobs({
     verify: path => verify(browser, path, 'http://nginx', VERIFY_TIMEOUT_MS),
-    maxConcurrent: 8,
-    maxQueued: 24,
+    maxConcurrent: 16,
+    maxQueued: 32,
   });
 
   setInterval(() => jobs.prune(), 60_000).unref();
