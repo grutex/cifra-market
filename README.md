@@ -136,7 +136,7 @@ O `.env` contém as credenciais da instalação e deve permanecer fora do Git. O
 | `SESSION_SECURE` | Use `false` para HTTP e `true` quando o próprio Cesar Market estiver acessível por HTTPS. |
 | `WELCOME_CREDIT_CENTS` | Saldo virtual concedido uma única vez no cadastro, em centavos. O padrão é `5000`, equivalente a **R$ 50,00**. |
 | `DELIVERY_FEE_CENTS` | Taxa de entrega em centavos. O modelo utiliza `790`, equivalente a **R$ 7,90**. |
-| `CTFD_BASE_URL` | Endereço externo utilizado pelo atalho de tutoriais do rodapé. |
+| `LAB_BUTTON_URL` | URL completa de destino do botão Laboratórios. O padrão é `http://localhost`; o caminho configurado é preservado. |
 
 Para conceder R$ 100,00 às novas contas, por exemplo:
 
@@ -301,21 +301,9 @@ As compras utilizam exclusivamente o saldo virtual da Carteira Cesar. Pix e cart
 
 O total exibido no painel representa pedidos simulados, não faturamento financeiro real.
 
-## Atalho externo de tutoriais (Não funcional, visto que esse git servirá apenas para juntarmos o trabalho das vulnerabilidades)
+## Atalho de laboratórios
 
-O rodapé contém o atalho **“Preso? → Laboratórios”**, que abre uma página de tutoriais em outra aba.
-
-Caso utilize uma plataforma CTFd, configure:
-
-```dotenv
-CTFD_BASE_URL=https://plataforma.seudominio.com
-```
-
-Informe o endereço completo, com `http://` ou `https://`, sem acrescentar `/tutorials`. A aplicação adiciona esse caminho automaticamente.
-
-Essa variável aponta para a plataforma externa, **não para o endereço do Cesar Market**.
-
-O padrão `http://localhost` serve apenas para testes com o CTFd na própria máquina do navegador. Para outros usuários, utilize um endereço acessível a eles.
+O atalho **“Preso? → Laboratórios”** usa a URL completa definida em `LAB_BUTTON_URL`, incluindo domínio e caminho. A aplicação não acrescenta nem remove caminhos. O padrão é `http://localhost`; por exemplo, `https://ctfd.seudominio.com/tutorials` abre `/tutorials` nesse domínio.
 
 Esse atalho não integra contas, autenticação, flags ou pontuação. O mercado funciona independentemente da plataforma externa. Se não utilizar esse recurso, ajuste ou remova o atalho no frontend.
 

@@ -153,14 +153,19 @@ final class Store
         $user = Auth::user();
         $products = self::products();
         $featured = array_values(array_column(array_filter($products, static fn(array $p): bool => $p['featured']), 'slug'));
-        $ctfdBaseUrl = rtrim(trim(getenv('CTFD_BASE_URL') ?: 'http://localhost'), '/');
-        $ctfdParts = parse_url($ctfdBaseUrl);
-        if (!filter_var($ctfdBaseUrl, FILTER_VALIDATE_URL) || !in_array(strtolower($ctfdParts['scheme'] ?? ''), ['http', 'https'], true) || isset($ctfdParts['query']) || isset($ctfdParts['fragment']) || isset($ctfdParts['user']) || isset($ctfdParts['pass'])) {
-            $ctfdBaseUrl = 'http://localhost';
+        $labButtonUrl = trim(getenv('LAB_BUTTON_URL') ?: 'http://localhost');
+        $labButtonParts = parse_url($labButtonUrl);
+        if (!filter_var($labButtonUrl, FILTER_VALIDATE_URL)
+            || !is_array($labButtonParts)
+            || !in_array(strtolower($labButtonParts['scheme'] ?? ''), ['http', 'https'], true)
+            || empty($labButtonParts['host'])
+            || isset($labButtonParts['user'])
+            || isset($labButtonParts['pass'])) {
+            $labButtonUrl = 'http://localhost';
         }
         return [
             'site' => $seed['site'],
-            'links' => ['ctfd_tutorials' => $ctfdBaseUrl . '/tutorials'],
+            'links' => ['lab_button_url' => $labButtonUrl],
             'user' => [
                 'greeting' => $user ? 'Olá, ' . explode(' ', $user['name'])[0] : 'Olá, visitante',
                 'account_label' => $user ? 'Minha conta' : 'Entrar / cadastrar',

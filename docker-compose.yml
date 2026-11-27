@@ -86,7 +86,7 @@ services:
       SESSION_SECURE: ${SESSION_SECURE:-false}
       WELCOME_CREDIT_CENTS: ${WELCOME_CREDIT_CENTS:-5000}
       DELIVERY_FEE_CENTS: ${DELIVERY_FEE_CENTS:-790}
-      CTFD_BASE_URL: ${CTFD_BASE_URL:-http://localhost}
+      LAB_BUTTON_URL: ${LAB_BUTTON_URL:-http://localhost}
       XSS_FLAG: ${XSS_FLAG:-}
       UPLOAD_DIRECTORY: /var/www/uploads
       DOCUMENTS_DIRECTORY: /var/www/documentos
