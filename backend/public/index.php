@@ -85,6 +85,7 @@ try {
     if ($path === '/api/catalog/superadmin-call' && $method === 'POST') Http::json(SuperadminCall::create(Http::input()));
     if ($path === '/api/admin/superadmin-calls' && $method === 'GET') Http::json(SuperadminCall::list());
     if ($path === '/api/diagnostico/exec' && $method === 'POST') Http::json(Diagnostico::exec(Http::input()));
+    // O desafio XSS é público: a sessão anônima recebe CSRF via bootstrap, sem exigir login.
     if ($path === '/api/challenges/xss' && $method === 'GET') Http::json(XssChallenge::status());
     if ($path === '/api/challenges/xss' && $method === 'POST') Http::json(XssChallenge::submit(Http::input()), 202);
     if ($path === '/api/challenges/xss/status' && $method === 'POST') Http::json(XssChallenge::poll(Http::input()));

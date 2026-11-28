@@ -93,7 +93,8 @@ async function testRenderedFlow() {
 (async () => {
   const player = new Client();
   const other = new Client();
-  await Promise.all([player.bootstrap(), other.bootstrap()]);
+  const [playerBootstrap, otherBootstrap] = await Promise.all([player.bootstrap(), other.bootstrap()]);
+  check(playerBootstrap.current_user === null && otherBootstrap.current_user === null, 'XSS challenge must be usable without login');
   const initial = await player.call('/api/challenges/xss');
   check(initial.solved === false && initial.flag === null, 'GET must not return solved state or flag');
 
@@ -110,21 +111,24 @@ async function testRenderedFlow() {
   const after = await player.call('/api/challenges/xss');
   check(after.solved === false && after.flag === null, 'GET must remain flag-free after success');
 
-  const users = Array.from({ length: 19 }, () => new Client());
+  const maxConcurrent = 16;
+  const maxQueued = 32;
+  const acceptedJobs = maxConcurrent + maxQueued;
+  const users = Array.from({ length: acceptedJobs + 1 }, () => new Client());
   await Promise.all(users.map(client => client.bootstrap()));
   const slowPath = '/produtos?q=' + encodeURIComponent('<img src=x>');
-  const queuedJobs = await Promise.all(users.slice(0, 18).map(client => submit(client, slowPath)));
+  const queuedJobs = await Promise.all(users.slice(0, acceptedJobs).map(client => submit(client, slowPath)));
   const health = await (await fetch('http://127.0.0.1:3000/health', { cache: 'no-store' })).json();
-  check(health.active === 6 && health.queued === 12, `expected bounded queue 6 active + 12 queued, got ${health.active} + ${health.queued}`);
+  check(health.active === maxConcurrent && health.queued === maxQueued, `expected bounded queue ${maxConcurrent} active + ${maxQueued} queued, got ${health.active} + ${health.queued}`);
 
-  const fullRequest = await timed(() => users[18].call('/api/challenges/xss', 'POST', { path: slowPath }, 429));
+  const fullRequest = await timed(() => users[acceptedJobs].call('/api/challenges/xss', 'POST', { path: slowPath }, 429));
   timings.queueFull = fullRequest.milliseconds;
   const unrelated = await timed(() => other.bootstrap());
   timings.availability = unrelated.milliseconds;
   check(timings.queueFull < 1000, `full queue rejection took ${timings.queueFull.toFixed(0)}ms`);
   check(timings.availability < 1500, `unrelated bootstrap took ${timings.availability.toFixed(0)}ms while queue was full`);
 
-  const drained = await Promise.all(users.slice(0, 18).map((client, index) => waitFor(client, queuedJobs[index])));
+  const drained = await Promise.all(users.slice(0, acceptedJobs).map((client, index) => waitFor(client, queuedJobs[index])));
   check(drained.every(result => result.state === 'complete' && result.solved === false), 'bounded no-alert jobs must finish without flags');
   await testRenderedFlow();
 

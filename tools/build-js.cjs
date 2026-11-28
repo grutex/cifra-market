@@ -46,10 +46,13 @@ const options = {
 };
 
 function obfuscate(name, input, prefix) {
-  const output = JavaScriptObfuscator.obfuscate(input, {
-    ...options,
-    identifiersPrefix: prefix,
-  }).getObfuscatedCode();
+  // Keep the information-disclosure challenge's console entry point readable.
+  const output = name === 'arquivo.js'
+    ? input.trimEnd()
+    : JavaScriptObfuscator.obfuscate(input, {
+        ...options,
+        identifiersPrefix: prefix,
+      }).getObfuscatedCode();
   new vm.Script(output, { filename: name });
   return { name, output: output + '\n' };
 }

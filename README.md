@@ -484,7 +484,7 @@ Python, Node e Playwright são necessários apenas para os respectivos testes, n
 
 ### Verificação do desafio XSS
 
-O catálogo mantém a busca intencionalmente vulnerável. Ao enviar um payload HTML pela busca no topo da página, o navegador verifica a tentativa automaticamente. Após uma verificação bem-sucedida, o alerta do estudante mostra a flag. O backend envia o caminho ao serviço interno `xss-bot`, que usa Chromium/Playwright em um contexto novo, sem a sessão do estudante, para cada tentativa. O PHP apenas enfileira a verificação e retorna o identificador do trabalho; o navegador consulta o estado por POST enquanto o bot trabalha em segundo plano.
+O catálogo mantém a busca intencionalmente vulnerável. Ao enviar um payload HTML pela busca no topo da página, o navegador verifica a tentativa automaticamente. O desafio é público e funciona sem login: `/api/bootstrap` cria uma sessão anônima com CSRF, e as rotas do XSS não exigem autenticação. Após uma verificação bem-sucedida, o alerta do estudante mostra a flag. O backend envia o caminho ao serviço interno `xss-bot`, que usa Chromium/Playwright em um contexto novo, sem a sessão do estudante, para cada tentativa. O PHP apenas enfileira a verificação e retorna o identificador do trabalho; o navegador consulta o estado por POST enquanto o bot trabalha em segundo plano.
 
 O bot recebe somente um cookie aleatório de verificação, nunca a flag. Um diálogo nativo do tipo `alert` deve conter exatamente o valor completo de `document.cookie` desse contexto. Alertas fixos, `confirm`, ausência de alerta e mensagens enviadas pelo cliente não aprovam o desafio. O verificador observa o comportamento; expressões equivalentes a `alert(document.cookie)` também são válidas.
 
