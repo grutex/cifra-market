@@ -46,13 +46,20 @@ const options = {
 };
 
 function obfuscate(name, input, prefix) {
-  // Keep the information-disclosure challenge's console entry point readable.
-  const output = name === 'arquivo.js'
-    ? input.trimEnd()
-    : JavaScriptObfuscator.obfuscate(input, {
-        ...options,
-        identifiersPrefix: prefix,
-      }).getObfuscatedCode();
+  // Keep the global console entry point name available while obscuring its implementation.
+  let output = JavaScriptObfuscator.obfuscate(input, {
+    ...options,
+    identifiersPrefix: prefix,
+    compact: name === 'arquivo.js' ? false : options.compact,
+  }).getObfuscatedCode();
+
+  if (name === 'arquivo.js') {
+    output = output.replace(/^[\t ]+/gm, indentation => {
+      const spaces = indentation.replace(/\t/g, '    ').length;
+      return '\t'.repeat(Math.floor(spaces / 4)) + ' '.repeat(spaces % 4);
+    });
+  }
+
   new vm.Script(output, { filename: name });
   return { name, output: output + '\n' };
 }
