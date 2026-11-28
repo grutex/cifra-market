@@ -26,6 +26,7 @@
   }
   if (!['conta', 'pedido'].includes(pagina)) return;
   if (!dados.current_user) { entrar(); return; }
+  if (pagina === 'pedido' && dados.current_user.role === 'admin') { location.replace('/conta'); return; }
   const data = value => new Date(value.replace(' ', 'T') + 'Z').toLocaleString('pt-BR');
   const pagamento = method => ({carteira:'Carteira Cesar', pix:'Pix', cartao:'Cartão'})[method] || method;
   const status = value => value === 'paid' ? 'Pago com saldo virtual' : 'Pagamento simulado';
@@ -91,6 +92,10 @@
     document.querySelector('[data-account-balance]').textContent = dinheiro(dados.wallet.balance);
     const role = dados.current_user.role;
     document.querySelector('[data-account-role]').innerHTML = `<p><span class="role-badge">${texto(({user:'Usuário', moderator:'Moderador', admin:'Administrador'})[role])}</span></p>${role === 'admin' ? '<p><a class="text-link" href="/painel-administrativo">Painel administrativo →</a></p>' : role === 'moderator' ? '<p><a class="text-link" href="/gerenciar">Gerencias →</a></p>' : ''}`;
+    const accountOnlySections = document.querySelectorAll('[data-admin-shared-feature]');
+    if (role === 'admin') accountOnlySections.forEach(section => section.remove());
+    else accountOnlySections.forEach(section => { section.hidden = false; });
+    if (role !== 'admin') {
     // Cupons do Market: os pontos reais da campanha determinam o acesso à recompensa.
     const clubPoints = document.querySelector('[data-club-points]');
     const clubRedemptions = document.querySelector('[data-club-redemptions]');
@@ -149,6 +154,7 @@
       const pedidos = await api.request('/orders');
       document.querySelector('[data-my-orders]').innerHTML = pedidos.length ? `<div class="table-scroll"><table class="management-table"><thead><tr><th>Pedido</th><th>Data</th><th>Pagamento</th><th>Total</th><th></th></tr></thead><tbody>${pedidos.map(p => `<tr><td>#${texto(p.reference)}</td><td>${texto(data(p.created_at))}</td><td>${texto(status(p.payment_status))}</td><td>${dinheiro(p.total)}</td><td><a class="text-link" href="/pedido?id=${texto(p.id)}">Ver pedido →</a></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty-inline">Você ainda não tem pedidos. <a class="text-link" href="/produtos">Escolha seus primeiros produtos →</a></p>';
     } catch(error) { tratarErro(error); }
+    }
     // Central de documentos: busca/visualizacao de arquivos (contem path traversal intencional no backend).
     const docForm = document.getElementById('documentos-form');
     if (docForm) {

@@ -117,7 +117,7 @@ try {
     if (preg_match('#^/api/cart/([a-z0-9-]{1,120})$#D', $path, $matches) && in_array($method, ['PATCH', 'DELETE'], true)) Http::json(Store::updateCart($matches[1], $method === 'PATCH' ? Http::input() : null));
     if ($path === '/api/orders' && $method === 'POST') Http::json(Store::checkout(Http::input()), 201);
     if ($path === '/api/orders' && $method === 'GET') Http::json(Store::orders());
-    if (preg_match('#^/api/orders/([a-f0-9]{32})$#D', $path, $matches) && $method === 'GET') Http::json(Store::order($matches[1], (int)Auth::requireUser()['id']));
+    if (preg_match('#^/api/orders/([a-f0-9]{32})$#D', $path, $matches) && $method === 'GET') Http::json(Store::orderForCurrentUser($matches[1]));
     if ($path === '/api/admin/stats' && $method === 'GET') Http::json(Admin::stats());
     if ($path === '/api/admin/users' && $method === 'GET') Http::json(Admin::users());
     if ($path === '/api/admin/users/moderator' && $method === 'POST') Http::json(Admin::promoteModerator(Http::input()));

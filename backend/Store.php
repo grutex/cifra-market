@@ -8,6 +8,15 @@ final class Store
     private const CLUB_COUPON = 'CLUBECESAR';
     private const CLUB_REWARD_POINTS = 200;
 
+    private static function requirePersonalAccountFeature(): array
+    {
+        $user = Auth::requireUser();
+        if ($user['role'] === 'admin') {
+            throw new ApiError(403, 'Este recurso não está disponível na conta administrativa compartilhada.');
+        }
+        return $user;
+    }
+
     public static function categories(): array
     {
         return array_map(static fn(array $row): array => [
@@ -246,6 +255,9 @@ final class Store
         if (!$coupon) throw new ApiError(422, 'Cupom não encontrado ou indisponível.');
 
         if ((int)$coupon['bonus_points'] > 0) {
+            if ($user['role'] === 'admin') {
+                throw new ApiError(403, 'Cupons de pontuação não estão disponíveis na conta administrativa compartilhada.');
+            }
             // CTF (TOCTOU): cada conta tem direito a um resgate a cada 7 dias.
             // A leitura do limite do período NÃO é atômica em relação ao registro:
             // duas requisições podem observar a mesma contagem antes do crédito.
@@ -296,7 +308,7 @@ final class Store
 
     public static function availableCoupons(): array
     {
-        $user = Auth::requireUser();
+        $user = self::requirePersonalAccountFeature();
         $rows = Database::query(
             'SELECT c.code,c.percent_off,c.bonus_points,c.max_redemptions_per_user,
                 (SELECT COUNT(*) FROM coupon_redemptions r WHERE r.user_id=? AND r.coupon_id=c.id
@@ -343,7 +355,7 @@ final class Store
 
     public static function clubPoints(): array
     {
-        $user = Auth::requireUser();
+        $user = self::requirePersonalAccountFeature();
         $status = Database::query(
             'SELECT u.loyalty_points, COUNT(r.id) AS redemption_count, COALESCE(SUM(r.points_awarded),0) AS campaign_points
              FROM users u
@@ -386,7 +398,7 @@ final class Store
     // diferentemente da verificação de limite no resgate intencionalmente vulnerável.
     public static function cancelClubRedemption(): array
     {
-        $user = Auth::requireUser();
+        $user = self::requirePersonalAccountFeature();
         $pdo = Database::connection();
         $pdo->beginTransaction();
         try {
@@ -542,8 +554,14 @@ final class Store
 
     public static function orders(): array
     {
-        $user = Auth::requireUser();
+        $user = self::requirePersonalAccountFeature();
         return array_map(static fn(array $row): array => ['id' => $row['public_id'], 'reference' => strtoupper(substr($row['public_id'], 0, 8)), 'total' => Database::money((int)$row['total_cents']), 'payment_method' => $row['payment_method'], 'payment_status' => $row['payment_status'], 'created_at' => $row['created_at']], Database::query('SELECT public_id,total_cents,payment_method,payment_status,created_at FROM orders WHERE user_id=? ORDER BY id DESC LIMIT 100', [$user['id']])->fetchAll());
+    }
+
+    public static function orderForCurrentUser(string $publicId): array
+    {
+        $user = self::requirePersonalAccountFeature();
+        return self::order($publicId, (int)$user['id']);
     }
 
     private const CONTACT_REASONS = ['duvida', 'pedido', 'sugestao', 'reclamacao', 'parceria'];
