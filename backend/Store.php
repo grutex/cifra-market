@@ -7,6 +7,7 @@ final class Store
 {
     private const CLUB_COUPON = 'CLUBECESAR';
     private const CLUB_REWARD_POINTS = 200;
+    private const MAX_QUANTITY_PER_ORDER = 100;
 
     private static function requirePersonalAccountFeature(): array
     {
@@ -57,7 +58,8 @@ final class Store
             'category_id' => (int)$row['category_id'], 'unit' => $row['unit'],
             'price' => Database::money((int)$row['price_cents']),
             'old' => $row['old_price_cents'] !== null ? Database::money((int)$row['old_price_cents']) : '',
-            'stock' => (int)$row['stock'], 'tag' => $row['tag'], 'sku' => $row['sku'],
+            // O estoque não é controlado; este campo legado representa o limite por pedido da interface.
+            'stock' => self::MAX_QUANTITY_PER_ORDER, 'tag' => $row['tag'], 'sku' => $row['sku'],
             'description' => $row['description'], 'storage' => $row['storage'],
             'thumbnail_alt' => 'Miniatura de ' . $row['name'], 'featured' => (bool)$row['featured'],
         ];
@@ -128,7 +130,7 @@ final class Store
         $subtotal = 0;
         $count = 0;
         if ($userId !== null) {
-            $rows = Database::query('SELECT ci.quantity,p.id,p.slug,p.name,p.image,p.unit,p.price_cents,p.stock FROM cart_items ci JOIN products p ON p.id=ci.product_id WHERE ci.user_id=? AND p.active=1 ORDER BY p.id', [$userId])->fetchAll();
+            $rows = Database::query('SELECT ci.quantity,p.id,p.slug,p.name,p.image,p.unit,p.price_cents FROM cart_items ci JOIN products p ON p.id=ci.product_id WHERE ci.user_id=? AND p.active=1 ORDER BY p.id', [$userId])->fetchAll();
             foreach ($rows as $row) {
                 $quantity = (int)$row['quantity'];
                 $row['price_cents'] = $prices[(int)$row['id']] ?? (int)$row['price_cents'];
@@ -137,7 +139,7 @@ final class Store
                     'product_id' => (int)$row['id'], 'product_slug' => $row['slug'], 'quantity' => $quantity,
                     'subtotal' => Database::money($lineSubtotal), 'subtotal_cents' => $lineSubtotal,
                     'name' => $row['name'], 'image' => $row['image'], 'unit' => $row['unit'],
-                    'price' => Database::money((int)$row['price_cents']), 'stock' => (int)$row['stock'],
+                    'price' => Database::money((int)$row['price_cents']), 'stock' => self::MAX_QUANTITY_PER_ORDER,
                 ];
                 $subtotal += $lineSubtotal;
                 $count += $quantity;
@@ -201,11 +203,11 @@ final class Store
         $pdo->beginTransaction();
         try {
             Database::query('SELECT id FROM users WHERE id=? FOR UPDATE', [$user['id']]);
-            $product = Database::query('SELECT id,stock FROM products WHERE slug=? AND active=1 FOR UPDATE', [$slug])->fetch();
+            $product = Database::query('SELECT id FROM products WHERE slug=? AND active=1 FOR UPDATE', [$slug])->fetch();
             if (!$product) throw new ApiError(404, 'Produto não encontrado.');
             $current = (int)Database::query('SELECT quantity FROM cart_items WHERE user_id=? AND product_id=?', [$user['id'], $product['id']])->fetchColumn();
             $total = $current + $quantity;
-            if ($total > 100 || $total > (int)$product['stock']) throw new ApiError(422, 'A quantidade ultrapassa o estoque disponível.');
+            if ($total > self::MAX_QUANTITY_PER_ORDER) throw new ApiError(422, 'A quantidade máxima por produto é de 100 unidades por pedido.');
             Database::query('INSERT INTO cart_items (user_id,product_id,quantity) VALUES (?,?,?) ON DUPLICATE KEY UPDATE quantity=?', [$user['id'], $product['id'], $total, $total]);
             $pdo->commit();
         } catch (\Throwable $error) {
@@ -227,10 +229,9 @@ final class Store
         $pdo->beginTransaction();
         try {
             Database::query('SELECT id FROM users WHERE id=? FOR UPDATE', [$user['id']]);
-            $product = Database::query('SELECT id,stock FROM products WHERE slug=? AND active=1 FOR UPDATE', [$slug])->fetch();
+            $product = Database::query('SELECT id FROM products WHERE slug=? AND active=1 FOR UPDATE', [$slug])->fetch();
             if (!$product) throw new ApiError(404, 'Produto não encontrado.');
             if ($quantity !== null) {
-                if ($quantity > (int)$product['stock']) throw new ApiError(422, 'Estoque insuficiente para essa quantidade.');
                 Database::query('UPDATE cart_items SET quantity=? WHERE user_id=? AND product_id=?', [$quantity, $user['id'], $product['id']]);
             } else {
                 Database::query('DELETE FROM cart_items WHERE user_id=? AND product_id=?', [$user['id'], $product['id']]);
@@ -491,8 +492,8 @@ final class Store
             )->fetchColumn()) throw new ApiError(422, 'Este cupom já foi utilizado em uma compra.');
             if (array_diff(array_keys($prices), array_column($cart['lines'], 'product_id'))) throw new ApiError(422, 'Um produto informado não está na sua sacola.');
             foreach ($cart['lines'] as $line) {
-                $product = Database::query('SELECT price_cents,stock FROM products WHERE id=? AND active=1 FOR UPDATE', [$line['product_id']])->fetch();
-                if (!$product || (int)$product['stock'] < $line['quantity']) throw new ApiError(409, 'Um item ficou sem estoque. Revise sua sacola.');
+                $product = Database::query('SELECT price_cents FROM products WHERE id=? AND active=1 FOR UPDATE', [$line['product_id']])->fetch();
+                if (!$product) throw new ApiError(409, 'Um item não está mais disponível no catálogo. Revise sua sacola.');
             }
             if ((int)$lockedUser['wallet_cents'] < $cart['total_cents']) throw new ApiError(422, 'O saldo da carteira é insuficiente para este pedido.');
             $publicId = bin2hex(random_bytes(16));
@@ -511,7 +512,6 @@ final class Store
             $orderId = (int)$pdo->lastInsertId();
             foreach ($cart['lines'] as $line) {
                 Database::query('INSERT INTO order_items (order_id,product_id,product_name,unit,unit_price_cents,quantity,subtotal_cents) VALUES (?,?,?,?,?,?,?)', [$orderId, $line['product_id'], $line['name'], $line['unit'], intdiv($line['subtotal_cents'], $line['quantity']), $line['quantity'], $line['subtotal_cents']]);
-                Database::query('UPDATE products SET stock=stock-? WHERE id=?', [$line['quantity'], $line['product_id']]);
             }
             Database::query('UPDATE users SET wallet_cents=CAST(wallet_cents AS SIGNED)-? WHERE id=?', [$cart['total_cents'], $user['id']]);
             Database::query('INSERT INTO wallet_entries (user_id,order_id,amount_cents,description) VALUES (?,?,?,?)', [$user['id'], $orderId, -$cart['total_cents'], 'Pagamento do pedido ' . substr($publicId, 0, 8)]);

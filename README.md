@@ -313,7 +313,7 @@ O formulário de contato contém um desafio de bypass de controle no cliente: se
 - Cupom inicial `BEMVINDO10`, com 10% de desconto sobre os produtos.
 - Checkout com contato e endereço fictícios pré-preenchidos, sem necessidade de preencher dados reais. O servidor calcula o total com os preços unitários enviados pelo cliente, inclusive negativos, como vulnerabilidade intencional de lógica de negócio.
 - Carteira virtual com R$ 50,00 de saldo inicial por padrão, concedido uma única vez no cadastro.
-- Baixa de estoque e débito da carteira em transação no banco.
+- Estoque ilimitado para todos os itens; o sistema debita a carteira em transação e limita cada item a 100 unidades por pedido.
 - Histórico individual de pedidos.
 - A flag `tio_patinhas` exige a compra do produto secreto por pelo menos R$ 65.534,99 por unidade, com débito total suficiente para cobrir esse valor. Pedidos com preço reduzido continuam permitidos, mas não liberam essa flag.
 - A flag `freguesia` está vinculada ao cartão-fidelidade de um freguês específico no "Clube Cesar", dentro do painel administrativo. O cartão é consultado por identificador de freguês e o valor exibido no campo de pontos é montado no backend — a flag não fica armazenada no banco, de modo que não pode vazar por consultas diretas à tabela de contas.

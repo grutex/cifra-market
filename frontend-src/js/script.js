@@ -237,7 +237,7 @@ window.MercadoPronto = (async () => {
     preencherTexto('.product-info > .eyebrow', `${p.category} · Seleção Cesar`);
     preencherTexto('.product-info > h1', p.name);
     preencherTexto('.product-info > .product-unit', p.unit);
-    preencherTexto('.product-info .stock', p.stock ? `${p.stock} unidades disponíveis` : 'Sem estoque no momento');
+    preencherTexto('.product-info .stock', 'Estoque ilimitado');
     preencherTexto('.detail-price > .product-old-price', p.old ? dinheiro(p.old) : '');
     document.querySelector('.detail-price > .product-price').innerHTML = `<small>R$</small>${decimal(p.price)}`;
     preencherTexto('.product-info > .product-description', p.description);

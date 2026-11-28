@@ -92,6 +92,11 @@
     document.querySelector('[data-account-balance]').textContent = dinheiro(dados.wallet.balance);
     const role = dados.current_user.role;
     document.querySelector('[data-account-role]').innerHTML = `<p><span class="role-badge">${texto(({user:'Usuário', moderator:'Moderador', admin:'Administrador'})[role])}</span></p>${role === 'admin' ? '<p><a class="text-link" href="/painel-administrativo">Painel administrativo →</a></p>' : role === 'moderator' ? '<p><a class="text-link" href="/gerenciar">Gerencias →</a></p>' : ''}`;
+    document.querySelector('[data-logout]').addEventListener('click', async event => {
+      event.currentTarget.disabled = true;
+      try { await api.request('/auth/logout', {method:'POST', body:{}}); location.replace('/login'); }
+      catch(error) { event.currentTarget.disabled = false; tratarErro(error); }
+    });
     const accountOnlySections = document.querySelectorAll('[data-admin-shared-feature]');
     if (role === 'admin') accountOnlySections.forEach(section => section.remove());
     else accountOnlySections.forEach(section => { section.hidden = false; });
@@ -144,11 +149,6 @@
         await refreshCoupons();
       } catch (error) { clubMessage.textContent = error.message; }
       finally { clubWithdraw.disabled = false; }
-    });
-    document.querySelector('[data-logout]').addEventListener('click', async event => {
-      event.currentTarget.disabled = true;
-      try { await api.request('/auth/logout', {method:'POST', body:{}}); location.replace('/login'); }
-      catch(error) { event.currentTarget.disabled = false; tratarErro(error); }
     });
     try {
       const pedidos = await api.request('/orders');
