@@ -1,10 +1,73 @@
+<pre style="font-family:'Courier New',Courier,monospace;font-size:12px;line-height:1.17;white-space:pre;background-color:#000;color:#fff;padding:8px;margin:0;"><span style="color:#AAAAAA">                                                    </span>
+<span style="color:#0000AA">▐█████████▌</span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">██████</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐█████████▌</span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">████████▄</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐█████████▌</span>
+<span style="color:#0000AA">▐███████▌██</span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">▀▀▀▀▀▀</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐███████▐██▐███████▌██▐███████▌██</span>
+<span style="color:#0000AA">▐███████▌██</span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">███████▐███████▐██▐███████▌██▐███████▌██</span>
+<span style="color:#0000AA">▐███████▌██▐███████▐███████▄▄</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐███████▌█▌▐███████▌██</span>
+<span style="color:#0000AA">▐███████▌</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">▐███████▐███████▀▀</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐█████████</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐███████▌██</span>
+<span style="color:#0000AA">▐███████▌██▐███████▐███████</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">▐███████▌█▌▐██████████</span>
+<span style="color:#0000AA">▐██████████▐███████▐███████</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">▐███████▌██▐███████▌██</span>
+<span style="color:#AAAAAA">                                                           </span>
+<span style="color:#0000AA">▐█████████▌▐█████████▌</span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">▄████████▄▐█████████▌</span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">████████▄</span><span style="color:#AAAAAA">     </span>
+<span style="color:#0000AA">▐███████▌██▐███████▐██▐████▐█████▐███████▌██▐███████▌██</span><span style="color:#AAAAAA">    </span>
+<span style="color:#0000AA">▐███████▌██▐███████▐██▐████</span><span style="color:#AAAAAA">      </span><span style="color:#0000AA">▐███████▌██▐███████▌██</span><span style="color:#AAAAAA">    </span>
+<span style="color:#0000AA">▐███████▌██▐███████▄▄</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐████████▄</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐███████▌██▐███████▌█▌</span><span style="color:#AAAAAA">    </span>
+<span style="color:#0000AA">▐███████▌</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">▐███████▀▀</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">▀▀▀▀▀█████▐███████▌██▐█████████</span><span style="color:#AAAAAA">     </span>
+<span style="color:#0000AA">▐███████▌██▐███████▐██▐████▌█████▐██████████▐███████▌█▌</span><span style="color:#AAAAAA">    </span>
+<span style="color:#0000AA">▐██████████▐██████████</span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">▀███████▀</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐███████▌██▐███████▌██</span><span style="color:#AAAAAA">    </span>
+<span style="color:#AAAAAA">                                                                      </span>
+<span style="color:#0000AA">▐████████</span><span style="color:#00AA00"> </span><span style="color:#0000AA">██▌▐█████████▌</span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">████████▄</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF"> </span><span style="color:#0000AA">███████▌███▐█████████▌▐██████████▌</span>
+<span style="color:#0000AA">▐███████▀█▀██▐███████▌██▐███████▌██▐███████▌██▌▐███████▐██▐███████████</span>
+<span style="color:#0000AA">▐███████</span><span style="color:#FFFFFF"> </span><span style="color:#00AA00">  </span><span style="color:#0000AA">██▐███████▌██▐███████▌██▐███████▌██</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐███████▐██</span><span style="color:#FFFFFF">   </span><span style="color:#0000AA">███████</span><span style="color:#AAAAAA">  </span>
+<span style="color:#0000AA">▐███████</span><span style="color:#FFFFFF"> </span><span style="color:#00AA00">  </span><span style="color:#0000AA">██▐███████▌██▐███████▌█▌▐███████▌██</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐███████▄▄</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF">   </span><span style="color:#0000AA">███████</span><span style="color:#AAAAAA">  </span>
+<span style="color:#0000AA">▐███████</span><span style="color:#FFFFFF"> </span><span style="color:#00AA00">  </span><span style="color:#0000AA">██▐███████▌██▐█████████</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐█████████▌</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▐███████▀▀</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF">   </span><span style="color:#0000AA">███████</span><span style="color:#AAAAAA">  </span>
+<span style="color:#0000AA">▐███████</span><span style="color:#00AA00">   </span><span style="color:#0000AA">██▐██████████▐███████▌█▌▐███████▌██▌▐███████▐██</span><span style="color:#FFFFFF">   </span><span style="color:#0000AA">███████</span><span style="color:#AAAAAA">  </span>
+<span style="color:#0000AA">▐███████</span><span style="color:#00AA00">   </span><span style="color:#0000AA">██▐███████▌██▐███████▌██▐███████▌███▐██████████</span><span style="color:#FFFFFF">   </span><span style="color:#0000AA">███████</span><span style="color:#AAAAAA">  </span></pre>                                  
+
+
+  <details>
+<summary>Market</summary>
+
+```text
+
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣷⣤⣄⣉⠉⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣷⡄⠹⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⡄⢰⣶⣶⣶⣶⡆⢰⣶⣶⣶⣶⠀⣶⣶⣶⣶⣶⠆⣸⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣷⠀⠿⠿⠿⠿⠇⠘⠿⠿⠿⠿⠀⠻⠿⠿⠿⠟⢀⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣇⠘⣿⣿⣿⡇⢸⣿⣿⣿⣿⠀⣾⣿⣿⣿⠀⣼⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆⠘⠛⠛⠃⠘⠛⠛⠛⠛⠀⠛⠛⠛⠃⢰⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡀⣿⣿⡇⢸⣿⣿⣿⣿⠀⣿⣿⡟⢀⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠈⣛⣃⣈⣛⣛⣛⣛⣀⣙⣛⣁⣼⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠁⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⡁⠈⡉⠉⣉⣉⣉⣉⣉⠉⣉⠉⢉⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣇⠘⠟⢀⣿⣿⣿⣿⣿⣿⡈⠻⠃⣸⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+
+Nível: Easy / Medium
+```
+</details>
+
+
+
 > **Honeypots e arquivos de distração:** consulte o [README dos honeypots](docs/honeypots/README.md).
 
 ## Licença
 
 Este projeto usa a [licença MIT](LICENSE). Ao redistribuir cópias ou versões modificadas, mantenha o aviso de copyright e o texto da licença, incluindo o link para o [repositório original](https://github.com/grutex/cifra-market).
 
+
+
+
 ## Desafios do CTF
+
+<details>
+<summary>Flags do CTF (spoilers)</summary>
+
+Veja as flags e os passos de resolução no arquivo [FLAGS.md](FLAGS.md).
+
+</details>
 
 ### Desafios individuais
 
@@ -37,49 +100,6 @@ Este projeto usa a [licença MIT](LICENSE). Ao redistribuir cópias ou versões 
 
 Aplicação web de mercado simulado, com catálogo, cadastro de usuários, carteira virtual, compras e painel administrativo.
 
-<details>
-<summary>Identidade visual do Market</summary>
-
-```text
-          __  __        ______     __     ______   ______     ______        __  __
-         /\_\_\_\      /\  ___\   /\ \   /\  ___\ /\  == \   /\  __ \      /\_\_\_
-         \\/_/\_\\/_     \ \ \____  \ \ \  \ \  __ \ \  __<   \ \  __ \     \\/_/\_\\/_
-           /\_\\/\_\     \ \_____\  \ \_\  \ \_\    \ \_\ \_\  \ \_\ \_\      /\_\\/\_\
-           \\/_/\\/_/      \\/_____/   \\/_/   \\/_/     \\/_/ /_/   \\/_/\\/_/      \\/_/\\/_/
- 
- ______     ______     ______     ______     ______        __    __     ______     ______     __  __     ______     ______
-/\  ___\   /\  ___\   /\  ___\   /\  __ \   /\  == \      /\ "-./  \   /\  __ \   /\  == \   /\ \\/ /    /\  ___\   /\__  _\
-\ \ \____  \ \  __   \ \___  \  \ \  __ \  \ \  __<      \ \ \\-./\ \  \ \  __ \  \ \  __<   \ \  _"-.  \ \  __   \\/_/\ \\/ \
-  \ \_____\  \ \_____\  \\/\_____\  \ \_\ \_\  \ \_\ \_\  \ \_\ \_\  \ \_____\    \ \_\
-  \\/_____/   \\/_____/   \\/_____/   \\/_/\\/_/   \\/_/ /_/      \\/_/  \\/_/   \\/_/\\/_/   \\/_/ /_/   \\/_/\\/_/   \\/_____/     \\/_/
-```
-
-```text
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⣿⣷⣤⣄⣉⠉⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣷⡄⠹⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⡄⢰⣶⣶⣶⣶⡆⢰⣶⣶⣶⣶⠀⣶⣶⣶⣶⣶⠆⣸⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣷⠀⠿⠿⠿⠿⠇⠘⠿⠿⠿⠿⠀⠻⠿⠿⠿⠟⢀⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣇⠘⣿⣿⣿⡇⢸⣿⣿⣿⣿⠀⣾⣿⣿⣿⠀⣼⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆⠘⠛⠛⠃⠘⠛⠛⠛⠛⠀⠛⠛⠛⠃⢰⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡀⣿⣿⡇⢸⣿⣿⣿⣿⠀⣿⣿⡟⢀⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠈⣛⣃⣈⣛⣛⣛⣛⣀⣙⣛⣁⣼⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠁⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⡁⠈⡉⠉⣉⣉⣉⣉⣉⠉⣉⠉⢉⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣇⠘⠟⢀⣿⣿⣿⣿⣿⣿⡈⠻⠃⣸⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-```
-
-</details>
-
-<details>
-<summary>Flags do CTF (spoilers)</summary>
-
-Veja as flags e os passos de resolução no arquivo [FLAGS.md](FLAGS.md).
-
-</details>
 
 O projeto utiliza **PHP 8.4, MariaDB 11.4 e Nginx**. O frontend é desenvolvido em **HTML, CSS e JavaScript puro**.
 
