@@ -115,24 +115,6 @@ O `docker-compose.yml` inicia cinco serviços:
 
 Não é necessário instalar PHP, MariaDB, Composer ou Node para executar a aplicação com Docker. Os pagamentos e valores da carteira são simulados.
 
-## JavaScript distribuído no CTF
-
-As páginas de distração usam scripts ofuscados (`xq0.js` a `xq16.js`). Os templates editáveis ficam em `frontend-src/html`; `build:js` gera os scripts e o HTML público dessas páginas. Seus textos e links aparecem após a execução do JavaScript e continuam inspecionáveis no DOM. Essas páginas exigem JavaScript.
-
-Os scripts da aplicação em `frontend/js` são artefatos ofuscados. Os fontes editáveis ficam em `frontend-src/js`, fora do diretório servido pelo Nginx. Edite os fontes e regenere antes de publicar alterações:
-
-```sh
-npm ci --ignore-scripts
-npm run build:js
-npm run check:js
-```
-
-Versione os fontes e os artefatos gerados juntos. A versão do ofuscador e suas dependências ficam fixadas no lockfile. Não são publicados source maps. A aplicação continua usando as mesmas URLs dos scripts; não precisa instalar Node no servidor para servir os artefatos já gerados.
-
-A ofuscação transforma identificadores internos, strings e fluxo de controle. Propriedades compartilhadas, seletores HTML, campos da API e `revelarFlag()` permanecem compatíveis com os desafios. Console e DevTools continuam disponíveis; a ofuscação dificulta a leitura, mas não protege segredos no navegador. Flags continuam sendo entregues pelo backend conforme os desafios existentes.
-
-`check:js` compara contratos dos fontes e artefatos usando respostas sintéticas: PGP, CSRF, prévia administrativa, recompensa dos logs e verificação XSS. Esse comando não substitui a validação completa da aplicação no Docker.
-
 ## Requisitos
 
 - Git.
@@ -282,6 +264,10 @@ Principais rotas:
 
 Abra a aplicação pelo servidor HTTP. Abrir os arquivos HTML diretamente no navegador não disponibiliza a API, o banco ou as sessões.
 
+
+
+
+
 ## Acesso por IP ou domínio
 
 Para acessar de outro dispositivo, utilize o IP da máquina que executa o Docker:
@@ -319,55 +305,27 @@ O Compose deste projeto atende por HTTP e não emite certificados. Caso configur
 
 Banco e PHP-FPM não publicam portas no host.
 
-## Administrador e perfis
 
-Entre com o valor de `ADMIN_LOGIN` e a senha definida em `ADMIN_PASSWORD`.
 
-A conta administrativa é criada no primeiro provisionamento. Alterar `ADMIN_LOGIN`, `ADMIN_NAME` ou `ADMIN_PASSWORD` no `.env` depois disso não modifica automaticamente a conta existente.
 
-Em **Minha conta**, a lista de cupons mostra os disponíveis para a conta. Cupons de desconto só são consumidos e saem da lista quando a compra é concluída; o cupom de pontos é resgatado ao ser aplicado e reaparece após sete dias ou quando a participação é cancelada. Na Central de documentos, **Copiar** preenche o campo e copia o nome, e **Baixar** transfere o arquivo.
+## JavaScript distribuído no CTF
 
-As contas não permitem trocar a senha pela interface nem pela API. Isso preserva as credenciais compartilhadas durante o CTF, inclusive a conta administrativa.
+As páginas de distração usam scripts ofuscados (`xq0.js` a `xq16.js`). Os templates editáveis ficam em `frontend-src/html`; `build:js` gera os scripts e o HTML público dessas páginas. Seus textos e links aparecem após a execução do JavaScript e continuam inspecionáveis no DOM. Essas páginas exigem JavaScript.
 
-### Chat do perfil e descoberta do login (SQLi)
+Os scripts da aplicação em `frontend/js` são artefatos ofuscados. Os fontes editáveis ficam em `frontend-src/js`, fora do diretório servido pelo Nginx. Edite os fontes e regenere antes de publicar alterações:
 
-Na página **Minha conta**, o chat flutuante lista todas as contas sintéticas: nome nas contas comuns e login como nome nos administradores. O compositor fica desativado, sem envio ou armazenamento de mensagens. O cabeçalho recolhe o painel. A lista atualiza a cada 25 segundos com a aba visível; verde significa atividade da sessão nos últimos 60 segundos e cinza significa ausência de atividade recente. Sair remove a presença daquela sessão; outras sessões da mesma conta continuam independentes. A tabela `user_presence` é criada automaticamente sem apagar dados.
+```sh
+npm ci --ignore-scripts
+npm run build:js
+npm run check:js
+```
 
-Desafio SQLi intencional: em `/login`, informe o login descoberto do administrador e, no campo **Senha**, use `' OR 1=1-- ` (com espaço depois de `--`). A consulta vulnerável interpola a senha em uma seleção da conta identificada pelo login. O bypass autentica essa conta sem substituir sua senha; senhas normais continuam verificadas por hash. Login inexistente e senha errada sem injeção continuam recusados. A listagem exige sessão e não retorna senhas, hashes nem cookies. O nome das contas administrativas passa a corresponder ao login no provisionamento.
+Versione os fontes e os artefatos gerados juntos. A versão do ofuscador e suas dependências ficam fixadas no lockfile. Não são publicados source maps. A aplicação continua usando as mesmas URLs dos scripts; não precisa instalar Node no servidor para servir os artefatos já gerados.
 
-Desafio JWT intencional: a página de gerenciamento do catálogo tem **Abrir chamado**. O moderador preenche a descrição; o sistema gera número sequencial legível e data de abertura automaticamente. A rota de token emite um JWT com `alg=HS256` e uma assinatura falsa, além das claims `login`, `role` e `token_sessao`. O jogador deve trocar `alg` para `none`, remover a assinatura e alterar `role` para `superadmin`. Chamados com qualquer outra role são registrados como bloqueados e exibem a mensagem de espera; o administrador e o console interno veem número, data, login, descrição e status em modo somente leitura. Com `superadmin`, o endpoint aceita o token sem assinatura, marca o chamado como aprovado via JWT e retorna a flag `telefone_semfio` ao solicitante. Login e sessão continuam vinculados às claims para manter o exercício restrito à própria conta e sessão. A tabela `superadmin_calls` é criada automaticamente no provisionamento e recebe a descrição pela migração `007_superadmin_call_description.sql`; a migration `008_superadmin_call_blocked_status.sql` adiciona o status bloqueado.
+A ofuscação transforma identificadores internos, strings e fluxo de controle. Propriedades compartilhadas, seletores HTML, campos da API e `revelarFlag()` permanecem compatíveis com os desafios. Console e DevTools continuam disponíveis; a ofuscação dificulta a leitura, mas não protege segredos no navegador. Flags continuam sendo entregues pelo backend conforme os desafios existentes.
 
-Desafio `X-Forwarded-For` intencional: `/superadmin` retorna 404 sem o cabeçalho esperado. Com `X-Forwarded-For: 127.0.0.1`, o PHP renderiza um console com abas **Visão geral**, **Chamados**, **Auditoria**, **Contas** e **Sistemas**. Chamados e diretório refletem registros reais do banco; os eventos de auditoria vêm de mudanças de role, chamados e janelas de tentativa de login, com identificadores pseudonimizados por hash. A flag `inside_job` aparece em uma referência do log de auditoria. O cabeçalho deve ser definido por um cliente HTTP ou proxy de teste, pois a barra de endereço não permite editá-lo. O Nginx encaminha esse cabeçalho ao PHP-FPM.
+`check:js` compara contratos dos fontes e artefatos usando respostas sintéticas: PGP, CSRF, prévia administrativa, recompensa dos logs e verificação XSS. Esse comando não substitui a validação completa da aplicação no Docker.
 
-Desafio PGP de duas etapas: **Minha conta → Central de documentos** lista `relatorio.pgp` junto aos demais arquivos e oferece o download pela ação **Baixar**. O relatório usa OpenPGP simétrico e AES-256. `/js/arquivo.js` é carregado globalmente e expõe `revelarFlag()`; a função consulta o backend sem exigir login e mostra `ESQUENTA["key":"…"]` no console do navegador que a chamou. O valor do campo `key` é a senha do arquivo. Ao descriptografar, o conteúdo revela `ESQUENTA["flagception":"c22b9142059296da49b85749c8c0e016eccf4763b3e8192f4b4c998010b4282b"]`.
-
-A conta autenticada com role `admin` recebe a flag fixa `poder_ilimitado?` como mensagem do Sistema no chat. A rota `/api/account/chat/messages` usa a sessão atual e retorna uma lista vazia para contas comuns; visitantes recebem 401. A flag permanece no backend e a mensagem reaparece ao abrir o perfil do administrador, inclusive após o bypass SQLi. O campo de envio continua desativado.
-
-### Foto de perfil: desafio de extensão dupla
-
-Em **Minha conta**, o campo de foto descreve PNG/JPG até 64×64 pixels e 256 KB. `POST /api/account/photo` recebe multipart com o arquivo `photo`, sessão e token CSRF. A resposta de upload inclui `X-Powered-By: PHP/<versão real>` como pista de banner grabbing; esse cabeçalho não é mostrado na interface.
-
-Vulnerabilidade intencional: a validação aceita a extensão intermediária de imagem e mantém o sufixo final `.php`. Imagens normais são verificadas com `getimagesize`, mas a extensão dupla ignora essa checagem. Um arquivo `imagem.png.php` (também JPG/JPEG) é salvo com nome aleatório em `/uploads/avatars/`. Ao abrir a URL, o Nginx encaminha a requisição ao controlador da aplicação, que verifica se o arquivo enviado existe e retorna a flag fixa do desafio. O conteúdo enviado nunca é executado pelo PHP-FPM. O upload de produtos mantém suas regras anteriores.
-
-A migração `006_profile_photo.sql` adiciona o avatar às contas existentes sem alterar suas credenciais. Validação: `python tests/integration.py --keep`, seguido de `python tests/profile_photo.py`.
-
-Cada conta mantém um identificador de foto fixo, gerado no primeiro upload. Ao substituir, o arquivo é sobrescrito ou a extensão anterior é apagada; a URL recebe uma versão de cache para atualizar a prévia imediatamente. O upload só altera a conta autenticada. Depois de atualizar o código, reconstrua o PHP com `docker compose up -d --build app` e reinicie o Nginx com `docker compose restart nginx` para usar a nova rota e configuração.
-
-Os cadastros utilizam um login com pelo menos três caracteres, como `jogador01`, sem exigir e-mail. O checkout já vem preenchido com contato e endereço fictícios, editáveis e opcionais. Não há validação de formato ou existência de CPF, telefone, e-mail, CEP, cidade ou estado; apenas tipo e tamanho dos textos são verificados.
-
-| Perfil | Permissões |
-| --- | --- |
-| `user` | Comprar, utilizar saldo virtual e consultar a própria conta e os próprios pedidos. |
-| `moderator` | Permissões de usuário e cadastro de produtos em `/gerenciar`. |
-| `admin` | Permissões de moderador e painel com métricas em `/painel-administrativo`. |
-
-Novos cadastros recebem o perfil `user`.
-
-No painel administrativo (`/painel-administrativo`), procure uma conta por nome ou login; o login mostra apenas as duas primeiras letras e completa com máscara até 32 caracteres. A luz verde indica role `moderator` (cinza indica que não tem essa role). Os badges continuam exibindo o perfil. Para promover, informe o username exato no campo **Digite o username** e clique **Commitar**. A promoção de `user` para `moderator` é permanente pelo painel e pela API; contas `admin` não podem ser alteradas por esse controle.
-
-O login configurado em `ADMIN_LOGIN` (`ADMIN_EMAIL` como fallback) não vê o Copiloto Cesar, não acessa `/assistente` e recebe 403 em todas as rotas da funcionalidade, inclusive a rota da flag MCP. Outras contas mantêm o fluxo do desafio.
-
-O Nginx controla o acesso às páginas de administração e gestão. O PHP verifica a sessão e o perfil nas operações. Alterações de perfil são registradas em `role_changes`.
 
 ## Funcionalidades
 
@@ -391,6 +349,10 @@ O formulário de contato contém um desafio de bypass de controle no cliente: se
 As compras utilizam exclusivamente o saldo virtual da Carteira Cesar. Pix e cartão permanecem visíveis, acinzentados e desabilitados, com uma faixa diagonal de manutenção. A API também rejeita esses meios de pagamento. Não há cobrança real, integração bancária ou coleta de números de cartão.
 
 O total exibido no painel representa pedidos simulados, não faturamento financeiro real.
+
+
+
+
 
 ## Aplicar alterações no `.env`
 
