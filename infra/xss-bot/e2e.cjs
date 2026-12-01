@@ -9,9 +9,9 @@ function check(condition, message) {
 class Client {
   constructor() { this.cookie = ''; this.csrf = ''; }
 
-  async call(path, method = 'GET', body = null, expected = 200) {
+  async call(path, method = 'GET', body = null, expected = 200, cookieHeader = null) {
     const headers = { Accept: 'application/json' };
-    if (this.cookie) headers.Cookie = this.cookie;
+    if (cookieHeader || this.cookie) headers.Cookie = cookieHeader || this.cookie;
     if (body !== null) {
       headers['Content-Type'] = 'application/json';
       headers['X-CSRF-Token'] = this.csrf;
@@ -82,8 +82,15 @@ async function testRenderedFlow() {
 
     const realXss = '/produtos?q=' + encodeURIComponent('<img src=x onerror=alert(document.cookie)>');
     await page.goto(BASE + realXss, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => document.getElementById('xss-challenge-flag')?.textContent.startsWith('ESQUENTA['), null, { timeout: 10000 });
-    check(dialogs.some(message => message.startsWith('ESQUENTA[')), 'rendered page displays the award alert');
+    await page.waitForFunction(() => document.getElementById('xss-challenge-flag')?.textContent.startsWith('xss_reward_session='), null, { timeout: 10000 });
+    const instructions = await page.locator('#xss-challenge-flag').textContent();
+    const capturedCookie = instructions.match(/xss_reward_session=[A-Za-z0-9,-]+/)?.[0];
+    check(Boolean(capturedCookie), 'rendered page displays the captured bot session cookie');
+    await page.evaluate(cookie => { document.cookie = `${cookie}; path=/`; }, capturedCookie);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    check(new URL(page.url()).pathname === '/xss-session', 'verified cookie redirects the product reload to the reward page');
+    await page.waitForFunction(() => document.body.textContent.startsWith('ESQUENTA['), null, { timeout: 5000 });
+    check(!dialogs.some(message => message.startsWith('ESQUENTA[')), 'reward page contains plain flag text without an alert');
     check(scriptErrors.length === 0, `rendered page JavaScript errors: ${scriptErrors.join('; ')}`);
   } finally {
     await browser.close();
@@ -107,7 +114,12 @@ async function testRenderedFlow() {
   await other.call('/api/challenges/xss/status', 'POST', { job_id: job.job_id }, 404);
   const solved = await waitFor(player, job);
   timings.solved = performance.now() - enqueueStarted;
-  check(solved.state === 'complete' && solved.solved === true && typeof solved.flag === 'string', 'real browser alert must award the flag only on poll completion');
+  check(solved.state === 'complete' && solved.solved === true && typeof solved.session_cookie === 'string' && !('flag' in solved), 'poll returns the captured bot session without exposing the flag');
+  const rewardResponse = await fetch(`${BASE}/xss-session`, { headers: { Cookie: solved.session_cookie }, redirect: 'manual', cache: 'no-store' });
+  const rewardText = await rewardResponse.text();
+  check(rewardResponse.status === 200 && rewardText.startsWith('ESQUENTA['), 'imported bot session receives the server-side flag as plain text');
+  const repeatedReward = await fetch(`${BASE}/xss-session`, { headers: { Cookie: solved.session_cookie }, redirect: 'manual', cache: 'no-store' });
+  check(repeatedReward.status === 404, 'reward cookie is single-use');
   const after = await player.call('/api/challenges/xss');
   check(after.solved === false && after.flag === null, 'GET must remain flag-free after success');
 

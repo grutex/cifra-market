@@ -1,16 +1,19 @@
-const { randomBytes } = require('node:crypto');
-
 function validPath(path) {
   return typeof path === 'string' && path.length <= 4096 && !/[\r\n#]/.test(path) && /^\/produtos(?:\?[^\r\n#]*)?$/.test(path);
 }
 
-async function verify(browser, path, origin = 'http://nginx', timeout = 8000) {
+function validSessionId(sessionId) {
+  return typeof sessionId === 'string' && /^[a-f0-9]{16,128}$/i.test(sessionId);
+}
+
+async function verify(browser, path, sessionId, origin = 'http://nginx', timeout = 8000) {
   if (!validPath(path)) throw new Error('Invalid challenge path');
+  if (!validSessionId(sessionId)) throw new Error('Invalid challenge session');
   const target = new URL(path, origin);
-  const marker = `ctf_probe=${randomBytes(32).toString('hex')}`;
+  const expectedCookie = `xss_reward_session=${sessionId}`;
   const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: false });
   try {
-    await context.addCookies([{ name: 'ctf_probe', value: marker.split('=')[1], url: origin, httpOnly: false, sameSite: 'Lax' }]);
+    await context.addCookies([{ name: 'xss_reward_session', value: sessionId, url: origin, httpOnly: false, sameSite: 'Lax' }]);
     await context.route('**/*', route => {
       const request = route.request();
       const url = new URL(request.url());
@@ -25,7 +28,7 @@ async function verify(browser, path, origin = 'http://nginx', timeout = 8000) {
     let passed;
     const success = new Promise(resolve => { passed = resolve; });
     page.on('dialog', async dialog => {
-      if (dialog.type() === 'alert' && dialog.message() === marker && page.url().startsWith(`${target.origin}/produtos`)) passed(true);
+      if (dialog.type() === 'alert' && dialog.message() === expectedCookie && page.url().startsWith(`${target.origin}/produtos`)) passed(expectedCookie);
       await dialog.dismiss().catch(() => {});
     });
     let timer;

@@ -1,11 +1,16 @@
 > **Honeypots e arquivos de distração:** consulte o [README dos honeypots](docs/honeypots/README.md).
 
-`Ja Incorporados a Branch Master`
+## Licença
 
-Simples
-| N | Vulnerabilidade Encorporadas | Quem | Quando |
+Este projeto usa a [licença MIT](LICENSE). Ao redistribuir cópias ou versões modificadas, mantenha o aviso de copyright e o texto da licença, incluindo o link para o [repositório original](https://github.com/grutex/cifra-market).
+
+## Desafios do CTF
+
+### Desafios individuais
+
+| Nº | Desafio | Autor | Data |
 | --- | --- | --- | --- |
-| 01 | Broken Obejct Level Authorization | Roberto Almeida | 30/10/2026 |
+| 01 | Broken Object Level Authorization | Roberto Almeida | 30/10/2026 |
 | 02 | Business Logic Exploitation | Roberto Almeida | 30/10/2026 |
 | 03 | Secret Leakage | Roberto Almeida | 01/11/2026 |
 | 04 | File Upload Double Extension | Roberto Almeida | 03/11/2026 |
@@ -21,12 +26,12 @@ Simples
 | 14 | XSS | Davila Peixoto | 31/10/2026 |
 | 15 | Race Condition | Pedro Antonio | 05/11/2026 |
 
-Complexas
-| N | Vulnerabilidade Encorporadas | Quem | Quando |
+### Desafios encadeados
+
+| Nº | Desafio | Autor | Data |
 | --- | --- | --- | --- |
 | 01 | Prompt Injection->Escalação de Privilégio | Rafael Peixoto | 08/11/2026 |
 | 02 | Format String | Pedro Gusmão | 20/11/2026 |
-
 
 # Cesar Market
 
@@ -34,22 +39,23 @@ Aplicação web de mercado simulado, com catálogo, cadastro de usuários, carte
 
 O projeto utiliza **PHP 8.4, MariaDB 11.4 e Nginx**. O frontend é desenvolvido em **HTML, CSS e JavaScript puro**.
 
-O `docker-compose.yml` deste repositório inicia os quatro serviços necessários:
+O `docker-compose.yml` inicia cinco serviços:
 
 | Serviço | Função |
 | --- | --- |
 | `nginx` | Serve o frontend e encaminha as requisições da API. |
 | `app` | Executa o backend PHP-FPM. |
 | `database` | Armazena os dados no MariaDB. |
+| `diagnostico-pdv` | Disponibiliza o terminal de diagnóstico na rede interna do Compose, sem porta publicada no host. |
 | `xss-bot` | Verifica o desafio XSS em um Chromium isolado, sem porta pública. |
 
 Não é necessário instalar PHP, MariaDB, Composer ou Node para executar a aplicação com Docker. Os pagamentos e valores da carteira são simulados.
 
 ## JavaScript distribuído no CTF
 
-As três páginas do arquivo legado também têm conteúdo distribuído por scripts ofuscados (`xq0.js`, `xq1.js`, `xq2.js`). Os templates editáveis ficam em `frontend-src/html`; `build:js` gera os scripts e o HTML público dessas páginas. Seus textos e links aparecem normalmente após a execução do JavaScript e continuam inspecionáveis no DOM. Essas páginas exigem JavaScript.
+As páginas de distração usam scripts ofuscados (`xq0.js` a `xq16.js`). Os templates editáveis ficam em `frontend-src/html`; `build:js` gera os scripts e o HTML público dessas páginas. Seus textos e links aparecem após a execução do JavaScript e continuam inspecionáveis no DOM. Essas páginas exigem JavaScript.
 
-Os dez scripts públicos em `frontend/js` são artefatos ofuscados. Os fontes editáveis ficam em `frontend-src/js`, fora do diretório servido pelo Nginx. Edite os fontes e regenere antes de publicar alterações:
+Os scripts da aplicação em `frontend/js` são artefatos ofuscados. Os fontes editáveis ficam em `frontend-src/js`, fora do diretório servido pelo Nginx. Edite os fontes e regenere antes de publicar alterações:
 
 ```sh
 npm ci --ignore-scripts
@@ -156,7 +162,6 @@ O `.env` contém as credenciais da instalação e deve permanecer fora do Git. O
 | `SESSION_SECURE` | Use `false` para HTTP e `true` quando o próprio Cesar Market estiver acessível por HTTPS. |
 | `WELCOME_CREDIT_CENTS` | Saldo virtual concedido uma única vez no cadastro, em centavos. O padrão é `5000`, equivalente a **R$ 50,00**. |
 | `DELIVERY_FEE_CENTS` | Taxa de entrega em centavos. O modelo utiliza `790`, equivalente a **R$ 7,90**. |
-| `LAB_BUTTON_URL` | URL completa de destino do botão Laboratórios. O padrão é `http://localhost`; o caminho configurado é preservado. |
 
 Para conceder R$ 100,00 às novas contas, por exemplo:
 
@@ -307,7 +312,7 @@ As pistas falsas do arquivo legado estão documentadas em [Honeypots — guia da
 O formulário de contato contém um desafio de bypass de controle no cliente: selecionar parceria desabilita e deixa cinzas os campos de e-mail, mensagem e o botão, mostrando a mensagem de indisponibilidade ao lado dele apenas no frontend. O seletor de motivo continua disponível para trocar de opção. Reabilitar os campos e o botão pelo DevTools permite enviar a solicitação; a API continua aceitando `parceria` e retornando a flag `sac_premium` com e-mail e mensagem válidos. Ao trocar de motivo, o estado do botão é atualizado. Após um envio, a restrição visual de parceria é reaplicada.
 
 - Catálogo com categorias, busca, filtros e ordenação.
-- Cadastro de produtos com descrição, preço, estoque, imagem e outras informações.
+- Cadastro de produtos com descrição, preço, imagem e outras informações.
 - Upload de imagens JPG, PNG ou WebP de até 4 MB.
 - Sacola persistida por conta.
 - Cupom inicial `BEMVINDO10`, com 10% de desconto sobre os produtos.
@@ -322,12 +327,6 @@ O formulário de contato contém um desafio de bypass de controle no cliente: se
 As compras utilizam exclusivamente o saldo virtual da Carteira Cesar. Pix e cartão permanecem visíveis, acinzentados e desabilitados, com uma faixa diagonal de manutenção. A API também rejeita esses meios de pagamento. Não há cobrança real, integração bancária ou coleta de números de cartão.
 
 O total exibido no painel representa pedidos simulados, não faturamento financeiro real.
-
-## Atalho de laboratórios
-
-O atalho **“Preso? → Laboratórios”** usa a URL completa definida em `LAB_BUTTON_URL`, incluindo domínio e caminho. A aplicação não acrescenta nem remove caminhos. O padrão é `http://localhost`; por exemplo, `https://ctfd.seudominio.com/tutorials` abre `/tutorials` nesse domínio.
-
-Esse atalho não integra contas, autenticação, flags ou pontuação. O mercado funciona independentemente da plataforma externa. Se não utilizar esse recurso, ajuste ou remova o atalho no frontend.
 
 ## Aplicar alterações no `.env`
 
@@ -427,25 +426,22 @@ Guarde os backups e uma cópia do `.env` em local privado, fora do repositório.
 
 ```text
 .
-├── docker-compose.yml
-├── .env.example
-├── frontend/
-│   ├── html/                    Páginas
-│   ├── js/                      JavaScript e comunicação com a API
-│   ├── css/                     Estilos
-│   └── imagens/                 Fotos e favicon
-├── backend/
-│   ├── public/index.php         Entrada da API
-│   └── bin/setup.php            Inicialização do banco e administrador
+├── backend/                    API PHP, regras do jogo e templates
+├── docs/honeypots/             Guia dos honeypots e arquivos de distração
+├── frontend/                   HTML, CSS, JavaScript e imagens servidos
+├── frontend-src/               Fontes de HTML e JavaScript
 ├── infra/
-│   ├── database/
-│   │   ├── schema.sql           Estrutura do banco
-│   │   └── catalogo.json        Catálogo e configurações iniciais
-│   ├── nginx/default.conf       Rotas HTTP e proteção das páginas
-│   ├── php/                     Imagem PHP-FPM e configurações
-│   ├── init-env.sh              Geração de credenciais no Linux
-│   └── init-env.ps1             Geração de credenciais no Windows
-└── tests/                       Testes de API e navegador
+│   ├── database/               Schema, migrações e catálogo inicial
+│   ├── documentos/             Arquivos disponíveis na aplicação
+│   ├── documentos-src/         Fontes do terminal de diagnóstico
+│   ├── nginx/                  Rotas HTTP e acesso às páginas
+│   ├── php/                    Imagem e configuração PHP-FPM
+│   └── xss-bot/                Verificador isolado do desafio XSS
+├── tests/                      Verificações de API, desafios e navegador
+├── tools/                      Geração e verificação dos assets JavaScript
+├── docker-compose.yml
+├── package.json
+└── .env.example
 ```
 
 O catálogo JSON fornece os dados iniciais. Produtos, usuários, carteira, sacola e pedidos são mantidos no MariaDB.
@@ -455,51 +451,3 @@ Ao abrir **Todos os produtos**, o frontend consulta `/api/products?page=1&limit=
 O padrão das flags é `ESQUENTA["<nome_da_flag>":"<sha256 do nome_da_flag>"]`, com o SHA-256 calculado sobre o nome exato, sem espaços extras ou quebra de linha. A inicialização converte a flag antiga do produto 11 para esse formato.
 
 As URLs públicas não expõem a extensão `.html`. O Nginx serve os arquivos correspondentes e redireciona os endereços antigos, preservando seus parâmetros.
-
-## Testes
-
-Os testes são opcionais para executar a aplicação. Utilize um ambiente de desenvolvimento com `.env` preenchido e `SESSION_SECURE=false` para os testes HTTP.
-
-Os testes de integração exigem Python e Docker:
-
-```bash
-python tests/integration.py
-```
-
-O script cria o projeto separado `cesar-market-ctf-test`, utiliza a porta `18081` e verifica API, banco, perfis, carteira, isolamento de contas e persistência. Ao terminar, remove os próprios containers e volumes.
-
-A stack de teste fixa o crédito inicial em R$ 50,00, independentemente do `.env` local. Os testes também verificam compras com dados fictícios e campos de contato e endereço vazios.
-
-Para testar a interface, tenha Node, Playwright e Chromium disponíveis:
-
-```bash
-python tests/integration.py --keep
-node tests/browser.cjs
-docker compose -p cesar-market-ctf-test down -v
-```
-
-Os resultados ficam em `tests/.artifacts/`, ignorado pelo Git.
-
-Python, Node e Playwright são necessários apenas para os respectivos testes, não para executar a aplicação com Docker.
-
-### Verificação do desafio XSS
-
-O catálogo mantém a busca intencionalmente vulnerável. Ao enviar um payload HTML pela busca no topo da página, o navegador verifica a tentativa automaticamente. O desafio é público e funciona sem login: `/api/bootstrap` cria uma sessão anônima com CSRF, e as rotas do XSS não exigem autenticação. Após uma verificação bem-sucedida, o alerta do estudante mostra a flag. O backend envia o caminho ao serviço interno `xss-bot`, que usa Chromium/Playwright em um contexto novo, sem a sessão do estudante, para cada tentativa. O PHP apenas enfileira a verificação e retorna o identificador do trabalho; o navegador consulta o estado por POST enquanto o bot trabalha em segundo plano.
-
-O bot recebe somente um cookie aleatório de verificação, nunca a flag. Um diálogo nativo do tipo `alert` deve conter exatamente o valor completo de `document.cookie` desse contexto. Alertas fixos, `confirm`, ausência de alerta e mensagens enviadas pelo cliente não aprovam o desafio. O verificador observa o comportamento; expressões equivalentes a `alert(document.cookie)` também são válidas.
-
-`GET /api/challenges/xss` sempre retorna `{solved:false,flag:null}`. `POST /api/challenges/xss` recebe `{path:"/produtos?q=..."}` com o token CSRF normal e retorna HTTP 202 com um identificador de trabalho. `POST /api/challenges/xss/status` recebe esse identificador e só retorna a flag após a verificação ser concluída com sucesso; o identificador fica vinculado à sessão que iniciou o trabalho. A API não guarda a conclusão nem a flag na sessão. Há intervalo de 2 segundos entre tentativas por sessão. O PHP-FPM permite até seis processos simultâneos; o bot verifica até 16 páginas e enfileira até 32 trabalhos adicionais. A fila é limitada: se estiver cheia, a API recusa a nova tentativa rapidamente. Cada verificação usa prazo máximo de 4 segundos e não mantém um processo PHP ocupado enquanto o Chromium executa. O container do bot tem limite de memória de 3 GB, `/dev/shm` de 512 MB e limite de 512 processos.
-
-O antigo cookie `market_ctf_xss` é removido nas respostas da API. A flag padrão preserva o formato existente; defina `XSS_FLAG` no `.env` para usar uma flag secreta imprevisível em vez do valor padrão conhecido pelo código-fonte. O bot não publica portas e permite apenas leituras do catálogo, bootstrap e assets locais; bloqueia outros destinos, WebSockets e service workers. A flag nunca é passada ao bot nem aparece em respostas GET ou na sessão.
-
-Após atualizar, execute `docker compose up -d --build app xss-bot` para reconstruir o PHP e o bot. Se o container PHP for recriado, execute `docker compose restart nginx` para atualizar a resolução do endereço interno. Execute `docker compose exec xss-bot npm test` para testar a verificação real no Chromium e `python tests/xss_challenge.py` para testar a fila assíncrona, a disponibilidade da API durante verificações simultâneas, a rejeição de tentativas inválidas e o isolamento entre sessões na aplicação em execução.
-
-### Desafio Broken Access Control: console administrativo
-
-O painel administrativo anterior foi movido para `/painel-administrativo`; a página continua exigindo a role `admin`, assim como `/painel-administrativo/fidelidade`. `/admin` e todas as demais rotas sob `/admin/`, exceto `/admin/logs`, exigem a role `superadmin`. O banco só aceita `user`, `moderator` e `admin`, então nenhum perfil atual consegue abrir essas páginas; após a checagem, aparece por 1 segundo uma prévia com links para as áreas e a navegação segue para acesso negado. A exceção intencional é `GET /admin/logs`, acessível sem sessão, com logs sintéticos e a flag `ESQUENTA["401":"df733656293a19c54f69093ba916f0a1a2a3c151fc95c13f3a794c2631eeb3a6"]` no rodapé, carregada de GET /api/challenges/admin-logs. O HTML e o JavaScript públicos não contêm a flag. A navegação com o timer da prévia ativo não solicita a recompensa; abrir /admin/logs diretamente permite recebê-la. A API é pública intencionalmente e a resposta pode ser inspecionada no DevTools de quem a solicitar. As abas placeholder são `/admin/users`, `/admin/calls` e `/admin/settings`.
-
-### Verificação do desafio de enumeração (Clube Cesar)
-
-O painel administrativo (`/painel-administrativo`) mostra o cartão-fidelidade "Clube Cesar" da conta atual, com um identificador de freguês embutido no formulário (`<input type="hidden" name="user_id">`). O botão "Revelar meus pontos" é um envio GET que navega o navegador até `GET /painel-administrativo/fidelidade?user_id=<id>` — uma **página HTML** renderizada pelo servidor com os pontos do freguês. O endpoint confia nesse identificador e devolve os pontos do freguês correspondente sem restringi-lo ao dono da sessão — vulnerabilidade intencional de enumeração. Adulterando o `user_id` (pela própria URL, pelo DevTools ou interceptando a requisição), a página renderiza os pontos de outro freguês.
-
-O banco é semeado com 50 fregueses (ids 2..51, logins `freguesia002`..`freguesia051`; o id 1 é o administrador) com pontos cosméticos. Ao enumerar o `user_id`, um freguês específico tem, no lugar dos pontos, a flag `ESQUENTA["freguesia":"<sha256>"]` **impressa no HTML** da página. A flag é gerada no backend em tempo de resposta e nunca é persistida: um `SELECT` direto na tabela `users` devolve apenas o total de pontos cosmético desse freguês.

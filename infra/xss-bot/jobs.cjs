@@ -13,10 +13,10 @@ class VerificationJobs {
     this.completedOrder = [];
   }
 
-  enqueue(path) {
+  enqueue(path, sessionId) {
     this.prune();
     if (this.queue.length >= this.maxQueued && this.active >= this.maxConcurrent) return null;
-    const job = { id: randomUUID(), path, state: 'queued', solved: false, completedAt: null };
+    const job = { id: randomUUID(), path, sessionId, state: 'queued', solved: false, proof: null, completedAt: null };
     this.jobs.set(job.id, job);
     this.queue.push(job);
     this.pump();
@@ -34,7 +34,12 @@ class VerificationJobs {
   }
 
   publicJob(job) {
-    return { job_id: job.id, state: job.state, solved: job.state === 'complete' && job.solved };
+    return {
+      job_id: job.id,
+      state: job.state,
+      solved: job.state === 'complete' && job.solved,
+      proof: job.state === 'complete' && job.solved ? job.proof : null,
+    };
   }
 
   prune() {
@@ -58,15 +63,17 @@ class VerificationJobs {
       job.state = 'running';
       this.active++;
       Promise.resolve()
-        .then(() => this.verify(job.path))
-        .then(solved => {
-          job.solved = solved === true;
+        .then(() => this.verify(job.path, job.sessionId))
+        .then(proof => {
+          job.proof = typeof proof === 'string' ? proof : null;
+          job.solved = job.proof !== null;
           job.state = 'complete';
         })
         .catch(() => { job.state = 'failed'; })
         .finally(() => {
           job.completedAt = Date.now();
           job.path = null;
+          job.sessionId = null;
           this.completedOrder.push(job.id);
           this.active--;
           this.prune();

@@ -9,11 +9,11 @@ test('verification queue bounds work and drains after a browser slot frees', asy
   const jobs = new VerificationJobs({
     maxConcurrent: 2,
     maxQueued: 1,
-    verify: path => new Promise(resolve => pending.push({ path, resolve })),
+    verify: (path, sessionId) => new Promise(resolve => pending.push({ path, sessionId, resolve })),
   });
-  const first = jobs.enqueue('/produtos?q=first');
-  const second = jobs.enqueue('/produtos?q=second');
-  const third = jobs.enqueue('/produtos?q=third');
+  const first = jobs.enqueue('/produtos?q=first', 'first-session-0000000000000000');
+  const second = jobs.enqueue('/produtos?q=second', 'second-session-000000000000000');
+  const third = jobs.enqueue('/produtos?q=third', 'third-session-0000000000000000');
   assert.equal(first.state, 'running');
   assert.equal(second.state, 'running');
   assert.equal(third.state, 'queued');
@@ -22,7 +22,7 @@ test('verification queue bounds work and drains after a browser slot frees', asy
   await tick();
   assert.equal(pending.length, 2);
 
-  pending[0].resolve(true);
+  pending[0].resolve('xss_reward_session=first-session-0000000000000000');
   await tick();
   await tick();
   assert.equal(jobs.status(first.job_id).solved, true);
@@ -35,14 +35,14 @@ test('verification queue bounds work and drains after a browser slot frees', asy
   await tick();
   await tick();
   await tick();
-  assert.deepEqual(jobs.status(second.job_id), { job_id: second.job_id, state: 'complete', solved: false });
-  assert.deepEqual(jobs.status(third.job_id), { job_id: third.job_id, state: 'complete', solved: false });
+  assert.deepEqual(jobs.status(second.job_id), { job_id: second.job_id, state: 'complete', solved: false, proof: null });
+  assert.deepEqual(jobs.status(third.job_id), { job_id: third.job_id, state: 'complete', solved: false, proof: null });
   assert.deepEqual(jobs.load(), { active: 0, queued: 0 });
 });
 
 test('completed job records expire from bounded in-memory history', async () => {
   const jobs = new VerificationJobs({ verify: async () => false, retentionMs: 10 });
-  const job = jobs.enqueue('/produtos?q=short-lived');
+  const job = jobs.enqueue('/produtos?q=short-lived', 'short-session-0000000000000000');
   const stored = jobs.jobs.get(job.job_id);
   for (let attempt = 0; attempt < 5 && stored.completedAt === null; attempt++) await tick();
   stored.state = 'complete';
@@ -54,7 +54,7 @@ test('completed job history stays under its memory cap', async () => {
   const jobs = new VerificationJobs({ verify: async () => false, maxRetained: 2 });
   const created = [];
   for (const name of ['one', 'two', 'three']) {
-    const job = jobs.enqueue(`/produtos?q=${name}`);
+    const job = jobs.enqueue(`/produtos?q=${name}`, `${name}-session-0000000000000000`);
     created.push(job);
     for (let attempt = 0; attempt < 5 && jobs.status(job.job_id)?.state !== 'complete'; attempt++) await tick();
   }

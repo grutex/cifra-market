@@ -58,6 +58,24 @@ try {
     Auth::start();
     // Remove the legacy flag cookie from browsers that visited an older version.
     setrawcookie('market_ctf_xss', '', ['expires' => 1, 'path' => '/produtos', 'samesite' => 'Lax']);
+    if ($path === '/_xss_reward_check' && $method === 'GET') {
+        http_response_code(XssChallenge::hasVerifiedRewardSession() ? 401 : 204);
+        header('Cache-Control: no-store');
+        exit;
+    }
+    if ($path === '/xss-session' && $method === 'GET') {
+        try {
+            $flag = XssChallenge::redeem();
+            http_response_code(200);
+        } catch (ApiError) {
+            $flag = '';
+            http_response_code(404);
+        }
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo $flag;
+        exit;
+    }
     if ($path === '/api/authorize/admin' || $path === '/api/authorize/editor') {
         Auth::requireUser($path === '/api/authorize/admin' ? ['admin'] : ['admin', 'moderator']);
         session_write_close();

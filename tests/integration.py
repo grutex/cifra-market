@@ -49,8 +49,10 @@ class Client:
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cookies), NoRedirect)
         self.csrf = ''
 
-    def call(self, path, method='GET', body=None, expected=200, token=True, raw=False):
+    def call(self, path, method='GET', body=None, expected=200, token=True, raw=False, cookie_header=None):
         headers = {'Accept': 'application/json'}
+        if cookie_header is not None:
+            headers['Cookie'] = cookie_header
         if token and method != 'GET':
             headers['X-CSRF-Token'] = self.csrf
         payload = None

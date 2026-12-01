@@ -29,9 +29,8 @@
             pollDelay = Math.min(pollDelay + 250, 1500);
             continue;
           }
-          if (result.solved && result.flag) {
-            show(result.flag);
-            window.alert(result.flag);
+          if (result.solved && result.session_cookie) {
+            show(result.session_cookie);
           } else if (result.state === 'complete') {
             show('O alerta esperado não foi detectado. Ajuste o payload e tente novamente.');
           } else if (result.state === 'failed') {

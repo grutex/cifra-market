@@ -72,7 +72,7 @@ async function check(folder) {
   await tick();
   assert.equal(fetched, false);
 
-  const badge = {};
+  const badge = { style: {} };
   const alerts = [];
   const xssCalls = [];
   run(folder, 'xss-challenge.js', {
@@ -86,7 +86,7 @@ async function check(folder) {
         xssCalls.push(url);
         if (url.endsWith('/status')) {
           assert.equal(options.body.job_id, 'synthetic-job');
-          return { state: 'complete', solved: true, flag: 'synthetic-xss-reward' };
+          return { state: 'complete', solved: true, session_cookie: 'xss_reward_session=synthetic-session-0000000000000000' };
         }
         assert.equal(options.body.path, '/produtos?q=%3Cimg%20src%3Dx%3E');
         return { job_id: 'synthetic-job' };
@@ -95,8 +95,8 @@ async function check(folder) {
   });
   await tick();
   assert.deepEqual(xssCalls, ['/challenges/xss', '/challenges/xss/status']);
-  assert.deepEqual(alerts, ['synthetic-xss-reward']);
-  assert.equal(badge.textContent, 'synthetic-xss-reward');
+  assert.deepEqual(alerts, []);
+  assert.equal(badge.textContent, 'xss_reward_session=synthetic-session-0000000000000000');
   console.log(`${folder}: PGP, API/CSRF, admin timer, logs and XSS contracts passed`);
 }
 (async () => {

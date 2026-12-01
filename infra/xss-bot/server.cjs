@@ -5,6 +5,7 @@ const { VerificationJobs } = require('./jobs.cjs');
 
 const VERIFY_TIMEOUT_MS = 4000;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SESSION_ID_PATTERN = /^[a-f0-9]{16,128}$/i;
 
 async function readBody(req) {
   let body = '';
@@ -20,7 +21,7 @@ async function readBody(req) {
   const browser = await chromium.launch({ headless: true });
   browser.on('disconnected', () => process.exit(1));
   const jobs = new VerificationJobs({
-    verify: path => verify(browser, path, 'http://nginx', VERIFY_TIMEOUT_MS),
+    verify: (path, sessionId) => verify(browser, path, sessionId, 'http://nginx', VERIFY_TIMEOUT_MS),
     maxConcurrent: 16,
     maxQueued: 32,
   });
@@ -43,7 +44,8 @@ async function readBody(req) {
       try {
         const input = await readBody(req);
         if (!validPath(input?.path)) return reply(422, { error: 'invalid_path' });
-        const job = jobs.enqueue(input.path);
+        if (!SESSION_ID_PATTERN.test(input?.session_id || '')) return reply(422, { error: 'invalid_session' });
+        const job = jobs.enqueue(input.path, input.session_id);
         if (!job) return reply(429, { error: 'queue_full' });
         return reply(202, job);
       } catch (error) {

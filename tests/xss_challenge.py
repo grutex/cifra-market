@@ -39,7 +39,7 @@ assert re.fullmatch(r'[a-f0-9-]{36}', fixed_job['job_id']) and submit_time < 1.0
 first.call('/api/challenges/xss', 'POST', {'path': '/produtos'}, expected=429)
 first.call('/api/challenges/xss/status', 'POST', {'job_id': fixed_job['job_id']}, expected=419, token=False)
 failed = wait_for_job(first, fixed_job)
-assert failed['state'] == 'complete' and not failed['solved'] and failed['flag'] is None
+assert failed['state'] == 'complete' and not failed['solved'] and failed['session_cookie'] is None
 
 # Saturate all Chromium slots with non-solving attempts. PHP must still serve
 # unrelated API traffic while those browser checks wait for their deadline.
@@ -72,13 +72,19 @@ payload = '/produtos?' + urllib.parse.urlencode({'q': '<img src=x onerror=alert(
 solving_job, submit_time = submit(first, payload)
 assert submit_time < 1.0, f'XSS enqueue took {submit_time:.2f}s'
 solved = wait_for_job(first, solving_job)
-assert solved['solved'] and solved['flag']
+assert solved['solved'] and re.fullmatch(r'xss_reward_session=[a-f0-9]{16,128}', solved['session_cookie'], re.I)
+first.call('/xss-session', expected=404, raw=True)
+reward = integration.Client()
+rewarded, _ = reward.call('/xss-session', expected=200, raw=True, cookie_header=solved['session_cookie'])
+assert rewarded.startswith('ESQUENTA[')
+reward.call('/xss-session', expected=404, raw=True, cookie_header=solved['session_cookie'])
 assert first.call('/api/challenges/xss') == {'solved': False, 'flag': None}
 other.call('/api/challenges/xss/status', 'POST', {'job_id': solving_job['job_id']}, expected=404)
 other.call('/api/challenges/xss')
-assert solved['flag'] not in str(other.bootstrap())
+assert rewarded not in str(other.bootstrap())
 other_job, _ = submit(other, payload)
-assert wait_for_job(other, other_job)['flag'] == solved['flag']
+other_result = wait_for_job(other, other_job)
+assert other_result['solved'] and other_result['session_cookie'] != solved['session_cookie']
 first.call('/api/auth/logout', 'POST', {})
 assert first.call('/api/challenges/xss') == {'solved': False, 'flag': None}
 print(f'PASS: async native-cookie XSS checks, bounded Chromium jobs, session-bound flag, and unrelated bootstrap stayed responsive ({unrelated_api_time:.3f}s)')

@@ -6,10 +6,12 @@ namespace Market;
 final class XssChallenge
 {
     private const JOB_ID_PATTERN = '/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/iD';
+    private const REWARD_SESSION_NAME = 'xss_reward_session';
+    private const REWARD_SESSION_TTL = 600;
 
     public static function status(): array
     {
-        // The flag is returned only by a successful verification POST.
+        // The status endpoint never returns the reward; only the bot session can redeem it.
         return ['solved' => false, 'flag' => null];
     }
 
@@ -35,14 +37,20 @@ final class XssChallenge
             unset($_SESSION['xss_job_id']);
         }
 
+        // A separate server-side PHP session belongs only to this bot visit. Its
+        // cookie is deliberately readable by the challenge payload; the flag
+        // itself stays in that session until the player imports the cookie.
+        $rewardSessionId = self::createRewardSession();
+
         // The bot only accepts the bounded job and returns immediately; PHP workers never wait for Chromium.
         $_SESSION['xss_attempt_at'] = $now;
-        $job = self::botRequest('POST', '/enqueue', ['path' => $path]);
+        $job = self::botRequest('POST', '/enqueue', ['path' => $path, 'session_id' => $rewardSessionId]);
         $jobId = $job['job_id'] ?? null;
         if (!is_string($jobId) || !preg_match(self::JOB_ID_PATTERN, $jobId)) {
             throw new ApiError(503, 'O verificador não aceitou a tentativa. Tente novamente em instantes.');
         }
         $_SESSION['xss_job_id'] = $jobId;
+        $_SESSION['xss_reward_session_id'] = $rewardSessionId;
         return ['job_id' => $jobId, 'state' => $job['state'] ?? 'queued'];
     }
 
@@ -61,18 +69,129 @@ final class XssChallenge
         $job = self::botRequest('GET', '/status?id=' . rawurlencode($jobId));
         $state = $job['state'] ?? '';
         if (in_array($state, ['queued', 'running'], true)) {
-            return ['job_id' => $jobId, 'state' => $state, 'solved' => false, 'flag' => null];
+            return ['job_id' => $jobId, 'state' => $state, 'solved' => false, 'session_cookie' => null];
         }
         unset($_SESSION['xss_job_id']);
         if (($job['state'] ?? '') === 'expired' || $state === 'failed' || $state !== 'complete') {
-            return ['job_id' => $jobId, 'state' => $state === 'failed' ? 'failed' : 'expired', 'solved' => false, 'flag' => null];
+            unset($_SESSION['xss_reward_session_id']);
+            return ['job_id' => $jobId, 'state' => $state === 'failed' ? 'failed' : 'expired', 'solved' => false, 'session_cookie' => null];
         }
 
-        $solved = ($job['solved'] ?? null) === true;
+        $rewardSessionId = $_SESSION['xss_reward_session_id'] ?? '';
+        $expectedCookie = is_string($rewardSessionId) ? self::REWARD_SESSION_NAME . '=' . $rewardSessionId : '';
+        $proof = $job['proof'] ?? '';
+        $solved = ($job['solved'] ?? null) === true
+            && $expectedCookie !== ''
+            && is_string($proof)
+            && hash_equals($expectedCookie, $proof);
+        if ($solved) $solved = self::markRewardSessionVerified($rewardSessionId);
+        unset($_SESSION['xss_reward_session_id']);
         return [
             'job_id' => $jobId, 'state' => 'complete', 'solved' => $solved,
-            'flag' => $solved ? (getenv('XSS_FLAG') ?: 'ESQUENTA["alerta_inesperado":"' . hash('sha256', 'alerta_inesperado') . '"]') : null,
+            'session_cookie' => $solved ? $proof : null,
         ];
+    }
+
+    public static function hasVerifiedRewardSession(): bool
+    {
+        $sessionId = $_COOKIE[self::REWARD_SESSION_NAME] ?? '';
+        if (!is_string($sessionId) || !preg_match('/^[a-f0-9]{16,128}$/iD', $sessionId)) return false;
+
+        try {
+            return self::withSession(self::REWARD_SESSION_NAME, $sessionId, static function (): bool {
+                return ($_SESSION['xss_reward_verified'] ?? false) === true
+                    && ($_SESSION['xss_reward_redeemed'] ?? false) !== true
+                    && is_int($_SESSION['xss_reward_expires'] ?? null)
+                    && $_SESSION['xss_reward_expires'] >= time()
+                    && is_string($_SESSION['xss_reward_flag'] ?? null)
+                    && $_SESSION['xss_reward_flag'] !== '';
+            });
+        } catch (ApiError) {
+            return false;
+        }
+    }
+
+    public static function redeem(): string
+    {
+        $sessionId = $_COOKIE[self::REWARD_SESSION_NAME] ?? '';
+        if (!is_string($sessionId) || !preg_match('/^[a-f0-9]{16,128}$/iD', $sessionId)) {
+            throw new ApiError(404, 'Sessão especial não encontrada.');
+        }
+
+        return self::withSession(self::REWARD_SESSION_NAME, $sessionId, static function (): string {
+            $expiresAt = $_SESSION['xss_reward_expires'] ?? 0;
+            $flag = $_SESSION['xss_reward_flag'] ?? null;
+            if (!is_int($expiresAt) || $expiresAt < time() || !is_string($flag) || $flag === '' || ($_SESSION['xss_reward_verified'] ?? false) !== true || ($_SESSION['xss_reward_redeemed'] ?? false) === true) {
+                throw new ApiError(404, 'Sessão especial inválida ou expirada.');
+            }
+
+            $_SESSION['xss_reward_redeemed'] = true;
+            unset($_SESSION['xss_reward_flag']);
+            return $flag;
+        });
+    }
+
+    private static function markRewardSessionVerified(string $sessionId): bool
+    {
+        return self::withSession(self::REWARD_SESSION_NAME, $sessionId, static function (): bool {
+            $expiresAt = $_SESSION['xss_reward_expires'] ?? 0;
+            $flag = $_SESSION['xss_reward_flag'] ?? null;
+            if (!is_int($expiresAt) || $expiresAt < time() || !is_string($flag) || $flag === '') return false;
+            $_SESSION['xss_reward_verified'] = true;
+            return true;
+        });
+    }
+
+    private static function createRewardSession(): string
+    {
+        return self::withSession(self::REWARD_SESSION_NAME, '', static function (): string {
+            $sessionId = session_id();
+            $_SESSION = [
+                'xss_reward_flag' => getenv('XSS_FLAG') ?: 'ESQUENTA["alerta_inesperado":"' . hash('sha256', 'alerta_inesperado') . '"]',
+                'xss_reward_expires' => time() + self::REWARD_SESSION_TTL,
+                'xss_reward_verified' => false,
+                'xss_reward_redeemed' => false,
+            ];
+            return $sessionId;
+        });
+    }
+
+    private static function withSession(string $name, string $id, callable $callback): mixed
+    {
+        $previousName = session_name();
+        $previousId = session_id();
+        $useCookies = (string)ini_get('session.use_cookies');
+        $strictMode = (string)ini_get('session.use_strict_mode');
+        $idBits = (string)ini_get('session.sid_bits_per_character');
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+
+        try {
+            if (ini_set('session.use_cookies', '0') === false) {
+                throw new ApiError(503, 'Não foi possível iniciar a sessão do desafio.');
+            }
+            if (ini_set('session.use_strict_mode', '1') === false) {
+                throw new ApiError(503, 'Não foi possível validar a sessão do desafio.');
+            }
+            if (ini_set('session.sid_bits_per_character', '4') === false) {
+                throw new ApiError(503, 'Não foi possível criar a sessão do desafio.');
+            }
+            session_name($name);
+            session_id($id);
+            if (!session_start()) {
+                throw new ApiError(503, 'Não foi possível iniciar a sessão do desafio.');
+            }
+            return $callback();
+        } finally {
+            if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+            ini_set('session.use_cookies', $useCookies);
+            ini_set('session.use_strict_mode', $strictMode);
+            ini_set('session.sid_bits_per_character', $idBits);
+            session_name($previousName);
+            session_id($previousId);
+            if ($previousId !== '' && !session_start()) {
+                throw new ApiError(503, 'Não foi possível restaurar a sessão da conta.');
+            }
+        }
     }
 
     private static function botRequest(string $method, string $path, ?array $body = null): array
