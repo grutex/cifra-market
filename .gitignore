@@ -10,4 +10,8 @@ __pycache__/
 node_modules/
 /backup*.sql
 /uploads*.tar.gz
+# Orientações locais do agente; não são parte da distribuição.
+/AGENTS.md
 AGENTS.*
+# Nota interna do desafio, sem referência nos READMEs públicos.
+/docs/coupon-race-condition.md
